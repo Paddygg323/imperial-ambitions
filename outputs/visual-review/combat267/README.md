@@ -67,6 +67,12 @@ route-discovery risks. A subsequent review of pasted code identified death-event
 ordering and retreat/legacy event coordinates; these were corrected and covered
 by tests. A suggested multi-exit port problem did not apply: this game exposes a
 single canonical port sea. These were code reviews, not a screenshot art rating.
+The final review of the full playback/view modules found no release blockers:
+input/AI gating, committed-state snapshots and abort/teardown paths were checked.
+Its remaining notes concern legacy passive-death fallback ordering and wall damage
+outside an explicit bombard command. Ordinary attacks already animate their shot
+and impact (including attacks through walls); they must not create a second cannon
+shot merely because the same attack also damages a wall.
 
 No physical Pixel check was performed. Owner acceptance of the art and motion is
 still open. This scoped change is not a claim that the whole game is perfect or
