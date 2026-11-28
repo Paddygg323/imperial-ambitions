@@ -1,0 +1,13 @@
+{
+  "directCampaignAdvance": true,
+  "urgentCapitalOnlyAtWar": true,
+  "actionableFoodOnly": true,
+  "warningCancellationPreservesState": true,
+  "marketLocked": true,
+  "unitDoneWithoutMoving": true,
+  "autoHandoverAfterLastMoveOrShot": true,
+  "attackPreservedWithoutMovement": true,
+  "reloadExhaustedSide": true,
+  "layouts": 4,
+  "errors": []
+}

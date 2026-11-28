@@ -24,6 +24,11 @@ improvement to something already present, rather than a wholly missing feature.
    use clipped-layer rigs, not bespoke painted frame sequences. Owner art/motion
    review and physical Pixel checks remain open. Evidence:
    `outputs/visual-review/combat267/README.md`.
+   Version 0.2.68 adds **End unit turn** and automatic side handover after
+   playback once no deployed regiment has a usable action. Legal attacks,
+   cavalry's post-fire movement, wall bombardment and useful rallies remain
+   available. This changes turn interaction, not combat statistics or art.
+   Evidence: `outputs/visual-review/turn-flow268/README.md`.
 2. [ ] **Army and navy orders view overhaul.** Make selecting units, inspecting
    their situation, issuing orders and reviewing or cancelling orders clear and
    consistent with the original game's direct interaction.
@@ -112,13 +117,23 @@ improvement to something already present, rather than a wholly missing feature.
     warning appears only when the player can ship more food in AND will hit zero
     food if they do not. Test both conditions independently and together. Do not
     introduce the proposed generic end-turn review or expand the economic report.
+    Version 0.2.68 verifies the actionable food condition for both transport
+    models, including replacing material cargo with food. Research is not a
+    pre-emptive End turn warning; its start-of-turn audit remains open.
 12. **Rejected: supply-network overlay.** Do not add the proposed economic
     overlay as part of this work. Paddy wants less economic reporting, not more.
-13. [ ] **Simplify the existing end-turn screen.** The proposed next-turn
+13. [x] **Simplify the existing end-turn screen.** The proposed next-turn
     economy forecast is rejected. Remove the excessive economy breakdown already
     on the end-turn screen instead of adding forecasts or further summaries.
     Preserve necessary trading decisions, turn resolution and the specific
     warnings in item 11. Keep detailed economy information in its relevant menu.
+    Version 0.2.68 bypasses review on ordinary turns. A compact prompt appears
+    only for living troops of a wartime enemy bordering the capital, or food
+    reaching zero when additional connected food can actually be shipped.
+    Neutral neighbours, routine economy details and idle-order reminders do
+    not interrupt. Trading, incoming diplomacy and pre-turn recovery snapshots
+    remain functional. No speculative extra danger categories were added.
+    Evidence: `outputs/visual-review/turn-flow268/README.md`.
 14. [ ] **Builder resource finder in the bottom-right panel.** When a builder
     is selected, fill the available bottom-right space with images of resource
     types they can improve. Beside each image, show the number of eligible tiles

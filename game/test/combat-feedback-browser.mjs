@@ -21,6 +21,9 @@ try{
     for(const tile of [76,77,104,106,134,135]){const id='block'+tile;b.units.push({id,type:'pikeman',owner:'france',side:1,tile,hp:100,effective:100,state:0,medals:0,fireReady:false});b.cells[tile].unit=id;}
    }
    if(extra.targetHp)Object.assign(b.units[1],{hp:extra.targetHp,effective:extra.targetHp});
+   // Keep another regiment available so this animation-only check does not
+   // also trigger the separately tested automatic army-turn handover.
+   b.units.push({...b.units[0],id:'spare',type:'pikeman',tile:380,moveLeft:1,done:false});b.cells[380].unit='spare';
    window.initial=structuredClone(b);window.view=mountBattle(document.querySelector('#battle'),{battle:b,player:'england',onChange:()=>window.changes++,onFinish:()=>window.done++});
   };
  });
