@@ -5,12 +5,12 @@ import {coverFrame} from '../battle-art.mjs';
 import {civilianFrame,CIVILIAN_WORK} from '../civilian-art.mjs';
 import {WORK_FRAMES} from '../civilian-frames.mjs';
 test('visual feedback reads committed movement and actual losses without changing state',()=>{
- const before={units:[{id:'a',tile:31,hp:100},{id:'b',tile:33,hp:80}]},after=structuredClone(before);
- after.units[0].tile=32;after.units[1].hp=57;const a=structuredClone(before),b=structuredClone(after);
- assert.deepEqual(battleVisualEvent(before,after,{type:'move',unit:'a'}),{kind:'move',from:31,to:32});
- assert.deepEqual(battleVisualEvent(before,after,{type:'attack',unit:'a',target:'b'}),{kind:'attack',from:31,to:33,loss:23});
- assert.equal(battleVisualEvent(before,before,{type:'move',unit:'a'}),null);
- assert.equal(battleVisualEvent(before,after,{type:'endTurn'}),null);
+ const before={log:[],units:[{id:'a',type:'musketeer',tile:31,hp:100},{id:'b',type:'pikeman',tile:33,hp:80}]},after=structuredClone(before);
+ after.units[0].tile=32;after.units[1].hp=57;after.log.push({kind:'move',unit:'a',from:31,to:32,path:[31,32]},{kind:'attack',unit:'a',target:'b',from:32,to:33,melee:false,physicalLoss:23});
+ const a=structuredClone(before),b=structuredClone(after),events=battleVisualEvent(before,after,{type:'move',unit:'a'});
+ assert.deepEqual(events.map(e=>({kind:e.kind,from:e.from,to:e.to})),[{kind:'move',from:31,to:32},{kind:'volley',from:32,to:33}]);
+ assert.equal(events[1].loss,23);
+ assert.deepEqual(battleVisualEvent(before,before,{type:'move',unit:'a'}),[]);
  assert.deepEqual(before,a);assert.deepEqual(after,b);
 });
 test('terrain variations preserve forest, rough and impassable identities',()=>{

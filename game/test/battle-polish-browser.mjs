@@ -28,18 +28,18 @@ try{
  const dest=await page.evaluate(async()=>{const {openFieldPaths}=await import('./battle.mjs');return [...openFieldPaths(view.getState(),'e0')].find(([t])=>t!==204)?.[0];});
  await page.locator(`[data-tile="${dest}"]`).click();
  assert.equal(await page.evaluate(()=>view.getState().units.find(u=>u.id==='e0').tile),dest);
- assert.ok(await page.locator(`[data-tile="${dest}"] .battle-formation`).evaluate(e=>e.getAnimations().length>0));
- const committed=await page.evaluate(()=>JSON.stringify(view.getState()));await page.waitForTimeout(450);assert.equal(await page.evaluate(()=>JSON.stringify(view.getState())),committed);
+ assert.ok(await page.locator('.battle-actor.is-travelling').evaluate(e=>e.getAnimations().length>0));
+ const committed=await page.evaluate(()=>JSON.stringify(view.getState()));await page.waitForFunction(()=>document.querySelector('#battle').getAttribute('aria-busy')==='false');assert.equal(await page.evaluate(()=>JSON.stringify(view.getState())),committed);
  await page.locator('[data-do=terrain]').click();assert.equal(await page.locator('[data-do=terrain]').getAttribute('aria-pressed'),'true');assert.equal(await page.evaluate(()=>JSON.stringify(view.getState())),committed);await page.locator('[data-do=terrain]').click();
  await page.screenshot({path:out+'/field-1448.png'});
  await page.setViewportSize({width:412,height:915});await page.locator('[data-unit=e1]').click();await page.screenshot({path:out+'/field-412.png'});
  await page.emulateMedia({reducedMotion:'reduce'});
  const next=await page.evaluate(async()=>{const {openFieldPaths}=await import('./battle.mjs');return [...openFieldPaths(view.getState(),'e1')].find(([t])=>t!==262)?.[0];});
- await page.locator(`[data-tile="${next}"]`).click();assert.equal(await page.locator(`[data-tile="${next}"] .battle-formation`).evaluate(e=>e.getAnimations().length),0);
+ await page.locator(`[data-tile="${next}"]`).click();await page.waitForFunction(()=>document.querySelector('#battle').getAttribute('aria-busy')==='false');assert.equal(await page.locator(`[data-tile="${next}"] .battle-formation`).evaluate(e=>e.getAnimations().length),0);
  // Use the same real shot command for effects, not a simulated damage animation.
  await page.evaluate(async()=>{view.destroy();const {mountBattle}=await import('./battle-view.mjs');const b=structuredClone(fixture);for(const c of b.cells)c.unit=null;b.units=b.units.filter(u=>['e0','f0'].includes(u.id));Object.assign(b.units[0],{tile:235,done:false,fireReady:true});Object.assign(b.units[1],{tile:236,hp:100,effective:100});for(const u of b.units)b.cells[u.tile].unit=u.id;view=mountBattle(document.querySelector('#battle'),{battle:b,player:'england'});});
  await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('[data-unit=e0]').click();await page.locator('[data-tile="236"]').click();
- assert.ok(await page.locator('.battle-impact').count());const shot=await page.evaluate(()=>JSON.stringify(view.getState()));await page.waitForTimeout(1000);assert.equal(await page.evaluate(()=>JSON.stringify(view.getState())),shot);assert.equal(await page.locator('.battle-impact,.battle-loss').count(),0);
+ await page.locator('.battle-impact').first().waitFor();const shot=await page.evaluate(()=>JSON.stringify(view.getState()));await page.waitForFunction(()=>document.querySelector('#battle').getAttribute('aria-busy')==='false');assert.equal(await page.evaluate(()=>JSON.stringify(view.getState())),shot);assert.equal(await page.locator('.battle-impact,.battle-loss').count(),0);
  assert.deepEqual(errors,[]);await writeFile(out+'/checks.json',JSON.stringify({committedMoveBeforeAnimation:true,noStateChangesFromEffects:true,terrainToggleNoStateChange:true,reducedMotion:true,actualShotFeedback:true,effectsCleanedUp:true,errors},null,2));
  console.log('PASS: movement and shot feedback follow real commands, leave state untouched, honour reduced motion and clean up. Mixed-terrain formations captured at two sizes.');
 }finally{await browser.close();}

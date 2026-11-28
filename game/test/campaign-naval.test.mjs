@@ -4,7 +4,7 @@ import {resolveFleets,orderFleet} from '../navy.mjs';
 import {SHIPS} from '../rules.mjs';
 function fixture(){
  const ship=(id,owner,type,order=null)=>({id,owner,type,hp:SHIPS[type].hull,cargo:SHIPS[type].cargo,location:'sea0',order});
- return {seed:1,sequence:1,seas:{zones:[{id:'sea0',coast:[],adjacent:['sea1']},{id:'sea1',coast:[],adjacent:['sea0']}],cellZones:{}},tiles:[],provinces:[],nations:{england:{id:'england',alive:true,known:[],revealed:[]},portugal:{id:'portugal',alive:true,known:[],revealed:[]}},ships:[ship('a','england','galleon',{job:'patrol',fleet:'a'}),ship('b','portugal','galleon')],reports:[],wars:[['england','portugal']]};
+ return {seed:1,sequence:1,seas:{zones:[{id:'sea0',coast:[],adjacent:['sea1']},{id:'sea1',coast:[],adjacent:['sea0']}],cellZones:{}},tiles:[],provinces:[],nations:{england:{id:'england',alive:true,known:[],revealed:[],seenSea:['sea0','sea1']},portugal:{id:'portugal',alive:true,known:[],revealed:[],seenSea:['sea0','sea1']}},ships:[ship('a','england','galleon',{job:'patrol',fleet:'a'}),ship('b','portugal','galleon')],reports:[],wars:[['england','portugal']]};
 }
 test('sea patrol resolves actual hostile fleet hull, casualties and reports, deterministically after reload',()=>{
  const s=fixture(),copy=JSON.parse(JSON.stringify(s));resolveFleets(s);resolveFleets(copy);assert.deepEqual(s,copy);

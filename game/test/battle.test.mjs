@@ -127,7 +127,7 @@ test('moved heavy artillery attracts only end-turn fire and reserves its own sho
  let b=combatFixture({type:'culverin',targetType:'arquebusier',targetHp:100,distance:4});
  b.units[0].moveLeft=2;
  b=battleCommand(b,'england',{type:'move',unit:'england0',tile:101});
- assert.equal(b.log.length,0);assert.equal(b.units[1].fireReady,true);
+ assert.equal(b.log.filter(e=>e.kind==='attack').length,0);assert.equal(b.units[1].fireReady,true);
  b=battleCommand(b,'england',{type:'endTurn'});
  assert.equal(b.log.filter(e=>e.kind==='opportunity').length,1);
  assert.equal(b.units[0].fireReady,true);assert.equal(b.activeSide,1);

@@ -1,4 +1,31 @@
-# Landscape and combat presentation, 0.2.65
+# Landscape and combat presentation
+
+## 0.2.67: readable combat playback and sea discovery
+
+Movement, melee/counterattacks, bows, firearm volleys, artillery and surrender now
+have distinct playback. All 30 regiment types use the existing painted figures,
+with fixed layered rigs and stable anchors. The battle background is a continuous
+meadow painting; authored cover and fortifications still represent actual terrain.
+Green/amber/red health bars have clear boundaries, dark empty tracks and critical
+hatching. Surrender briefly outlines the unit in white and adds a white flag.
+
+Commands and saves commit immediately. Presentation now deliberately gates the
+next AI/input action and result screen so effects cannot disappear under the next
+render. It preserves damage, RNG and tactical rules. Skip, teardown, tab visibility
+and a watchdog cancel playback safely. Reduced motion retains a static surrender
+cue and skips movement/attack effects. This supersedes the old instantaneous AI
+presentation timing described under 0.2.65 below.
+
+Known water has an opaque blue underlay and full-region rendering. Fleet routes
+cannot enter or cross unknown seas. End-turn resolution reveals the occupied sea
+and its direct neighbours; placement/cancellation of orders and save/load do not
+reveal neighbours. AI exploration follows the same restriction. This discovery
+correction was explicitly requested alongside the presentation work.
+
+See `VISUAL_DESIGN.md` and `outputs/visual-review/combat267/README.md` for the runtime
+palette, timings, source provenance, test evidence and remaining art/device limits.
+
+## 0.2.65: earlier landscape and combat pass
 
 The direction remains painted historical miniatures, quiet ground, navy enamel,
 warm gold and readable vellum. This pass changes presentation only. Turn timing,
@@ -19,8 +46,8 @@ are unchanged.
   selected from actual battle state. Unit grounding and cloth pennants clarify
   the miniature formations; health and morale remain readable at phone size.
 - Movement, recoil, impact and loss feedback follows committed battle commands.
-  Effects never queue a command, delay AI resolution, alter RNG or write saves.
-  Reduced motion skips them; effect nodes are cleaned up after playback.
+  In 0.2.65 effects did not delay AI presentation; 0.2.67 replaces that timing as
+  described above. Neither version's effects alter RNG or write saves.
 - Wide battle layouts put the command cabinet beside the field. Phone controls
   remain below it. Army and navy rows are compact, illustrated and selectable.
 - Research paintings retain their full colour. Unknown portions of the single

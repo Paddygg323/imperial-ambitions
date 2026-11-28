@@ -165,3 +165,52 @@ and animations are not integrated by this change.
 - Visual flow: ship, selected destination, contextual orders.
 - Anti-center-clutter implementation: no ornamental water hex, oversize smoke
   plume or repeated sail crest; keep sea names and neighbouring fleets readable.
+
+## 28 November: combat feedback and charted seas, version 0.2.67
+
+Visual phrase: **painted formations on quiet ground, readable action and condition**.
+The active regiment and its opponent take priority over the grid, ground texture
+and cabinet. Continuous meadow artwork supplies broad grass variation; existing
+cover, walls and breaches remain tied to the actual tactical terrain. The painting
+does not add obstacles. Existing unit artwork, roles and combat calculations stay
+unchanged. This is a presentation pass, plus the owner's explicit sea-discovery fix.
+
+The runtime palette is exposed on `.battle-view` in `battle-presentation.css`:
+`--health-healthy`, `--health-wounded`, `--health-critical`, `--surrender-outline`
+and `--selected-regiment`. Healthy green, wounded amber and critical red use dark
+tracks and visible third divisions; critical health also has diagonal hatching.
+Blue morale remains separate. HUD anchors are `.battle-viewport`, `.battle-command`,
+`.battle-tools` and `.battle-health`, with the cabinet beside a wide field and below
+a narrow one. Selection remains a cell outline, ownership a cloth pennant.
+
+| Committed event | Visual response | Duration / scope |
+| --- | --- | --- |
+| Infantry movement | Staggered stepping, following the actual tile path | 320–1500 ms |
+| Cavalry movement | Quicker canter and separate lower-leg motion | 320–1500 ms |
+| Artillery movement | Restrained carriage movement along the actual path | 320–1500 ms |
+| Melee or counterattack | Wind-up, lunge, swept steel and contact impact | About 660 ms |
+| Bow shot | Draw movement and arcing arrows | About 900 ms including impact |
+| Gun volley | Recoil, staggered shots and muzzle smoke | About 800 ms including impact |
+| Cannon shot | Stronger recoil, cannonball, smoke and dust | About 850 ms including impact |
+| Surrender | White silhouette outline and white flag, then removal | Two gentle pulses over 1100 ms; static 850 ms with reduced motion |
+
+Combat commits and saves before playback; the next input/AI action and final result
+screen wait until playback finishes. Skip, teardown, a hidden tab and a bounded
+watchdog release the gate. Counterfire is shown at the actual interrupted movement
+step; a lethal hit removes its target before later events. Animations never run RNG,
+change damage or issue commands. Reduced motion skips travel/attacks and retains a
+static surrender cue. Current character motion is a fixed, clipped-layer rig made
+from the existing portrait atlas, not a newly painted pose sheet for every regiment.
+Owner review of the resulting motion and physical Pixel comfort remain open.
+
+Sea presentation now uses an opaque slate-blue base beneath the existing water
+texture, including its fallback path. Known seas are fully coloured at every local
+zoom; unknown regions remain a uniform uncharted area without frontier labels or
+click targets. Every segment of an issued route must be known. Only resolution of
+a turn reveals the occupied sea's immediate neighbours; ordering, cancelling and
+loading do not grant this information. AI exploration obeys the same rule. Legacy
+saves may display an actually occupied sea, but do not acquire its neighbours early.
+
+Evidence, source hashes, image-generation prompt and limitations are recorded in
+`outputs/visual-review/combat267/README.md`. No new battlefield asset replaces the
+accepted ship or sprite-library designs.

@@ -1,6 +1,6 @@
 # Imperial Ambitions development backlog
 
-Updated 24 November 2026. This is the shared work list for Paddy, Codex and the
+Updated 28 November 2026. This is the shared work list for Paddy, Codex and the
 designer. Items 1–10 are Paddy's original requests. Items 11–20 now record his
 review of the additional suggestions: 11 and 14 have specific replacement briefs,
 12 and the original 13 are rejected, 13 now records the requested end-turn
@@ -17,6 +17,13 @@ improvement to something already present, rather than a wholly missing feature.
 1. [ ] **Full combat graphical design.** Establish a coherent battlefield style
    for terrain, regiments, formations, fortifications, attacks, damage and victory
    or defeat. Units and effects must remain readable at phone scale.
+   Version 0.2.67 adds movement for all 30 regiment types, separate melee, bow,
+   gun and cannon playback, a continuous meadow battlefield, clear health bands
+   and a brief white surrender outline. Commands still commit before visuals;
+   subsequent input/AI and results wait for the animation. Existing portraits
+   use clipped-layer rigs, not bespoke painted frame sequences. Owner art/motion
+   review and physical Pixel checks remain open. Evidence:
+   `outputs/visual-review/combat267/README.md`.
 2. [ ] **Army and navy orders view overhaul.** Make selecting units, inspecting
    their situation, issuing orders and reviewing or cancelling orders clear and
    consistent with the original game's direct interaction.
@@ -78,11 +85,17 @@ improvement to something already present, rather than a wholly missing feature.
 8. [ ] **Images for trade and industry.** Provide consistent illustrations for
    resources, manufactured goods and production processes, alongside readable
    amounts, inputs, outputs and labour requirements.
-9. [ ] **Correct ocean discovery and appearance.** A previously unknown ocean is
+9. [x] **Correct ocean discovery and appearance.** A previously unknown ocean is
    revealed only when a ship ends a turn adjacent to it. Revealing it must reveal
    the whole sea region. Once discovered, render it like an Old World sea with no
    faded treatment. Check order placement, cancellation, end-turn resolution and
    save/load so none reveals an ocean prematurely.
+   Version 0.2.67 removes unknown-sea orders and targets, enforces known-only
+   routes including intermediate seas, removes discovery on load and gives known
+   water an opaque blue underlay. Player and AI exploration reveal one adjacency
+   layer per resolved turn. Isolated browser voyages and unit tests cover these
+   rules, cancellation, legacy orders, save/load and full blue regions at three
+   zoom levels. Evidence: `outputs/visual-review/combat267/README.md`.
 10. [ ] **Skippable guided starting tutorial.** Guide players through the tasks
     and menus they actually use each turn: civilians, development, transport,
     food and workers, industry, research, trade, diplomacy, armies and fleets.

@@ -1,0 +1,14 @@
+{
+  "unknownTapBlocked": true,
+  "noOrderPreviewDiscovery": true,
+  "chartedRoutesOnly": true,
+  "adjacentTurnDiscovery": true,
+  "noChainedReveal": true,
+  "newWorldReachedIn": 2,
+  "ordinaryBlueWaterAt": [
+    26,
+    52,
+    78
+  ],
+  "errors": []
+}

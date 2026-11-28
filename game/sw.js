@@ -1,6 +1,7 @@
-const CACHE='imperialism-rebuild-3-266';
+const CACHE='imperialism-rebuild-3-267';
 // Province outlines are needed by the map even when the app is offline.
 const MAP_FILES=['map-borders.mjs'];
+MAP_FILES.push('battle-presentation.css','assets/battle-meadow.png');
 MAP_FILES.push('ship-art.mjs','ship-atlas.mjs','assets/naval/ships.png');
 const CRAFT_FILES=['atlas-ornament.mjs','campaign-polish.css','civilian-frames.mjs','landscape-surfaces.mjs','battle-effects.mjs',...['grass','sea','fort-parts','cover','riches'].map(name=>'assets/landscape/'+name+'.png'),'scholar-council.css','civilian-art.mjs',...['builder','engineer','explorer','merchant','spy'].map(role=>'assets/civilians/'+role+'-work.png'),'visual-craft.css','battle-art.mjs','grant-art.mjs'];
 const TRADE_FILES=['cartography.mjs','coastline.mjs','news-priority.mjs','native-saleable-amount.mjs','ai-native-exports.mjs','research-art.mjs','unit-attention.mjs','sea-knowledge.mjs','fleet-map-target.mjs','location-label.mjs','diplomacy-map.mjs','map-orders.mjs'];

@@ -1,0 +1,24 @@
+{
+  "types": 30,
+  "movementAndAttacks": "all",
+  "healthColours": [
+    {
+      "colour": "rgb(73, 193, 106)",
+      "pattern": "none"
+    },
+    {
+      "colour": "rgb(244, 189, 56)",
+      "pattern": "none"
+    },
+    {
+      "colour": "rgba(0, 0, 0, 0)",
+      "pattern": "repeating-linear-gradient(130deg, rgb(226, 73, 57) 0px, rgb(226, 73, 57) 5px, rgb(182, 43, 37) 5px, rgb(182, 43, 37) 7px)"
+    }
+  ],
+  "surrender": true,
+  "reducedMotion": true,
+  "cleanup": true,
+  "commitBeforePlayback": true,
+  "delayedVictory": true,
+  "errors": []
+}
