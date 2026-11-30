@@ -323,3 +323,23 @@ Teal denotes transfer, red denotes attack; the inspector spells out the order,
 origin, destination, types and regiment count. Point toward the destination town,
 never draw a route across the Atlantic. Pending arrows remain selectable and
 cancellable after reload. Evidence: outputs/visual-review/unit-orders273/README.md.
+
+## 0.2.74 — Survey results, visible departure orders and combat automation
+
+Empty surveyed mineral terrain has a small red cross with a pale keyline only
+while the player's explorer is selected, at local/planning zoom. Never mark a
+concealed or unsearched tile, or a known resource. Old World survey knowledge and
+saved New World surveys use the existing data; this overlay changes no discovery.
+
+Pending army orders now have a short departure arrow as well as the destination
+arrow. The automatic next-unit camera can return home immediately, so a distant
+arrival marker alone is insufficient feedback. Both ends inspect/cancel the same
+order. Keep arrows local to their towns and a readable minimum size at overview;
+never connect them with a line across the world. Arrived/cancelled orders disappear.
+
+Combat gains labelled Auto battle / Stop auto battle and Flee all controls in the
+command cabinet. Fast play skips extended playback, not legal turns or damage.
+Retreat still uses movement and battlefield exits under enemy fire. Keep these
+buttons and their ancestors connected during repaint so a held click is not lost.
+One scroll owner contains the phone cabinet; decorative icons and toast notices
+must not intercept button taps. Evidence: outputs/visual-review/map-combat274/README.md.

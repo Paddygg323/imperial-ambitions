@@ -50,6 +50,11 @@ improvement to something already present, rather than a wholly missing feature.
    are in `outputs/visual-review/combat272/README.md`. Bespoke painted attack
    frames, owner acceptance and physical Pixel motion checks remain open.
    Evidence: `outputs/visual-review/single-figures271/README.md`.
+   Version 0.2.74 adds stoppable fast Auto battle and Flee all. Both use ordinary
+   tactical commands; retreating regiments move towards exits and do not charge
+   back into the enemy when blocked. Tests cover both armies across multiple
+   turns, held-click Stop, mixed-regiment escape and ordinary animation playback.
+   Evidence: `outputs/visual-review/map-combat274/README.md`.
 2. [ ] **Army and navy orders view overhaul.** Make selecting units, inspecting
    their situation, issuing orders and reviewing or cancelling orders clear and
    consistent with the original game's direct interaction.
@@ -72,6 +77,10 @@ improvement to something already present, rather than a wholly missing feature.
    destination-local arrows, unit counts, origin/target inspection and cancellation.
    Verified with two knights London → Arawak, save/reload and four screen sizes.
    Evidence: `outputs/visual-review/unit-orders273/README.md`.
+   Version 0.2.74 adds a selectable departure arrow as well as the arrival arrow,
+   verified through actual two-knight London-to-Arawak UI orders and automatic
+   next-unit selection. The earlier check focused the destination manually and
+   missed this visibility problem. Both markers cancel the same saved order.
 3. [ ] **Contextual side-panel buttons.** Show the actual orders available to the
    selected unit. Explain unavailable orders and their requirements; keep the
    currently selected unit and its order obvious.
@@ -80,6 +89,11 @@ improvement to something already present, rather than a wholly missing feature.
    fleet persistence, automatic queue and trade-fleet eligibility are tested.
    Controls remain visible on phone portrait/landscape. Full productive-order
    artwork/context and physical Pixel comfort remain open. Evidence as above.
+   Version 0.2.74 adds explorer-only red crosses for empty surveyed mineral tiles.
+   It contains phone cabinet overflow and makes notices/icons non-intercepting;
+   navigation/command hit grids and actual top/middle/bottom End turn taps pass.
+   The reported top-only issue was not reproduced on the player's live battle;
+   these checks are not a claim about every browser host or physical device.
 4. [ ] **Improved civilian animations.** Give each role recognisable, appropriate
    work and idle animations: explorer surveying with a looking glass, builder
    hammering and engineer working on plans. Keep the established period style.

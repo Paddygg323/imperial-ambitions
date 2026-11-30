@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "errors": [],
+  "autoBattleMilliseconds": 153,
+  "checks": [
+    "button hit grids five viewports",
+    "mouse bottom clicks across menus",
+    "end turn touch top/middle/bottom",
+    "actual two-knight order issuance and automatic next unit",
+    "London and Arawak arrows selectable",
+    "cancel orders",
+    "explorer overlay",
+    "battle buttons four viewports",
+    "stop during repeated repaint",
+    "fast mop-up and persisted result",
+    "all three regiments flee normally"
+  ]
+}
