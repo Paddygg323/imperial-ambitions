@@ -1,6 +1,7 @@
 # Online campaigns
 
-Open **Menu → Multiplayer** on the public game or a compatible Android build.
+Choose **Multiplayer** on the opening main menu, or **Menu → Multiplayer**
+inside a solo campaign, on the public game or a compatible Android build.
 Create a room, choose your name and nation, and share its ten-character code.
 The host starts when 2–6 players have joined. Unclaimed nations remain computer
 controlled. Each player needs their own browser profile or device.
@@ -26,8 +27,9 @@ interceptions settle after trade without moving the fleets a second time.
 
 ## Saves, access and limitations
 
-Online rooms are saved on the server after every accepted action. Reloading the
-same browser or app rejoins your seat, including during battles. A command whose
+Online rooms are saved on the server after every accepted action. After reloading
+the same browser or app, choose **Multiplayer → Rejoin saved room** to resume
+your seat, including during battles. A command whose
 response is lost is retried with the same identifier and cannot be charged twice.
 The room code permits joining an unstarted lobby, not taking an existing seat.
 
@@ -35,7 +37,8 @@ The browser/app stores a private random seat key. Keep that browser's data:
 clearing it loses access to the seat. Cross-device seat recovery, resigning,
 passwords/accounts, matchmaking, importing solo campaigns and host removal of
 absent players are not implemented. Leaving the screen keeps your seat and
-restores your separate local solo game. Online room data is not a solo export.
+returns to the main menu, where you can continue your separate local solo game.
+Online room data is not a solo export.
 
 Online play sends your chosen name, nation and commands to the hosted service.
 Room records contain campaign state and hashed seat keys. Other players receive

@@ -1,0 +1,38 @@
+Imperial Ambitions 0.2.77 — opening main menu
+30 November 2026
+
+Scope: client launch/navigation, save replacement safety, title art/layout,
+explicit online rejoin and Android Back handling. No simulation rules changed.
+
+Passed checks:
+- scripts/test-main-menu.mjs: fresh title without creating a save; modal Escape;
+  desktop 1280x800, phone 412x915 and landscape 844x390; nation choice; Continue;
+  reload preserves stored bytes; valid and invalid imports; preserved originals
+  on replacement; backup-storage failure leaves original unchanged; saved human
+  and AI battles do not run behind title; native Back returns from submenu;
+  no online request before explicit rejoin; offline rejoin error; corrupt save.
+- scripts/test-main-menu-offline.mjs: menu module/style installed in service-worker
+  cache; create, reload, Continue and research work without network.
+- scripts/smoke.mjs: enter campaign, 51 sprite mappings, desktop/phone, no errors.
+- scripts/test-multiplayer-browser.mjs: two browser contexts, create/join, research,
+  menus, simultaneous turn barrier, explicit rejoin after reload, solo preserved.
+- scripts/test-multiplayer-battle.mjs: shared deployment, alternating combat,
+  reconnect during battle, both opting into auto battle, result barrier,
+  independent trade decisions and next-turn barrier.
+- 31 save-storage, campaign-battle and multiplayer unit tests.
+- Five delivery/publication tests and 51 runtime/135 library asset checks.
+- Signed Android development APK compiled and signature verified, version 277;
+  430 runtime assets; not installed on the owner's phone in this task.
+
+Screenshots alongside this file were inspected at actual browser dimensions.
+Tests used isolated browser profiles and synthetic local campaigns/rooms.
+Original Windows installation, hotseat builds and player saves were untouched.
+Physical Pixel, full multiplayer campaign, owner visual acceptance and store
+readiness remain unverified; this is a scoped main-menu release.
+Final follow-up checks:
+- Startup runtime support and missing-module recovery guidance passed.
+- Corrupt-save export, previous-turn restore, import restore and native Back
+  recovery protection passed using the normal local server.
+- Multiplayer leave -> title -> Continue restored the separate solo campaign.
+- Native backup slot validation extended; readable saves are copied atomically,
+  preserving the active original if the subsequent replacement write fails.

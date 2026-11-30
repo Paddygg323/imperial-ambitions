@@ -7,6 +7,7 @@ import {encodeRoom} from '../server/store.mjs';
 import {provinceAdjacency} from '../game/world.mjs';
 import {transferTransportRoots} from '../game/transport-network-state.mjs';
 import {stageLandAttacks} from '../game/land-attack.mjs';
+async function rejoin(p){await p.waitForSelector('html:not([data-loading])');await p.click('[data-title=multiplayer]');await p.click('[data-online=rejoin]');}
 const code='TESTBATTLE',tokens=['a'.repeat(64),'b'.repeat(64)];
 let r=createRoom({code,name:'England tester',nation:'england',hash:await tokenHash(tokens[0]),seed:1500});joinRoom(r,{name:'Portugal tester',nation:'portugal',hash:await tokenHash(tokens[1])});r=roomCommand(r,'england',{sequence:1,requestId:'start-pvp-fixture',turn:0,action:{type:'start'}});
 const s=r.game;for(const [id,n] of Object.entries(s.nations))if(!s.humanPlayers.includes(id))n.alive=false;
@@ -17,13 +18,13 @@ s.turnPhase='combat';s.deferTurnEconomy=true;r.phase='battles';stageLandAttacks(
 const db=new DatabaseSync('work/multiplayer/rooms.sqlite');db.prepare('INSERT OR REPLACE INTO multiplayer_rooms (code,revision,body,updated) VALUES (?,?,?,?)').run(code,r.revision,new Uint8Array(await encodeRoom(r)),Date.now());db.close();
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN}),pages=[],errors=[];
 try{
- for(let i=0;i<2;i++){const c=await browser.newContext({viewport:i?{width:412,height:915}:{width:1280,height:800},serviceWorkers:'block'});const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(({code,token})=>localStorage.setItem('imperial-ambitions-online-v1',JSON.stringify({code,token})),{code,token:tokens[i]});await p.goto('http://127.0.0.1:8786');await p.waitForSelector('.multiplayer-battle .battle-board');pages.push(p);}
+ for(let i=0;i<2;i++){const c=await browser.newContext({viewport:i?{width:412,height:915}:{width:1280,height:800},serviceWorkers:'block'});const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(({code,token})=>localStorage.setItem('imperial-ambitions-online-v1',JSON.stringify({code,token})),{code,token:tokens[i]});await p.goto('http://127.0.0.1:8786');await rejoin(p);await p.waitForSelector('.multiplayer-battle .battle-board');pages.push(p);}
  const [a,b]=pages;
  for(const p of [a,b]){await p.locator('.multiplayer-battle [data-unit]').first().click();await p.locator('.multiplayer-battle .battle-tile.reachable').first().click();await p.waitForFunction(()=>!document.querySelector('.multiplayer-battle [data-do=ready]').disabled);await p.click('.multiplayer-battle [data-do=ready]');}
  await a.waitForFunction(()=>document.querySelector('.multiplayer-battle header strong').textContent.includes('England · Round'));
  assert.equal(await b.locator('.multiplayer-battle [data-do=endTurn]').isEnabled(),false);
  await a.click('.multiplayer-battle [data-do=endTurn]');await b.waitForFunction(()=>!document.querySelector('.multiplayer-battle [data-do=endTurn]').disabled);
- await b.reload();await b.waitForSelector('.multiplayer-battle .battle-board');await b.waitForFunction(()=>!document.querySelector('.multiplayer-battle [data-do=endTurn]').disabled);
+ await b.reload();await rejoin(b);await b.waitForSelector('.multiplayer-battle .battle-board');await b.waitForFunction(()=>!document.querySelector('.multiplayer-battle [data-do=endTurn]').disabled);
  await b.screenshot({path:'outputs/visual-review/multiplayer/phone-shared-battle.png'});
  await b.click('.multiplayer-battle [data-do=auto]');await a.click('.multiplayer-battle [data-do=auto]');
  await a.waitForSelector('[data-online=battleDone]',{timeout:90000});await b.waitForSelector('[data-online=battleDone]',{timeout:90000});
@@ -37,7 +38,7 @@ try{
  r.game.market={offers:[offer('france','england','iron'),offer('sweden','portugal','timber')],index:0,cargo:Object.fromEntries(Object.keys(r.game.nations).map(n=>[n,20])),deals:[],inTransit:[],stopped:{}};
  const fixtureDb=new DatabaseSync('work/multiplayer/rooms.sqlite');fixtureDb.prepare('UPDATE multiplayer_rooms SET revision=?,body=?,updated=? WHERE code=?').run(r.revision,new Uint8Array(await encodeRoom(r)),Date.now(),code);fixtureDb.close();
  await Promise.all(pages.map(p=>p.reload()));
- for(const p of pages)await p.waitForSelector('[data-online=buy]');
+ for(const p of pages){await rejoin(p);await p.waitForSelector('[data-online=buy]');}
  await b.screenshot({path:'outputs/visual-review/multiplayer/phone-trade.png'});
  await a.click('[data-online=buy]');await a.waitForSelector('.multiplayer-wait');assert.match(await a.locator('.multiplayer-screen').innerText(),/trade decisions/);
  await b.click('[data-online=buy]');for(const p of pages)await p.waitForFunction(()=>document.querySelector('#heading').textContent.includes('1502'));

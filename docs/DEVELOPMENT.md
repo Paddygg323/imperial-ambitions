@@ -10,6 +10,14 @@ local toolchain store. Do not edit its duplicate game or sprite library.
 
 ## Playing and editing locally
 
+The opening main menu offers Continue (with the saved nation/year), New campaign
+(six Great Powers), Load save (an exported JSON campaign), and Multiplayer.
+Opening the app does not enter or advance a saved campaign. New/imported solo
+campaigns first preserve the current save in a timestamped device backup; a
+backup/write failure leaves the title screen open and reports the error.
+Use the in-game Menu → Main menu to return. Online seats require an explicit
+Multiplayer → Rejoin saved room after reopening; they do not replace solo saves.
+
 Double-click `Play Imperial Ambitions.cmd` or run `npm run play`. It fast-forwards
 from GitHub when the main checkout is clean, starts the game from this checkout,
 and opens `http://127.0.0.1:8774/`. Existing browser saves keep the same origin.

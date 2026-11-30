@@ -1,5 +1,5 @@
 // Room responses and player keys must never enter an offline cache.
-const CACHE='imperialism-rebuild-3-276';
+const CACHE='imperialism-rebuild-3-277';
 // Province outlines are needed by the map even when the app is offline.
 const MAP_FILES=['map-borders.mjs','exploration-markers.mjs'];
 MAP_FILES.push('battle-presentation.css','assets/battle-meadow.png');
@@ -76,3 +76,5 @@ FILES.push('attack-confirmation.mjs','attack-confirmation.css','assets/native-re
 FILES.push('regiment-stats.mjs');
 
 FILES.push('human-players.mjs','multiplayer-client.mjs','multiplayer.css');
+
+FILES.push('main-menu.mjs','main-menu.css');

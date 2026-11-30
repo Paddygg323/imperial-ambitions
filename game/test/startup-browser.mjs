@@ -7,7 +7,7 @@ try{
   await page.route('**/*',async route=>{const file=resolve('game',new URL(route.request().url()).pathname.slice(6));try{if(mode==='missing'&&file.endsWith('app.mjs'))throw Error('missing');await route.fulfill({body:await readFile(file),contentType:/\.(mjs|js)$/.test(file)?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.png')?'image/png':'text/html'});}catch{await route.fulfill({status:404,body:''});}});
   if(mode!=='supported')await page.addInitScript(mode=>{localStorage.setItem('imp2-rebuild-v3','player original');if(mode==='unsupported')window.structuredClone=undefined;},mode);
   await page.goto('https://appassets.androidplatform.net/game/index.html?native=1');
-  if(mode==='supported'){await page.locator('#startupStatus').waitFor({state:'detached'});assert.ok(await page.locator('#cabinetPortrait h2').isVisible());}
+  if(mode==='supported'){await page.locator('#startupStatus').waitFor({state:'detached'});assert.ok(await page.locator('#mainMenu[open]').isVisible());}
   else{await page.locator('#startupStatus[role=alert]').waitFor();assert.match(await page.locator('#startupStatus').innerText(),/could not open/);assert.equal(await page.evaluate(()=>localStorage.getItem('imp2-rebuild-v3')),'player original');if(mode==='unsupported')assert.match(await page.locator('#startupStatus').innerText(),/WebView/);}
   await page.close();
  }

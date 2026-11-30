@@ -311,3 +311,16 @@ still requires gameplay or device verification.
   This does not complete the visual backlog or establish store readiness.
   Workflow and limitations: docs/MULTIPLAYER.md. Evidence:
   outputs/visual-review/multiplayer/verification.txt.
+
+- **0.2.77 — opening main menu (additional owner request).**
+  Opening the app now waits for the atlas, then presents Continue, New campaign,
+  Load save and Multiplayer in the existing navy/gold/parchment theme. Continue
+  identifies the saved nation/year; New allows all six Great Powers. Campaigns,
+  including saved tactical battles, remain dormant until explicitly opened.
+  New/imported saves preserve the old campaign before committing the replacement;
+  corrupt-save recovery retains priority. Online rejoin is explicit and leaving
+  the online screen returns to the title with the separate solo save available.
+  Evidence: outputs/visual-review/main-menu277/verification.txt. Browser checks
+  cover portrait, landscape, desktop, offline use, save/import failures, native
+  Back handling and multiplayer battle/trade reconnect. Signed Android APK built;
+  physical Pixel checks and the existing visual/gameplay backlog remain open.

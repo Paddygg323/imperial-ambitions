@@ -7,9 +7,9 @@ const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chr
 try{
  const page=await browser.newPage({viewport:{width:412,height:915},isMobile:true,hasTouch:true}),errors=[],key='imp2-rebuild-v3';
  page.on('pageerror',e=>errors.push(e.message));
- await page.route('**/*',async route=>{const file=resolve('game',new URL(route.request().url()).pathname.slice(6));try{await route.fulfill({body:await readFile(file),contentType:file.endsWith('.png')?'image/png':file.endsWith('.mjs')?'text/javascript':file.endsWith('.css')?'text/css':'text/html'});}catch{await route.fulfill({status:404,body:''});}});
+ if(!process.env.GAME_URL)await page.route('**/*',async route=>{const file=resolve('game',new URL(route.request().url()).pathname.slice(6));try{await route.fulfill({body:await readFile(file),contentType:file.endsWith('.png')?'image/png':/\.m?js$/.test(file)?'text/javascript':file.endsWith('.css')?'text/css':'text/html'});}catch{await route.fulfill({status:404,body:''});}});
  await page.addInitScript(()=>{window.AndroidGame={exportSave:(json,name)=>{window.recoveryExport={json,name};}};});
- await page.goto('https://appassets.androidplatform.net/game/index.html?native=1');
+ await page.goto(process.env.GAME_URL?process.env.GAME_URL+'/?native=1':'https://appassets.androidplatform.net/game/index.html?native=1');
  const original=await page.evaluate(async key=>{const {createGame,saveGame}=await import('./engine.mjs');const s=createGame();s.nations.england.cash=12345;const raw=saveGame(s);localStorage.setItem(key+'-previous',raw);localStorage.setItem(key,'{"schema":3,"broken":');return raw;},key);
  await page.reload();await page.locator('#saveRecovery[open]').waitFor();
  await page.keyboard.press('Escape');assert.ok(await page.locator('#saveRecovery').evaluate(d=>d.open));

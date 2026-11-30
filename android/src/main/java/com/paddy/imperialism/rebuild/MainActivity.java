@@ -28,7 +28,7 @@ public final class MainActivity extends Activity {
  }
  public final class SaveBridge {
   private android.util.AtomicFile campaignFile(String key){
-   if(key==null||!key.matches(java.util.regex.Pattern.quote(SavePolicy.SLOT)+"(?:-previous|-recovery-[0-9]+(?:-copy)*)?"))throw new IllegalArgumentException("Invalid save slot");
+   if(key==null||!key.matches(java.util.regex.Pattern.quote(SavePolicy.SLOT)+"(?:-previous|-(?:recovery|backup)-[0-9]+(?:-copy)*)?"))throw new IllegalArgumentException("Invalid save slot");
    java.io.File folder=new java.io.File(getFilesDir(),"campaigns");
    if(!folder.isDirectory()&&!folder.mkdirs())throw new IllegalStateException("Save folder unavailable");
    return new android.util.AtomicFile(new java.io.File(folder,key+".json"));
@@ -150,7 +150,7 @@ public final class MainActivity extends Activity {
   handleBack();
  }
  private void handleBack(){
-  game.evaluateJavascript("(()=>{const d=Array.from(document.querySelectorAll('dialog[open]')).at(-1);if(!d)return false;const e=new Event('cancel',{cancelable:true});if(!d.dispatchEvent(e))return false;d.close();return true;})()",closed->{
+  game.evaluateJavascript("(()=>{if(window.handleTitleBack?.())return true;const d=Array.from(document.querySelectorAll('dialog[open]')).at(-1);if(!d)return false;const e=new Event('cancel',{cancelable:true});if(!d.dispatchEvent(e))return false;d.close();return true;})()",closed->{
    if(!"true".equals(closed))new AlertDialog.Builder(this).setMessage("Leave the game? Your stored campaign files will be kept on this device.").setPositiveButton("Leave",(d,w)->finish()).setNegativeButton("Stay",null).show();
   });
  }

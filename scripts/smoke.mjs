@@ -20,6 +20,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:'+server.address().port+'/');
  await page.locator('#startupStatus').waitFor({state:'detached'});
+ await page.click('[data-title=new]');await page.click('[data-title=start]');await page.locator('#mainMenu').waitFor({state:'hidden'});
  const result=await page.evaluate(async()=>{
   const {SPRITES}=await import('./reviewed-sprite-data.mjs');
   const {createReviewedSprites}=await import('./reviewed-sprites.mjs');
