@@ -68,9 +68,18 @@ improvement to something already present, rather than a wholly missing feature.
    The complete set still awaits owner acceptance; fleet-list, shipbuilding and
    cabinet portraits, plus animations, remain separate work.
    This does not complete the orders-view work; gameplay is unchanged.
+   Version 0.2.73 shows friendly redeployments (including overseas) with selectable
+   destination-local arrows, unit counts, origin/target inspection and cancellation.
+   Verified with two knights London → Arawak, save/reload and four screen sizes.
+   Evidence: `outputs/visual-review/unit-orders273/README.md`.
 3. [ ] **Contextual side-panel buttons.** Show the actual orders available to the
    selected unit. Explain unavailable orders and their requirements; keep the
    currently selected unit and its order obvious.
+   Version 0.2.73 implements the owner-selected four commands: Next unit, No orders
+   this turn, Sleep until deliberately selected, and Cancel orders. Civilian/army/
+   fleet persistence, automatic queue and trade-fleet eligibility are tested.
+   Controls remain visible on phone portrait/landscape. Full productive-order
+   artwork/context and physical Pixel comfort remain open. Evidence as above.
 4. [ ] **Improved civilian animations.** Give each role recognisable, appropriate
    work and idle animations: explorer surveying with a looking glass, builder
    hammering and engineer working on plans. Keep the established period style.

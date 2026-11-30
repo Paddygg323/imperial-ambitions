@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "viewports": 4,
+  "checks": [
+    "cycle preserves orders",
+    "sleep and deliberate wake",
+    "civilian wait",
+    "two-knight destination arrow and inspection",
+    "cancel redeployment",
+    "army sleep and wake",
+    "home fleet waits in port",
+    "44px targets",
+    "no overflow",
+    "no browser errors"
+  ]
+}

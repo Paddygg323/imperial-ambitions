@@ -308,3 +308,18 @@ static reaction notices. Finished battles use completed-state text.
 
 The local tactical grid is also strengthened; its SVG aspect now joins adjacent
 hex outlines at the unchanged cell centres. Tile order targets remain unchanged.
+
+
+## 0.2.73 — Unit command row and friendly redeployment
+
+Keep four labelled enamel controls immediately below the minimap on desktop,
+above the unit inspector on portrait phones: Next unit, No orders this turn,
+Sleep, Cancel orders. Use the existing gilt stroke SVG vocabulary and explicit
+labels, with 44px minimum targets and retained keyboard focus. Disable unavailable
+commands instead of replacing a pending productive order implicitly.
+
+Use the existing local tactical arrow for friendly troop redeployment too.
+Teal denotes transfer, red denotes attack; the inspector spells out the order,
+origin, destination, types and regiment count. Point toward the destination town,
+never draw a route across the Atlantic. Pending arrows remain selectable and
+cancellable after reload. Evidence: outputs/visual-review/unit-orders273/README.md.
