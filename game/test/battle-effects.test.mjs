@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {battleVisualEvent,battleMotion,healthBand} from '../battle-effects.mjs';
+import {battleVisualEvent,battleMotion} from '../battle-effects.mjs';
 import {createBattle,battleCommand,openFieldPaths} from '../battle.mjs';
 import {MILITARY_TYPES} from '../military-art.mjs';
 function fixture(type='pikeman',target='pikeman',to=236){
@@ -8,10 +8,9 @@ function fixture(type='pikeman',target='pikeman',to=236){
  Object.assign(b,{phase:'combat',activeSide:0,round:1,sideTurnCounter:1});
  b.units.forEach((u,i)=>{Object.assign(u,{tile:i?to:235,moveLeft:4});b.cells[u.tile].unit=u.id;});return b;
 }
-test('all 30 regiments have a movement profile and unambiguous health thresholds',()=>{
+test('all 30 regiments have a movement profile',()=>{
  assert.equal(MILITARY_TYPES.length,30);for(const type of MILITARY_TYPES)assert.ok(['march','trot','haul'].includes(battleMotion(type).travel));
  assert.equal(battleMotion('bowman').shot,'arrow');assert.equal(battleMotion('siegeGun').shot,'cannon');assert.equal(battleMotion('musketeer').shot,'volley');
- assert.deepEqual([0,33,34,66,67,100].map(healthBand),['critical','critical','wounded','wounded','healthy','healthy']);
 });
 test('real melee and retaliation are separate events; ranged weapons use their actual attack mode',()=>{
  for(const type of ['pikeman','bowman','musketeer','siegeGun']){

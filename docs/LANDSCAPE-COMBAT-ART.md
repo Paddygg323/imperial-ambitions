@@ -1,5 +1,15 @@
 # Landscape and combat presentation
 
+## 0.2.75: corrected troop-strength bar and attack scope
+
+The older health-band and separate-morale presentation below is superseded.
+Green now measures fighting troops, yellow living troops that can be rallied,
+and red physical casualties. All three portions share one fixed-length bar.
+The selected-unit panel labels the portions, and animated actors use the same
+values. Rally restores yellow to green without changing red. Attack confirmation
+is restricted to campaign province orders; tactical attacks execute directly.
+See `outputs/visual-review/combat-strength275/README.md` for checks and screenshots.
+
 ## 0.2.67: readable combat playback and sea discovery
 
 Movement, melee/counterattacks, bows, firearm volleys, artillery and surrender now

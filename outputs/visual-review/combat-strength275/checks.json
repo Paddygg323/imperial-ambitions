@@ -1,0 +1,12 @@
+{
+  "threeSegments": true,
+  "lowHpStaysGreen": true,
+  "brokenYellowVisible": true,
+  "realRally": true,
+  "casualtiesUnchangedByRally": true,
+  "savedBattleRestored": true,
+  "directAttack": true,
+  "animationAndFinalBarMatch": true,
+  "layouts": 4,
+  "errors": []
+}

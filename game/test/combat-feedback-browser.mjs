@@ -48,18 +48,17 @@ try{
   await idle();assert.equal(await page.locator('.battle-actor').count(),0);assert.equal(await page.evaluate(()=>changes),1);
   const ranged=await page.evaluate(type=>ruleArmy[type].firepower>0,type);
   await page.evaluate(({type,ranged,native})=>setup(type,ranged?3:1,{native}),{type,ranged,native});
-  await page.locator(`[data-tile="${ranged?238:236}"]`).click();await page.getByRole('button',{name:'Confirm attack',exact:true}).click();
+  await page.locator(`[data-tile="${ranged?238:236}"]`).click();
   if(['bowman','musketeer','siegeGun','pikeman'].includes(type)){
    await page.waitForTimeout(240);await page.screenshot({path:out+'/attack-'+(native?'native-':'')+type+'.png'});
   }
   const state=await page.evaluate(()=>JSON.stringify(view.getState()));await idle();assert.equal(await page.evaluate(()=>JSON.stringify(view.getState())),state);
   assert.equal(await page.locator('.battle-projectile,.battle-actor,.battle-impact').count(),0);
  }
- // Health thresholds are visually distinct on the board and detail panel.
+ // The green portion represents surviving fighting troops, never an HP tier.
  const colours=[];
- for(const hp of [100,66,33]){await page.evaluate(hp=>setup('pikeman',6,{targetHp:hp}),hp);colours.push(await page.locator('[data-tile="241"]>.battle-health').evaluate(e=>{const p=getComputedStyle(e,'::before');return {colour:p.backgroundColor,pattern:p.backgroundImage};}));}
- assert.equal(colours[0].colour,'rgb(73, 193, 106)');assert.equal(colours[1].colour,'rgb(244, 189, 56)');
- assert.match(colours[2].pattern,/repeating-linear-gradient/);assert.match(colours[2].pattern,/rgb\(226, 73, 57\)/);
+ for(const hp of [100,66,33]){await page.evaluate(hp=>setup('pikeman',6,{targetHp:hp}),hp);colours.push(await page.locator('[data-tile="241"] [data-strength=fighting]').evaluate(e=>getComputedStyle(e).backgroundColor));}
+ assert.deepEqual(colours,Array(3).fill('rgb(73, 193, 106)'));
  // Movement commands cannot queue during playback; skip releases immediately.
  await page.evaluate(()=>setup('knight',12));await page.locator('[data-tile="236"]').click();await page.locator('[data-do=skip]').click();await idle();assert.equal(await page.evaluate(()=>changes),1);
  // An actual trapped/broken regiment surrender at side handover.
@@ -71,7 +70,7 @@ try{
  assert.equal(await page.locator('.is-surrendering').evaluate(e=>e.getAnimations().length),0);await page.evaluate(()=>view.destroy());
  await page.emulateMedia({reducedMotion:'no-preference'});
  // Victory follows the impact, not the command; saved state commits immediately.
- await page.evaluate(()=>setup('pikeman',1,{targetHp:1}));await page.locator('[data-tile="236"]').click();await page.getByRole('button',{name:'Confirm attack',exact:true}).click();assert.equal(await page.evaluate(()=>view.getState().phase),'finished');assert.equal(await page.evaluate(()=>done),0);await idle();assert.equal(await page.evaluate(()=>done),1);
+ await page.evaluate(()=>setup('pikeman',1,{targetHp:1}));await page.locator('[data-tile="236"]').click();assert.equal(await page.evaluate(()=>view.getState().phase),'finished');assert.equal(await page.evaluate(()=>done),0);await idle();assert.equal(await page.evaluate(()=>done),1);
  for(const size of [{width:1448,height:1000},{width:412,height:915},{width:915,height:412}]){
   await page.setViewportSize(size);await page.evaluate(()=>setup('musketeer',7));await page.screenshot({path:out+`/battle-${size.width}.png`});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.ok(await page.locator('.battle-viewport').evaluate(e=>e.clientHeight>=150));

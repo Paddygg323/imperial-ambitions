@@ -54,7 +54,7 @@ try{
  });
  await page.reload();await page.locator('#battleSurface [data-tile="236"] .native-regiment').first().waitFor();
  assert.equal(await page.locator('#battleSurface [data-tile="235"] .native-regiment').count(),0);const nativeSave=await saved();
- await page.locator('#battleSurface [data-tile="236"]').click();await page.keyboard.press('Escape');assert.equal(await saved(),nativeSave);
+ await page.locator('#battleSurface [data-tile="236"]').click();assert.equal(await page.locator('.attack-confirmation[open]').count(),0);assert.notEqual(await saved(),nativeSave);
  await page.reload();await page.locator('#battleSurface [data-tile="236"] .native-regiment').first().waitFor();await page.screenshot({path:out+'/native-campaign-reloaded.png'});
  // Tactical attacks and native artwork, including moving temporary actors.
  await page.evaluate(async()=>{
@@ -73,10 +73,7 @@ try{
  const idle=()=>page.waitForFunction(()=>document.querySelector('#battle').getAttribute('aria-busy')==='false');
  for(const [type,tile] of [['pikeman',236],['bowman',238],['siege',255]]){
   await page.evaluate(type=>setup(type==='siege'?'pikeman':type,true,type==='siege'),type);const initial=await page.evaluate(()=>JSON.stringify(view.getState()));
-  await page.locator(`[data-tile="${tile}"]`).click();await page.locator('.attack-confirmation[open]').waitFor();await page.waitForTimeout(180);
-  assert.equal(await page.evaluate(()=>JSON.stringify(view.getState())),initial);assert.equal(await page.evaluate(()=>changes.length),0);
-  await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>JSON.stringify(view.getState())),initial);
-  await page.locator(`[data-tile="${tile}"]`).click();await page.getByRole('button',{name:'Confirm attack',exact:true}).click();
+  await page.locator(`[data-tile="${tile}"]`).click();assert.equal(await page.locator('.attack-confirmation[open]').count(),0);
   assert.equal(await page.evaluate(()=>changes.length),1);assert.notEqual(await page.evaluate(()=>JSON.stringify(view.getState())),initial);
   if(type!=='siege'){assert.ok(await page.locator('.battle-actor[data-actor=f] .native-regiment').count());assert.equal(await page.locator('.battle-actor[data-actor=e] .native-regiment').count(),0);}
   await idle();await page.evaluate(()=>view.destroy());
@@ -89,22 +86,23 @@ try{
   assert.ok(await page.locator(`[data-tile="${targetTile}"] .native-regiment`).count());
   const backgrounds=await page.locator(`[data-tile="${targetTile}"] .military-paint`).evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundImage));assert.ok(backgrounds.every(b=>b.includes('native-regiments-v1.png')));
   await page.screenshot({path:out+`/native-${type}-battle.png`});
-  await page.locator(`[data-tile="${targetTile}"]`).click();await page.screenshot({path:out+`/native-${type}-confirm.png`});await page.keyboard.press('Escape');
+  await page.locator(`[data-tile="${targetTile}"]`).click();assert.equal(await page.locator('.attack-confirmation[open]').count(),0);await idle();
   // Let the native opponent move; no modal is presented for its automatic action.
   await page.locator('[data-do=endTurn]').click();await page.waitForFunction(()=>changes.some(s=>s.activeSide===1));
   await page.waitForFunction(()=>document.querySelector('.battle-actor .native-regiment')||view.getState().activeSide===0||view.getState().phase==='finished');
   assert.equal(await page.locator('.attack-confirmation[open]').count(),0);await page.evaluate(()=>view.destroy());
  }
+ // The province prompt still fits compact screens and never changes a battle.
  for(const [width,height] of [[320,740],[412,915],[915,412],[1448,1000]]){
-  await page.setViewportSize({width,height});await page.evaluate(()=>setup('pikeman',true));await page.locator('[data-tile="236"]').click();
+  await page.setViewportSize({width,height});await page.evaluate(async()=>{window.view?.destroy();const {createAttackConfirmation}=await import('./attack-confirmation.mjs');window.prompt=createAttackConfirmation();prompt.request({target:'Kent',onConfirm:()=>{},onCancel:()=>{}});});
   const bounds=await page.locator('.attack-confirmation').boundingBox();assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=width&&bounds.y+bounds.height<=height);
   assert.ok(await page.getByRole('button',{name:'Confirm attack',exact:true}).evaluate(e=>e.clientWidth>=44&&e.clientHeight>=44));
-  await page.screenshot({path:out+`/confirm-${width}.png`});const b=await page.evaluate(()=>JSON.stringify(view.getState()));await page.evaluate(()=>view.destroy());assert.equal(await page.locator('.attack-confirmation').count(),0);assert.equal(await page.evaluate(()=>changes.length),0);
+  await page.screenshot({path:out+`/confirm-${width}.png`});await page.evaluate(()=>prompt.destroy());
  }
  // A caption is plain text and external close behaves like Cancel.
  await page.evaluate(async()=>{const {createAttackConfirmation}=await import('./attack-confirmation.mjs');window.prompt=createAttackConfirmation();window.confirmed=0;window.cancelled=0;prompt.request({target:'<img src=x> Test',onConfirm:()=>confirmed++,onCancel:()=>cancelled++});});
  assert.equal(await page.locator('.attack-confirmation img').count(),0);await page.evaluate(()=>document.querySelector('.attack-confirmation').close());await page.waitForFunction(()=>cancelled===1);assert.equal(await page.evaluate(()=>confirmed),0);
  await page.evaluate(()=>prompt.request({target:'Spearmen',onConfirm:()=>confirmed++,onCancel:()=>cancelled++}));await page.keyboard.press('Escape');await page.waitForTimeout(50);assert.equal(await page.evaluate(()=>cancelled),2);assert.equal(await page.evaluate(()=>confirmed),0);
  assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);await writeFile(out+'/checks.json',JSON.stringify({provinceAndMenuConfirmation:true,cancelAndEscapeUnchanged:true,tacticalMeleeRangedAndWall:true,aiNeverPrompts:true,nativeIdleAndPlaybackArt:true,layouts:4,errors,missing},null,2));
- console.log('PASS: map/menu/tactical attack confirmations, safe cancellation, native formations/playback, AI bypass and four screen sizes.');
+ console.log('PASS: map/menu confirmations, direct tactical attacks, safe cancellation, native formations/playback, AI bypass and four screen sizes.');
 }finally{await browser.close();}

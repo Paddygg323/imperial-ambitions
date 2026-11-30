@@ -63,7 +63,7 @@ try{
  assert.equal(await page.locator('[data-tile="209"] .unit-caption').evaluate(e=>getComputedStyle(e).display),'none');
  assert.ok(await page.locator('[data-tile="209"]').evaluate(e=>e.classList.contains('critical')));
  await page.screenshot({path:out+'/critical-local-412.png'});
- await page.locator('[data-tile="212"]').click();await page.getByRole('button',{name:'Confirm attack',exact:true}).click();
+ await page.locator('[data-tile="212"]').click();
  await page.locator('.is-aiming').waitFor();await page.locator('.is-reloading').waitFor();
  const state=await page.evaluate(()=>JSON.stringify(view.getState()));await page.waitForFunction(()=>document.querySelector('#battle').getAttribute('aria-busy')==='false');
  assert.equal(await page.evaluate(()=>JSON.stringify(view.getState())),state);
@@ -79,7 +79,7 @@ try{
  const afterReaction=await page.evaluate(()=>JSON.stringify(view.getState()));
  await page.waitForFunction(()=>document.querySelector('#battle').getAttribute('aria-busy')==='false');
  assert.equal(await page.evaluate(()=>JSON.stringify(view.getState())),afterReaction);
- assert.equal(await page.locator('[data-tile="239"] .battle-morale').evaluate(e=>e.style.getPropertyValue('--morale')),'72%');
+ assert.equal(await page.locator('[data-tile="239"] [data-strength=fighting]').evaluate(e=>e.style.width),'72%');
 
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.evaluate(async()=>{const {mountBattle}=await import('./battle-view.mjs');view.destroy();window.view=mountBattle(document.querySelector('#battle'),{battle:reactionFixture,player:'england'});});
@@ -98,6 +98,6 @@ try{
  assert.match(await page.locator('.battle-result').innerText(),/France: 1 killed/);assert.equal(await page.locator('.battle-hint').innerText(),'Battle complete.');assert.match(await page.locator('.battle-detail').innerText(),/On field/);
  await page.screenshot({path:out+'/clear-battle-result.png'});
  await page.evaluate(()=>view.destroy());assert.deepEqual(errors,[]);
- const checks={gateLabels:true,campaignLoadAndReload:true,actualProvinceTiles:true,variants:5,nonInteractiveSurround:true,overviewFits:true,stateUnchangedByScenery:true,criticalPose:true,distinctAimReload:true,opportunityCallout:true,reducedMotionReaction:true,moraleBar:true,withdrawnResult:true,errors};
+ const checks={gateLabels:true,campaignLoadAndReload:true,actualProvinceTiles:true,variants:5,nonInteractiveSurround:true,overviewFits:true,stateUnchangedByScenery:true,criticalPose:true,distinctAimReload:true,opportunityCallout:true,reducedMotionReaction:true,strengthBar:true,withdrawnResult:true,errors};
  await writeFile(out+'/scenery-checks.json',JSON.stringify(checks,null,2));console.log(JSON.stringify(checks));
 }finally{await browser.close();}

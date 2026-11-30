@@ -343,3 +343,18 @@ Retreat still uses movement and battlefield exits under enemy fire. Keep these
 buttons and their ancestors connected during repaint so a held click is not lost.
 One scroll owner contains the phone cabinet; decorative icons and toast notices
 must not intercept button taps. Evidence: outputs/visual-review/map-combat274/README.md.
+
+## 0.2.75 — Fighting, fleeing and casualties
+
+This supersedes the earlier HP colour thresholds and separate blue morale strip.
+Use one constant-length bar: green is effective strength, yellow is surviving
+strength minus effective strength, red is 100 minus surviving strength. A broken
+unit has no green, but all living soldiers remain visible in yellow. Never turn
+the whole bar yellow/red merely because HP crosses a threshold. Yellow hatching
+and the selected-unit legend supplement colour. Keep the three portions visible
+on tiles, at overview zoom, on animated actors and in the command cabinet.
+Rally transfers yellow to green; red physical casualties cannot be recovered.
+
+Only campaign province attacks ask for confirmation. Direct tactical attacks,
+including wall bombardment, commit on selection with their existing playback.
+No damage, rally, retreat, surrender or campaign-save rules are changed.

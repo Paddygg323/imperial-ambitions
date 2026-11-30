@@ -17,6 +17,15 @@ improvement to something already present, rather than a wholly missing feature.
 1. [ ] **Full combat graphical design.** Establish a coherent battlefield style
    for terrain, regiments, formations, fortifications, attacks, damage and victory
    or defeat. Units and effects must remain readable at phone scale.
+   Version 0.2.75 corrects combat strength to one proportional green/yellow/red
+   bar: effective fighters, living broken troops and physical casualties. Actual
+   General rallies move yellow back to green without restoring red losses.
+   Board, animated actors and selected-unit detail share the same calculation.
+   Tactical attacks/bombardment execute directly; the tick/cross confirmation is
+   only for campaign province attacks. Existing surrender rules are retained:
+   blocked broken troops surrender; nearby pursuit applies a strength-based
+   chance, not unconditional death on adjacency. Evidence:
+   `outputs/visual-review/combat-strength275/README.md`.
    Version 0.2.67 adds movement for all 30 regiment types, separate melee, bow,
    gun and cannon playback, a continuous meadow battlefield, clear health bands
    and a brief white surrender outline. Commands still commit before visuals;

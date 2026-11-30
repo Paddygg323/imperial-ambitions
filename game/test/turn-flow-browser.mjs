@@ -71,7 +71,7 @@ try{
  await page.screenshot({path:out+'/unit-turn-phone.png'});await page.getByRole('button',{name:'End unit turn',exact:true}).tap();
  await page.waitForFunction(()=>turnHistory.some(s=>s.activeSide===1));await page.evaluate(()=>view.destroy());
  await page.evaluate(()=>setup('shot'));await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>turnHistory.length),0,'do not skip an available attack after movement is exhausted');
- await page.locator('[data-tile="238"]').tap();await page.getByRole('button',{name:'Confirm attack',exact:true}).tap();assert.equal(await page.evaluate(()=>view.getState().activeSide),0,'play attack before passing');
+ await page.locator('[data-tile="238"]').tap();assert.equal(await page.evaluate(()=>view.getState().activeSide),0,'play attack before passing');
  assert.equal(await page.locator('#battle').getAttribute('aria-busy'),'true');await page.waitForFunction(()=>turnHistory.some(s=>s.activeSide===1));await page.evaluate(()=>view.destroy());
  await page.evaluate(()=>setup('move'));await page.locator('[data-tile="236"]').tap();await page.waitForFunction(()=>turnHistory.some(s=>s.activeSide===1));
  assert.equal(await page.evaluate(()=>turnHistory[0].units[0].moveLeft),0);await page.evaluate(()=>view.destroy());

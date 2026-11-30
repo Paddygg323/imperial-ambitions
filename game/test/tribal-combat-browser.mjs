@@ -31,7 +31,7 @@ try{
   assert.equal(await page.locator('[data-tile="236"] .native-regiment').count(),0);
  }
  await page.evaluate(()=>setup('pikeman'));await page.locator('[data-tile="236"]').click();
- await page.getByRole('button',{name:'Confirm attack',exact:true}).click();
+
  const hit=await page.evaluate(()=>changes[0].log.find(x=>x.kind==='attack'));
  const reference=JSON.parse(await readFile('game/test/native-tribal-reference.json','utf8')).shots.find(c=>c.attacker===4&&c.defender===4&&c.attackerOwner===12&&c.defenderOwner===11&&c.adjacent&&c.defenderState===0);
  assert.equal(hit.physicalLoss,reference.result[3]);assert.equal(hit.effectiveLoss,reference.result[4]);
