@@ -241,3 +241,33 @@ No new terrain obstacles or combat-stat changes are part of this artwork.
 Evidence and newly established original-rule gaps are documented in
 `outputs/visual-review/attack269/README.md`. Tribal stat modifiers and later horse
 warrior upgrades remain separate rules work, not implicit claims of this art.
+
+## 30 November: one figure per combat regiment, version 0.2.71
+
+Visual phrase: **a clear individual silhouette for each regiment**. Concept-derived
+tags: painted soldier, grounded stance, readable weapons. The selected soldier
+remains primary, the outlined enemy the danger, and the existing impact/surrender
+feedback communicates the result. Selection gold, faction-coloured pennants and
+green/amber/red health retain their existing roles; no palette or rule changes.
+
+Each foot regiment now has one figure instead of three, and each cavalry regiment
+one rider instead of two. Their common framing grows from 59%/73% to 95%; the
+approved atlas bounds still determine the visible silhouette and proportions.
+Generals and artillery retain their single 95% representation. The same markup
+is used at rest, in movement, during attacks and surrender, and in the sprite
+library. Three clipped upper/leg layers still form ONE visible character and
+retain existing motion timing. Campaign army tents are unchanged.
+
+Acceptance: all 30 European and three tribal appearances remain single at local
+and overview zoom and during movement; actual attack playback preserves committed
+state. Check long spears, bows, mounted riders and gun barrels, small-screen
+health/flags, reduced motion and effect teardown. Existing runtime anchors
+`.formation-figure`, `.battle-pose` and `.native-regiment` remain stable.
+
+Claude reviewed real phone/desktop and mixed-terrain screenshots and found no
+blocker for this scoped change. Further recommendations are recorded separately:
+quieter ground texture, softer cover transitions, clearer spent/wounded states
+and bespoke attack poses. These remain future work. Retain nation identification
+in overview; existing fort art already has a separate ruined frame. No new
+assets are required for this release. Evidence and critique corrections:
+`outputs/visual-review/single-figures271/README.md`.

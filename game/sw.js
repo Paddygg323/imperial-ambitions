@@ -1,4 +1,4 @@
-const CACHE='imperialism-rebuild-3-270';
+const CACHE='imperialism-rebuild-3-271';
 // Province outlines are needed by the map even when the app is offline.
 const MAP_FILES=['map-borders.mjs'];
 MAP_FILES.push('battle-presentation.css','assets/battle-meadow.png');

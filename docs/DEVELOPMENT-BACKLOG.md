@@ -39,6 +39,12 @@ improvement to something already present, rather than a wholly missing feature.
    horse-warrior upgrades remain unimplemented. Do not treat initial garrison
    counts or these combat modifiers as full native campaign parity.
    Artwork evidence: `outputs/visual-review/attack269/README.md`.
+   Version 0.2.71 replaces infantry/cavalry clusters with one larger figure per
+   regiment, retaining artillery, approved sprites, animation timing and combat
+   rules. All 33 appearances checked at local/overview zoom and through actual
+   movement/attacks; phone/desktop and mixed terrain reviewed with Claude.
+   Ground texture, cover blending and improved wounded/attack poses remain open.
+   Evidence: `outputs/visual-review/single-figures271/README.md`.
 2. [ ] **Army and navy orders view overhaul.** Make selecting units, inspecting
    their situation, issuing orders and reviewing or cancelling orders clear and
    consistent with the original game's direct interaction.
