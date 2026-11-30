@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import {minorStartingArmy} from '../starting-minor-armies.mjs';import {ARMY} from '../rules.mjs';
 import {createGame,saveGame,loadGame} from '../engine.mjs';
 import {provinceAdjacency} from '../world.mjs';import {stageLandAttacks} from '../land-attack.mjs';import {startLandBattle} from '../campaign-battle.mjs';
-test('minor and tribal garrisons match96 original executions and consume the same supplied draws',()=>{
+test('initial garrison type/count selection matches96 original executions (not tribal stat adjustments)',()=>{
  const {cases}=JSON.parse(readFileSync(new URL('../../outputs/Native-minor-garrisons-audit.json',import.meta.url)));assert.equal(cases.length,96);
  for(const c of cases){let i=0;const types=minorStartingArmy({old:c.owner<12,capital:c.capital,strength:c.rawDifficulty,random:()=>c.draws[i++]});
   assert.deepEqual(types.map(t=>ARMY[t].nativeId),c.regiments.map(r=>r.nativeType),JSON.stringify(c));assert.equal(i,c.draws.length);

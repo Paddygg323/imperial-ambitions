@@ -1,0 +1,10 @@
+{
+  "provinceAndMenuConfirmation": true,
+  "cancelAndEscapeUnchanged": true,
+  "tacticalMeleeRangedAndWall": true,
+  "aiNeverPrompts": true,
+  "nativeIdleAndPlaybackArt": true,
+  "layouts": 4,
+  "errors": [],
+  "missing": []
+}

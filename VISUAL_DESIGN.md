@@ -214,3 +214,30 @@ saves may display an actually occupied sea, but do not acquire its neighbours ea
 Evidence, source hashes, image-generation prompt and limitations are recorded in
 `outputs/visual-review/combat267/README.md`. No new battlefield asset replaces the
 accepted ship or sprite-library designs.
+
+## 30 November: tribal defenders and deliberate attacks, version 0.2.69
+
+Visual phrase: **readable painted formations, explicit commitment**. Concept-derived
+tags: woven cloth, distinct weapon silhouettes, quiet parchment. The selected
+regiment is primary, its named target the danger, and an unmistakable issued
+order is the feedback. Navy/gold retain their cabinet roles; parchment holds
+the decision, soft red marks Cancel and pale green marks Attack. Symbols and
+labels accompany colour. Large touch choices and safe bounds take priority.
+
+Native clubmen (club/shield), archers (bow/quiver) and spearmen (long angled spear)
+use a transparent painted atlas with ochre/cream woven clothing and restrained
+rust/turquoise details. European regiments remain unchanged. Identity follows
+ownership, not location. Shared foot anchors maintain body scale through the
+existing clipped-leg, lunge, arrow and surrender animation. The pennant stays
+separate. These are shared role designs, not region-specific historical costumes.
+
+Runtime anchors remain `.battle-formation`, `.formation-figure` and
+`.military-portrait`; `.native-regiment` exposes the variant. The modal anchor
+`.attack-confirmation` supplies labelled tick/cross, safe Cancel focus, keyboard
+cycling and Escape/Back support. Confirmation invokes the existing command;
+cancellation leaves simulation state untouched. AI actions do not prompt.
+No new terrain obstacles or combat-stat changes are part of this artwork.
+
+Evidence and newly established original-rule gaps are documented in
+`outputs/visual-review/attack269/README.md`. Tribal stat modifiers and later horse
+warrior upgrades remain separate rules work, not implicit claims of this art.

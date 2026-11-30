@@ -8,3 +8,12 @@
 .battle-view .battle-formation{inset:-5% -3% 9px;z-index:4;filter:drop-shadow(1px 2px 1px #20331a80)}
 .battle-view .battle-formation::before{bottom:3%;left:20%;right:20%;height:12%;background:#273c2a33}
 .battle-view .formation-0::before,.battle-view .formation-1::before,.battle-view .formation-2::before,.battle-view .formation-3::before{left:14%;right:14%;bottom:2%;height:13%;background:#28331d77;filter:blur(1.2px)}
+.battle-view .battle-tile .battle-formation{opacity:1;filter:drop-shadow(0 2px 1px #172b2580)}
+.battle-view .battle-tile.spent .battle-formation{filter:saturate(.78) drop-shadow(0 2px 1px #172b2580);opacity:.92}
+.battle-facing,.battle-pose,.pose-part{position:absolute;inset:0;display:block}
+.battle-facing{transform:scaleX(var(--facing,1))}
+.battle-pose{transform-origin:50% 85%}
+.pose-upper{clip-path:inset(0 0 27% 0)}
+.pose-leg-left{clip-path:polygon(0 72%,50% 72%,50% 100%,0 100%);transform-origin:35% 73%}
+.pose-leg-right{clip-path:polygon(50% 72%,100% 72%,100% 100%,50% 100%);transform-origin:65% 73%}
+.battle-view .is-surrendering .battle-formation{filter:drop-shadow(2px 0 var(--surrender-outline)) drop-shadow(-2px 0 var(--surrender-outline)) drop-shadow(0 2px var(--surrender-outline)) drop-shadow(0 -2px var(--surrender-outline))}

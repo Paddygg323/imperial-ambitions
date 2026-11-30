@@ -147,7 +147,7 @@ public final class MainActivity extends Activity {
   handleBack();
  }
  private void handleBack(){
-  game.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(!d)return false;const e=new Event('cancel',{cancelable:true});if(!d.dispatchEvent(e))return false;d.close();return true;})()",closed->{
+  game.evaluateJavascript("(()=>{const d=Array.from(document.querySelectorAll('dialog[open]')).at(-1);if(!d)return false;const e=new Event('cancel',{cancelable:true});if(!d.dispatchEvent(e))return false;d.close();return true;})()",closed->{
    if(!"true".equals(closed))new AlertDialog.Builder(this).setMessage("Leave the game? Your stored campaign files will be kept on this device.").setPositiveButton("Leave",(d,w)->finish()).setNegativeButton("Stay",null).show();
   });
  }

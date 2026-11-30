@@ -1,0 +1,79 @@
+{
+  "source": "Unmodified installed Imperialism II.exe, read only",
+  "sha256": "63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279",
+  "scope": "Executed unit-information arithmetic 0x628ef5..0x628fa3 with supplied tribal flag, capturing numeric formatting calls, and actual GetArmor 0x621060 with owner 1 versus 12. Not a full UI or battle.",
+  "cases": [
+    {
+      "unit": "levy/clubman",
+      "tribal": false,
+      "displayed": {
+        "firepower": 0,
+        "melee": 3,
+        "range": 1,
+        "durability": 3,
+        "movement": 3
+      },
+      "armorVulnerability": 0.6
+    },
+    {
+      "unit": "levy/clubman",
+      "tribal": true,
+      "displayed": {
+        "firepower": 0,
+        "melee": 2,
+        "range": 1,
+        "durability": 3,
+        "movement": 4
+      },
+      "armorVulnerability": 0.6
+    },
+    {
+      "unit": "pikeman/spearman",
+      "tribal": false,
+      "displayed": {
+        "firepower": 0,
+        "melee": 5,
+        "range": 1,
+        "durability": 5,
+        "movement": 3
+      },
+      "armorVulnerability": 0.4
+    },
+    {
+      "unit": "pikeman/spearman",
+      "tribal": true,
+      "displayed": {
+        "firepower": 0,
+        "melee": 4,
+        "range": 1,
+        "durability": 5,
+        "movement": 4
+      },
+      "armorVulnerability": 0.4
+    },
+    {
+      "unit": "bowman/archer",
+      "tribal": false,
+      "displayed": {
+        "firepower": 3,
+        "melee": 1,
+        "range": 4,
+        "durability": 2,
+        "movement": 3
+      },
+      "armorVulnerability": 0.7000000000000001
+    },
+    {
+      "unit": "bowman/archer",
+      "tribal": true,
+      "displayed": {
+        "firepower": 2,
+        "melee": 1,
+        "range": 4,
+        "durability": 2,
+        "movement": 4
+      },
+      "armorVulnerability": 0.7000000000000001
+    }
+  ]
+}

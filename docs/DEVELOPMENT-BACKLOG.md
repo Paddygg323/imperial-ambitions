@@ -1,6 +1,6 @@
 # Imperial Ambitions development backlog
 
-Updated 28 November 2026. This is the shared work list for Paddy, Codex and the
+Updated 30 November 2026. This is the shared work list for Paddy, Codex and the
 designer. Items 1–10 are Paddy's original requests. Items 11–20 now record his
 review of the additional suggestions: 11 and 14 have specific replacement briefs,
 12 and the original 13 are rejected, 13 now records the requested end-turn
@@ -29,9 +29,19 @@ improvement to something already present, rather than a wholly missing feature.
    cavalry's post-fire movement, wall bombardment and useful rallies remain
    available. This changes turn interaction, not combat statistics or art.
    Evidence: `outputs/visual-review/turn-flow268/README.md`.
+   Version 0.2.69 adds tribal clubman/archer/spearman artwork and names for idle,
+   roster and action playback, plus tick/cross confirmation before human attacks.
+   The new original-code audit found a separate rules gap: tribal attack and
+   movement modifiers are missing, while durability remains the same as the base
+   European unit. Later embassy/artillery-triggered horse-warrior upgrades also
+   remain unimplemented. Do not treat verified initial garrison counts as full
+   native defence parity. Evidence: `outputs/visual-review/attack269/README.md`.
 2. [ ] **Army and navy orders view overhaul.** Make selecting units, inspecting
    their situation, issuing orders and reviewing or cancelling orders clear and
    consistent with the original game's direct interaction.
+   Version 0.2.69 confirms named province attacks from both map and menu before
+   issuing orders. Cancel/Escape/Back preserve the save, and confirmed orders
+   retain the existing arrow and rescind controls. Movement and AI do not prompt.
    The 26 November naval art audit found that the map and fleet/shipbuilding
    portraits reuse one generic ship despite twelve library concepts. The
    role/silhouette brief and integration acceptance checks are in

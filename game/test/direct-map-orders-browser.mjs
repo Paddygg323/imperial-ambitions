@@ -30,7 +30,7 @@ box=await page.locator('#map').boundingBox();await page.mouse.click(box.x+box.wi
 assert.match(await page.locator('#selection').innerText(),/regiments selected/);assert.equal(await page.locator('#panel').evaluate(e=>e.open),false);
 const target=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('imp2-rebuild-v3')),home=s.tiles.find(t=>t.id===s.nations.england.capital),p=s.provinces.find(p=>p.name==='Kent'),t=s.tiles.find(t=>t.id===p.town);return {id:p.id,dx:t.x+(t.y%2)*.5-home.x-(home.y%2)*.5,dy:(t.y-home.y)*.866};});
 await page.waitForTimeout(250);box=await page.locator('#map').boundingBox();await page.mouse.click(box.x+box.width/2+target.dx*78,box.y+box.height/2+target.dy*78);
-await page.waitForFunction(()=>JSON.parse(localStorage.getItem('imp2-rebuild-v3')).armies[0].order?.job==='attack',null,{timeout:10000});assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('imp2-rebuild-v3')).armies[0].order?.job),'attack');
+await page.getByRole('button',{name:'Confirm attack',exact:true}).click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('imp2-rebuild-v3')).armies[0].order?.job==='attack',null,{timeout:10000});assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('imp2-rebuild-v3')).armies[0].order?.job),'attack');
 await page.screenshot({path:'outputs/visual-review/refresh238-attack-receipt.png'});assert.match(await page.locator('#orderReceipt').innerText(),/Attack ordered/);
 // Queue jumps to the explorer; centre on London again without altering the order.
 await page.waitForTimeout(150);await page.locator('#home').click();box=await page.locator('#map').boundingBox();

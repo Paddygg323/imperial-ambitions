@@ -8,3 +8,6 @@ article{min-width:0;padding:24px 32px;background:var(--paper)}.title-row{display
 /* Keep the unit list and next/previous controls handy during sequential review. */
 main{align-items:start}.directory{position:sticky;top:0;max-height:100dvh;display:flex;flex-direction:column}.directory input{flex:none}#units{overflow:auto;min-height:0}.paint-stage{height:clamp(280px,35vh,400px);min-height:280px}footer{position:sticky;bottom:0;background:var(--paper);padding-bottom:16px;z-index:2}
 @media(max-width:580px){.directory{position:static;max-height:none}#units{overflow:auto;min-height:44px}.paint-stage{height:320px}footer a{display:none}}
+/* Keep every portrait inside its preview stage, including shorter windows. */
+.paint-stage{container-type:size}
+.paint-stage>.military-portrait{width:min(90cqw,90cqh,440px);height:min(90cqw,90cqh,440px);max-width:none}

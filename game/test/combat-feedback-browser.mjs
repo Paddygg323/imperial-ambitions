@@ -39,7 +39,7 @@ try{
   await idle();assert.equal(await page.locator('.battle-actor').count(),0);assert.equal(await page.evaluate(()=>changes),1);
   const ranged=await page.evaluate(type=>ruleArmy[type].firepower>0,type);
   await page.evaluate(({type,ranged})=>setup(type,ranged?3:1),{type,ranged});
-  await page.locator(`[data-tile="${ranged?238:236}"]`).click();
+  await page.locator(`[data-tile="${ranged?238:236}"]`).click();await page.getByRole('button',{name:'Confirm attack',exact:true}).click();
   if(['bowman','musketeer','siegeGun','pikeman'].includes(type)){
    await page.waitForTimeout(240);await page.screenshot({path:out+'/attack-'+type+'.png'});
   }
@@ -62,7 +62,7 @@ try{
  assert.equal(await page.locator('.is-surrendering').evaluate(e=>e.getAnimations().length),0);await page.evaluate(()=>view.destroy());
  await page.emulateMedia({reducedMotion:'no-preference'});
  // Victory follows the impact, not the command; saved state commits immediately.
- await page.evaluate(()=>setup('pikeman',1,{targetHp:1}));await page.locator('[data-tile="236"]').click();assert.equal(await page.evaluate(()=>view.getState().phase),'finished');assert.equal(await page.evaluate(()=>done),0);await idle();assert.equal(await page.evaluate(()=>done),1);
+ await page.evaluate(()=>setup('pikeman',1,{targetHp:1}));await page.locator('[data-tile="236"]').click();await page.getByRole('button',{name:'Confirm attack',exact:true}).click();assert.equal(await page.evaluate(()=>view.getState().phase),'finished');assert.equal(await page.evaluate(()=>done),0);await idle();assert.equal(await page.evaluate(()=>done),1);
  for(const size of [{width:1448,height:1000},{width:412,height:915},{width:915,height:412}]){
   await page.setViewportSize(size);await page.evaluate(()=>setup('musketeer',7));await page.screenshot({path:out+`/battle-${size.width}.png`});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.ok(await page.locator('.battle-viewport').evaluate(e=>e.clientHeight>=150));

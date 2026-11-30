@@ -27,7 +27,7 @@ try{
  assert.ok(warState.wars.some(w=>w.includes(targetOwner)&&w.includes('england')));
  await page.locator('#closePanel').tap();await page.locator('[data-panel="army"]').tap();
  await page.locator('[data-action="selectRegiment"]').first().tap();
- await page.locator('[data-action="attackArmy"]').tap();
+ await page.locator('[data-action="attackArmy"]').tap();await page.getByRole('button',{name:'Confirm attack',exact:true}).tap();
  const ordered=await page.evaluate(()=>JSON.parse(localStorage.getItem('imp2-rebuild-v3')));
  assert.equal(ordered.armies.find(u=>u.id==='a').order.job,'attack');
  assert.notEqual(ordered.provinces.find(p=>p.id===ordered.armies[0].order.province).owner,'england','ordering does not conquer');

@@ -46,7 +46,7 @@ try{
   for(const u of b.units)b.cells[u.tile].unit=u.id;
   window.battleView=mountBattle(document.querySelector('#battle'),{battle:JSON.parse(JSON.stringify(b)),player:'england',onFinish:s=>{window.battleWinner=s.winner;}});
  });
- await page.locator('[data-unit=e1]').tap();await page.waitForFunction(()=>!document.querySelector('.battle-view[aria-busy=true]'));await page.locator('[data-tile="236"]').tap();await page.waitForFunction(()=>!document.querySelector('.battle-view[aria-busy=true]'));
+ await page.locator('[data-unit=e1]').tap();await page.waitForFunction(()=>!document.querySelector('.battle-view[aria-busy=true]'));await page.locator('[data-tile="236"]').tap();if(await page.locator('.attack-confirmation[open]').count())await page.getByRole('button',{name:'Confirm attack',exact:true}).tap();await page.waitForFunction(()=>!document.querySelector('.battle-view[aria-busy=true]'));
  assert.equal(await page.evaluate(()=>window.battleWinner),'england');
  assert.match(await page.locator('#battle header').innerText(),/England wins/);
  assert.match(await page.locator('.battle-result').innerText(),/France: 0 surviving, 1 lost/);
@@ -65,7 +65,7 @@ try{
  const wall=page.locator('[data-tile="255"]');
  assert.match(await wall.getAttribute('aria-label'),/Fort wall, section health 150, bombard here/);
  assert.match(await wall.getAttribute('class'),/target/);
- await wall.tap();await page.waitForFunction(()=>!document.querySelector('.battle-view[aria-busy=true]'));
+ await wall.tap();await page.getByRole('button',{name:'Confirm attack',exact:true}).tap();await page.waitForFunction(()=>!document.querySelector('.battle-view[aria-busy=true]'));
  const remaining=await page.evaluate(()=>battleView.getState().fortification.segments[4]);
  assert.ok(remaining<150&&remaining>0);assert.equal(await wall.locator('small').innerText(),String(remaining));
  assert.equal(await page.locator('.wall.target').count(),0);
@@ -76,7 +76,7 @@ try{
   Object.assign(b.units[0],{done:false,fireReady:true});
   window.battleView=mountBattle(document.querySelector('#battle'),{battle:b,player:'england'});
  });
- await page.locator('[data-unit=gun]').tap();await page.waitForFunction(()=>!document.querySelector('.battle-view[aria-busy=true]'));await wall.tap();await page.waitForFunction(()=>!document.querySelector('.battle-view[aria-busy=true]'));
+ await page.locator('[data-unit=gun]').tap();await page.waitForFunction(()=>!document.querySelector('.battle-view[aria-busy=true]'));await wall.tap();await page.getByRole('button',{name:'Confirm attack',exact:true}).tap();await page.waitForFunction(()=>!document.querySelector('.battle-view[aria-busy=true]'));
  assert.match(await wall.getAttribute('aria-label'),/Breached wall, section health 0/);
  assert.match(await wall.getAttribute('class'),/breach/);
  assert.match(await page.locator('[data-tile="284"]').getAttribute('aria-label'),/Breached wall/);
