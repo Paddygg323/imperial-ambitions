@@ -1,10 +1,12 @@
 {
   "name": "imperial-ambitions",
-  "version": "0.2.75",
+  "version": "0.2.76",
   "private": true,
   "description": "Standalone strategy game and complete sprite-design handover",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node game/server.cjs",
     "play": "node scripts/launch.mjs",
@@ -16,7 +18,15 @@
     "test:delivery": "node --test scripts/test/*.test.mjs",
     "test": "node scripts/test.mjs",
     "test:smoke": "node scripts/smoke.mjs",
-    "check:assets": "node scripts/check-assets.mjs"
+    "check:assets": "node scripts/check-assets.mjs",
+    "multiplayer:dev": "node scripts/multiplayer-dev.mjs",
+    "test:multiplayer": "node --test game/test/multiplayer.test.mjs",
+    "test:multiplayer:browser": "node scripts/test-multiplayer-browser.mjs"
   },
-  "devDependencies": { "playwright": "1.62.1" }
+  "devDependencies": {
+    "drizzle-kit": "0.31.11",
+    "drizzle-orm": "0.45.4",
+    "esbuild": "0.28.2",
+    "playwright": "1.62.1"
+  }
 }

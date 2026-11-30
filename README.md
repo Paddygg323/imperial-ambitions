@@ -1,6 +1,6 @@
 # Imperial Ambitions
 
-Standalone single-player strategy game for browsers and Android. **This repository is the main source of the game and sprite library**, starting from runtime **254**.
+Standalone strategy game for browsers and Android, with local single-player and online simultaneous-turn campaigns. **This repository is the main source of the game and sprite library**.
 
 The source repository is public. Designers can clone it and run the full game.
 If you do not have collaborator write access, fork the repository, work on a design
@@ -16,6 +16,7 @@ branch in your fork and open a pull request against this repository's `main`.
 - [Known limits and verification](docs/STATUS.md)
 - [Development backlog and priorities](docs/DEVELOPMENT-BACKLOG.md)
 - [Main-source workflow and automatic publishing](docs/DEVELOPMENT.md)
+- [Multiplayer: rooms, turn order, reconnecting and server deployment](docs/MULTIPLAYER.md)
 
 ## Run locally
 
@@ -74,7 +75,7 @@ The runnable game source and all of its assets are included. SDKs, dependency ca
 
 ## Android
 
-See [Android setup](docs/ANDROID.md). The Java shell hosts this project's own offline game; it does not emulate or wrap the Windows executable.
+See [Android setup](docs/ANDROID.md). The Java shell hosts this project's own game, with offline solo campaigns and optional online multiplayer; it does not emulate or wrap the Windows executable.
 
 ## Working agreement
 

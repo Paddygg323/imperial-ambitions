@@ -1,4 +1,5 @@
-const CACHE='imperialism-rebuild-3-275';
+// Room responses and player keys must never enter an offline cache.
+const CACHE='imperialism-rebuild-3-276';
 // Province outlines are needed by the map even when the app is offline.
 const MAP_FILES=['map-borders.mjs','exploration-markers.mjs'];
 MAP_FILES.push('battle-presentation.css','assets/battle-meadow.png');
@@ -21,7 +22,7 @@ FILES.push('campaign-interior-planning.mjs','campaign-planning-context.mjs','cam
 FILES.push(...["reviewed-sprites.mjs", "reviewed-sprite-data.mjs", "assets/reviewed/00c393a85b.png", "assets/reviewed/0e888b9523.png", "assets/reviewed/29ad0a4b1f.png", "assets/reviewed/42b5377de1.png", "assets/reviewed/4ad2694735.png", "assets/reviewed/4d894218df.png", "assets/reviewed/517360aefc.png", "assets/reviewed/52272a543b.png", "assets/reviewed/65a30ad622.png", "assets/reviewed/6a3e7960f9.png", "assets/reviewed/759239e87d.png", "assets/reviewed/7b3eaf9469.png", "assets/reviewed/80d4c3151d.png", "assets/reviewed/82b2b6705e.png", "assets/reviewed/84c1c3dc21.png", "assets/reviewed/90d35b9edb.png", "assets/reviewed/91b5c17379.png", "assets/reviewed/a9c66c0375.png", "assets/reviewed/be36ab3a68.png", "assets/reviewed/be811aaebc.png", "assets/reviewed/c22de5988b.png", "assets/reviewed/c5be6f5221.png", "assets/reviewed/c660a1c389.png", "assets/reviewed/cb87f6520a.png", "assets/reviewed/ea91c85168.png"]);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll([...new Set(FILES)]))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('imperialism-rebuild-')&&k!==CACHE).map(k=>caches.delete(k))))));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;}).catch(()=>caches.match(e.request)));});
+self.addEventListener('fetch',e=>{if(new URL(e.request.url).pathname.startsWith('/api/')||e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;}).catch(()=>caches.match(e.request)));});
 
 
 
@@ -73,3 +74,5 @@ FILES.push('end-turn-warning.mjs');
 
 FILES.push('attack-confirmation.mjs','attack-confirmation.css','assets/native-regiments-v1.png');
 FILES.push('regiment-stats.mjs');
+
+FILES.push('human-players.mjs','multiplayer-client.mjs','multiplayer.css');

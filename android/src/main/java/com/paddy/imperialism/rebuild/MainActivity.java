@@ -107,6 +107,9 @@ public final class MainActivity extends Activity {
    @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){return true;}
    @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){
     android.net.Uri uri=request.getUrl();String path=uri.getPath();
+    // Only the shared campaign API uses the network. Game assets and solo saves
+    // continue to run locally; external page navigation stays disabled.
+    if("https".equals(uri.getScheme())&&"imperial-ambitions-playtest-paddy.paddygarrettb.chatgpt.site".equals(uri.getHost())&&path!=null&&path.startsWith("/api/multiplayer/v1/"))return null;
     if(!"https".equals(uri.getScheme())||!HOST.equals(uri.getHost())||path==null||!path.startsWith("/game/")||path.contains(".."))return missing();
     String asset=path.substring(1);
     if(asset.endsWith("/"))asset+="index.html";

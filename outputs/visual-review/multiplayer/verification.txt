@@ -1,0 +1,26 @@
+Imperial Ambitions 0.2.76 — multiplayer verification, 2026-11-30
+
+Local rules: 1,034 passed, zero failures (207 seconds).
+Publication boundary/local server/proxy: 5 passed.
+Assets: 51 runtime mappings, 135 library entries validated.
+
+Isolated Chromium contexts, desktop 1280x800 and phone 412x915:
+- Create room; join second nation; host start.
+- Own nation, research command and industry/transport/diplomacy/army/navy/news menus.
+- First player waits; second submission advances both to 1502.
+- Reload restores the correct online seat; solo save bytes unchanged.
+- Shared battle deployment; alternating turns; wrong-side controls disabled.
+- Reload during the second player's turn restores that turn.
+- Both players independently opt into auto battle; first result acknowledgement waits.
+- Two independent human trade offers; first purchase waits; second starts next turn.
+- No browser page errors.
+
+Rules additionally cover six seats, concurrent join compare-and-swap, foreign-order
+rejection, duplicate request idempotency, stale-turn rejection, independent versus
+conflicting battle queues, diplomatic consent, shared-stock trade ordering and
+post-battle naval interception. Room compression/serialization survives reload.
+
+Android: versionCode276 / 0.2.76-dev; 428 runtime assets. Existing signing identity
+preserved; APK v2/v3 signatures verified. Built, not installed or Pixel-tested.
+
+These are development checks, not a complete campaign, load test or store approval.

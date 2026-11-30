@@ -1,0 +1,26 @@
+// Development-only HTTP adapter. No campaign files or repository files served.
+import {createServer} from 'node:http';
+import {Readable} from 'node:stream';
+import {DatabaseSync} from 'node:sqlite';
+import {mkdir,readFile,readdir} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
+import {multiplayerFetch} from '../server/api.mjs';
+const require=createRequire(import.meta.url),{createStaticServer}=require('./static-server.cjs');
+const root=fileURLToPath(new URL('../',import.meta.url)),folder=resolve(root,'work/multiplayer');await mkdir(folder,{recursive:true});
+const db=new DatabaseSync(resolve(folder,'rooms.sqlite'));db.exec('PRAGMA journal_mode=WAL');
+db.exec('CREATE TABLE IF NOT EXISTS dev_migrations (name TEXT PRIMARY KEY)');
+for(const name of (await readdir(resolve(root,'server/migrations'))).filter(n=>n.endsWith('.sql')).sort())if(!db.prepare('SELECT name FROM dev_migrations WHERE name = ?').get(name)){
+ db.exec(await readFile(resolve(root,'server/migrations',name),'utf8'));db.prepare('INSERT INTO dev_migrations (name) VALUES (?)').run(name);
+}
+const DB={prepare(sql){const prepared=db.prepare(sql);let values=[];return {bind(...args){values=args.map(x=>x instanceof ArrayBuffer?new Uint8Array(x):x);return this;},async first(){return prepared.get(...values)??null;},async run(){const r=prepared.run(...values);return {meta:{changes:r.changes}};}};}};
+const staticServer=createStaticServer({root:resolve(root,'dist'),project:'imperial-ambitions-multiplayer'});
+const server=createServer(async(req,res)=>{
+ if(!req.url.startsWith('/api/')){staticServer.emit('request',req,res);return;}
+ try{
+  const request=new Request('http://127.0.0.1:'+server.address().port+req.url,{method:req.method,headers:req.headers,...(!['GET','HEAD'].includes(req.method)?{body:Readable.toWeb(req),duplex:'half'}:{})});
+  const response=await multiplayerFetch(request,{DB,LOCAL_PREVIEW:true});res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
+ }catch(error){console.error(error);res.writeHead(500);res.end('Preview request failed');}
+});
+server.listen(Number(process.env.PORT||8786),'127.0.0.1',()=>console.log('Multiplayer preview: http://127.0.0.1:'+server.address().port));

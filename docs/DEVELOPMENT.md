@@ -41,10 +41,12 @@ notes. Its deployment key has write access only to that mirror and is encrypted 
 this source repository's Actions secrets. Fork pull requests do not publish.
 
 GitHub Pages serves the mirror. The existing public play URL uses the small
-`deploy/proxy-worker.mjs` adapter so users keep the same URL and saved campaigns.
+`deploy/multiplayer-worker.mjs` adapter so users keep the same URL and saved campaigns.
 No GitHub credential is present in that adapter. Site source is a deployment copy
-of that file, not a second place to develop the game. Changes to the adapter itself
-require a Sites deployment; routine game/art updates require only the main push.
+of that file, not a second place to develop the game. The adapter also bundles the
+authoritative online campaign rules and uses D1 room storage. Backend and gameplay
+rule changes require a Sites deployment as well as the main push; client-only art
+updates require only the main push. See `docs/MULTIPLAYER.md` for the workflow.
 
 The CI result and `build-info.json` identify the deployed source commit. Hosting
 can take several minutes after a push. Reopen/refresh to load the update; an active

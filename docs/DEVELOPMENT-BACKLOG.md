@@ -296,3 +296,18 @@ still requires gameplay or device verification.
   `outputs/visual-review/landscape-combat265/verification.txt` and
   `docs/LANDSCAPE-COMBAT-ART.md`. Physical Pixel testing, civilian idle animations
   and the other open gameplay/device items are not completed by this pass.
+
+- **0.2.76 — online simultaneous-turn multiplayer (additional owner request).**
+  Implemented 2–6 human seats, independent planning, an all-ready barrier,
+  diplomacy then battles then trade, per-player waiting screens, and shared
+  human battles with alternating combat turns. Server-owned state and validated
+  commands preserve trade priority, ownership and once-only economy resolution;
+  reconnect and lost-response retries retain seats and orders. Independent
+  battle/trade decisions can proceed concurrently; dependent ones retain order.
+  Existing solo saves remain separate. The Android build adds narrowly scoped
+  HTTPS multiplayer access. All 1,034 rules tests, five delivery tests, asset
+  checks, and desktop/phone browser flows passed; signed Android APK built.
+  Physical Pixel, six-device and full multiplayer campaign testing remain open.
+  This does not complete the visual backlog or establish store readiness.
+  Workflow and limitations: docs/MULTIPLAYER.md. Evidence:
+  outputs/visual-review/multiplayer/verification.txt.

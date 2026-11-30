@@ -1,9 +1,12 @@
 DRAFT — PRIVATE REVIEW, NOT PUBLISHED
-Prepared 2026-11-17 for the current offline Android development build.
+Updated 2026-11-30 for the Android development build with optional multiplayer.
 Final app name, publisher identity, support address and public policy URL await the publisher.
 
 Privacy policy
-This game runs on your device. It has no account sign-in, advertising SDK, analytics SDK or in-app purchases. The Android package requests no Internet permission. The game does not send gameplay, save files or device identifiers to the developer.
+Single-player campaigns run on your device. The game has no account sign-in, advertising SDK, analytics SDK or in-app purchases. The Android package requests Internet permission for optional online multiplayer. Single-player save files are not uploaded by the multiplayer feature.
+
+Online multiplayer
+When you create or join a room, your chosen name, nation, orders and campaign progress are stored by the hosted multiplayer service. Other room members see player names and nations; the server sends each member a filtered game view and their decisions. A random private seat key is stored on your device; the server stores its hash. A hashed connection address and daily room-creation count are stored for rate limiting. The hosting providers may also process normal network request information. Online rooms are retained to support reconnecting. Automated expiry, user-requested deletion and cross-device seat recovery are not implemented in this development build; resolve retention/deletion arrangements and identify the publisher before a store release.
 
 Saved campaigns
 Campaigns and settings are stored locally on your device. Android cloud backup is disabled in this build. Uninstalling the app or clearing its data removes local campaigns. Use Export save to keep a backup before uninstalling or changing devices.
@@ -17,4 +20,4 @@ You can export a campaign, start a new campaign, or remove all local app data us
 Contact
 [PUBLISHER SUPPORT CONTACT REQUIRED BEFORE PUBLICATION]
 
-Review basis: android/src/main/AndroidManifest.xml, MainActivity.java and game/app.mjs at revision242. Re-review if networking, advertising, telemetry, billing or backup behaviour changes.
+Review basis: android/src/main/AndroidManifest.xml, MainActivity.java, game/multiplayer-client.mjs and server/ at runtime276. Re-review before a public store release and whenever networking, telemetry, billing or retention changes.
