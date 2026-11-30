@@ -24,10 +24,11 @@ test('real melee and retaliation are separate events; ranged weapons use their a
  }
 });
 test('movement events follow the actual interrupted path and include reserved fire',()=>{
- const b=fixture('pikeman','arquebusier',240),tile=[...openFieldPaths(b,'e')].find(([t,path])=>path.length>2)?.[0],a={type:'move',unit:'e',tile};
+ const b=fixture('pikeman','arquebusier',240),tile=239,a={type:'move',unit:'e',tile};
  const after=battleCommand(b,'england',a),events=battleVisualEvent(b,after,a),movement=events.filter(e=>e.kind==='move');
  assert.equal(movement[0].from,235);assert.equal(movement.at(-1).to,after.units[0].tile);
  assert.equal(events.filter(e=>['melee','arrow','volley','cannon'].includes(e.kind)).length,after.log.filter(e=>e.kind==='attack').length);
+ const reaction=events.find(e=>e.opportunity);assert.equal(reaction.unit.id,'f');assert.equal(reaction.moraleLoss,after.log.find(e=>e.kind==='attack').effectiveLoss);
  assert.equal(b.units[0].tile,235,'presentation extraction leaves the original snapshot intact');
 });
 test('surrender event retains the final visible position after the unit is removed',()=>{

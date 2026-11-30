@@ -1,0 +1,16 @@
+{
+  "gateLabels": true,
+  "campaignLoadAndReload": true,
+  "actualProvinceTiles": true,
+  "variants": 5,
+  "nonInteractiveSurround": true,
+  "overviewFits": true,
+  "stateUnchangedByScenery": true,
+  "criticalPose": true,
+  "distinctAimReload": true,
+  "opportunityCallout": true,
+  "reducedMotionReaction": true,
+  "moraleBar": true,
+  "withdrawnResult": true,
+  "errors": []
+}

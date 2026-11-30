@@ -1,0 +1,62 @@
+{
+  "battle.mjs": {
+    "baseline": "ac85cebf3b7b12fa628b24c0859962aef0b98abc6150af11d6929f9e768f6d27",
+    "current": "ac85cebf3b7b12fa628b24c0859962aef0b98abc6150af11d6929f9e768f6d27",
+    "unchanged": true
+  },
+  "battlefield.mjs": {
+    "baseline": "7fc882ed62c2bbc2c563570c954968f2560cd43cb0cf37e7249986f14b4b8521",
+    "current": "7fc882ed62c2bbc2c563570c954968f2560cd43cb0cf37e7249986f14b4b8521",
+    "unchanged": true
+  },
+  "battle-ai.mjs": {
+    "baseline": "77d06c23645de15a5043b1462ae51100e87155cb00fe1cb019a7c39f7af8b0e0",
+    "current": "77d06c23645de15a5043b1462ae51100e87155cb00fe1cb019a7c39f7af8b0e0",
+    "unchanged": true
+  },
+  "battle-victory.mjs": {
+    "baseline": "16f6262fdc5e6ed6c986a210decafbe7580e00f8e00c249ebcb3a005bb53806d",
+    "current": "16f6262fdc5e6ed6c986a210decafbe7580e00f8e00c249ebcb3a005bb53806d",
+    "unchanged": true
+  },
+  "battle-result.mjs": {
+    "baseline": "38a89c2231980c9ef69a32b8888e0c3ba24188178279714bf8e9844fec9d1073",
+    "current": "38a89c2231980c9ef69a32b8888e0c3ba24188178279714bf8e9844fec9d1073",
+    "unchanged": true
+  },
+  "campaign-battle.mjs": {
+    "baseline": "ef4152a0076a37e8366075e87b50efb450bf7900aa5fa9000a5f32f9404df49e",
+    "current": "ef4152a0076a37e8366075e87b50efb450bf7900aa5fa9000a5f32f9404df49e",
+    "unchanged": true
+  },
+  "regiment-stats.mjs": {
+    "baseline": "1c418c5115b1669e775e8d4ae7afa02edf9a43c35ab024571e81e0f3ed7ef659",
+    "current": "1c418c5115b1669e775e8d4ae7afa02edf9a43c35ab024571e81e0f3ed7ef659",
+    "unchanged": true
+  },
+  "tactical.mjs": {
+    "baseline": "3d55c00ce0c15908f21c252defaeb4207813fa8600a1d32dc8415a9f38431708",
+    "current": "3d55c00ce0c15908f21c252defaeb4207813fa8600a1d32dc8415a9f38431708",
+    "unchanged": true
+  },
+  "fort.mjs": {
+    "baseline": "5a79359eeddda27233bfd10b7e71df5da5f661056aca00bf6030b522f30e108c",
+    "current": "5a79359eeddda27233bfd10b7e71df5da5f661056aca00bf6030b522f30e108c",
+    "unchanged": true
+  },
+  "emplaced.mjs": {
+    "baseline": "465c61a345ce5a39d7f1bab4b9bb08c7101c9da35954dd3488be354f7f775e6c",
+    "current": "465c61a345ce5a39d7f1bab4b9bb08c7101c9da35954dd3488be354f7f775e6c",
+    "unchanged": true
+  },
+  "rules.mjs": {
+    "baseline": "32cec4431fdcbb42e82d976cfe87f1933526eb3ed204c7333d1bcb411151eb50",
+    "current": "32cec4431fdcbb42e82d976cfe87f1933526eb3ed204c7333d1bcb411151eb50",
+    "unchanged": true
+  },
+  "engine.mjs": {
+    "baseline": "2dd57728d0ec5f8e536e4528bc03c4470573482bcb80b0370522f925f5a75390",
+    "current": "2dd57728d0ec5f8e536e4528bc03c4470573482bcb80b0370522f925f5a75390",
+    "unchanged": true
+  }
+}

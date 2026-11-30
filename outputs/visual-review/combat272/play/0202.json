@@ -1,0 +1,308 @@
+{
+  "scenario": "fort",
+  "phase": "combat",
+  "round": 2,
+  "activeSide": 0,
+  "selected": "e1",
+  "detail": "Rifle Infantry · England\nHealth\n100\nMorale\n100\n\nMove 4 · Shot ready\n\nRanged 9 · Melee 9 · Range 6",
+  "error": "",
+  "units": [
+    {
+      "id": "e0",
+      "type": "fieldArtillery",
+      "side": 0,
+      "tile": 234,
+      "x": 2,
+      "y": 8,
+      "hp": 30,
+      "morale": 0,
+      "move": 0,
+      "shot": false,
+      "done": true,
+      "state": 1,
+      "emplaced": false
+    },
+    {
+      "id": "e1",
+      "type": "rifleInfantry",
+      "side": 0,
+      "tile": 267,
+      "x": 6,
+      "y": 9,
+      "hp": 100,
+      "morale": 100,
+      "move": 4,
+      "shot": true,
+      "done": false,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d0",
+      "type": "musketeer",
+      "side": 1,
+      "tile": 213,
+      "x": 10,
+      "y": 7,
+      "hp": 76,
+      "morale": 51,
+      "move": 0,
+      "shot": false,
+      "done": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "fort:claude-fort:0",
+      "type": "royalArtillery",
+      "side": 1,
+      "tile": 302,
+      "x": 12,
+      "y": 10,
+      "hp": 85,
+      "morale": 70,
+      "move": 0,
+      "shot": false,
+      "done": true,
+      "state": 0,
+      "emplaced": true
+    }
+  ],
+  "targets": [
+    {
+      "tile": 213,
+      "label": "France Musketeer, health 76, morale 51, Move 1"
+    },
+    {
+      "tile": 302,
+      "label": "France Royal Artillery, health 85, morale 70, Move 1"
+    }
+  ],
+  "reachable": [
+    149,
+    150,
+    151,
+    152,
+    153,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    242,
+    264,
+    265,
+    266,
+    267,
+    268,
+    269,
+    270,
+    271,
+    294,
+    295,
+    296,
+    297,
+    298,
+    299,
+    300,
+    323,
+    324,
+    325,
+    326,
+    327,
+    328,
+    352,
+    353,
+    354,
+    355,
+    356,
+    357,
+    381,
+    382,
+    383,
+    384,
+    385
+  ],
+  "buttons": [
+    {
+      "action": "done",
+      "enabled": true
+    },
+    {
+      "action": "rally",
+      "enabled": false
+    },
+    {
+      "action": "endTurn",
+      "enabled": true
+    },
+    {
+      "action": "retreat",
+      "enabled": true
+    }
+  ],
+  "lastEvents": [
+    {
+      "kind": "wallDamage",
+      "tile": 214,
+      "damage": 5
+    },
+    {
+      "kind": "attack",
+      "unit": "e0",
+      "target": "d0",
+      "from": 209,
+      "to": 216,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 24,
+      "effectiveLoss": 49,
+      "wallDamage": 5
+    },
+    {
+      "kind": "attack",
+      "unit": "e1",
+      "target": "fort:claude-fort:0",
+      "from": 267,
+      "to": 302,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 15,
+      "effectiveLoss": 30,
+      "wallDamage": 0
+    },
+    {
+      "kind": "attack",
+      "unit": "fort:claude-fort:0",
+      "target": "e0",
+      "from": 302,
+      "to": 209,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 26,
+      "effectiveLoss": 53,
+      "wallDamage": 0
+    },
+    {
+      "kind": "opportunity",
+      "unit": "fort:claude-fort:0",
+      "target": "e0"
+    },
+    {
+      "kind": "attack",
+      "unit": "fort:claude-fort:0",
+      "target": "e0",
+      "from": 302,
+      "to": 209,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 26,
+      "effectiveLoss": 53,
+      "wallDamage": 0
+    },
+    {
+      "kind": "move",
+      "unit": "d0",
+      "from": 216,
+      "to": 215,
+      "path": [
+        216,
+        215
+      ]
+    },
+    {
+      "kind": "move",
+      "unit": "d0",
+      "from": 215,
+      "to": 214,
+      "path": [
+        215,
+        214
+      ]
+    },
+    {
+      "kind": "move",
+      "unit": "d0",
+      "from": 214,
+      "to": 213,
+      "path": [
+        214,
+        213
+      ]
+    },
+    {
+      "kind": "attack",
+      "unit": "d0",
+      "target": "e0",
+      "from": 213,
+      "to": 209,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 18,
+      "effectiveLoss": 37
+    },
+    {
+      "kind": "move",
+      "unit": "e0",
+      "from": 209,
+      "to": 234,
+      "path": [
+        209,
+        238,
+        237,
+        236,
+        235,
+        234
+      ]
+    },
+    {
+      "kind": "fleeing",
+      "unit": "e0",
+      "from": 209,
+      "to": 234,
+      "at": 234
+    }
+  ],
+  "fort": {
+    "level": 1,
+    "code": 2,
+    "column": 11,
+    "segments": [
+      150,
+      150,
+      150,
+      145,
+      150,
+      150,
+      150,
+      150,
+      150
+    ]
+  },
+  "changes": 7,
+  "results": [
+    {
+      "action": {
+        "action": "attack",
+        "tile": 302
+      },
+      "ok": true
+    }
+  ],
+  "screenshot": "0202.png",
+  "errors": []
+}

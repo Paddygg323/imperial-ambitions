@@ -1,0 +1,235 @@
+{
+  "scenario": "open",
+  "phase": "combat",
+  "round": 2,
+  "activeSide": 0,
+  "selected": "e1",
+  "detail": "Pikeman · England\nHealth\n86\nMorale\n72\n\nMove 3 · Shot ready\n\nRanged 0 · Melee 5 · Range 1",
+  "error": "",
+  "units": [
+    {
+      "id": "e0",
+      "type": "musketeer",
+      "side": 0,
+      "tile": 209,
+      "x": 6,
+      "y": 7,
+      "hp": 84,
+      "morale": 66,
+      "move": 3,
+      "shot": true,
+      "done": false,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "e1",
+      "type": "pikeman",
+      "side": 0,
+      "tile": 267,
+      "x": 6,
+      "y": 9,
+      "hp": 86,
+      "morale": 72,
+      "move": 3,
+      "shot": true,
+      "done": false,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d0",
+      "type": "caliverman",
+      "side": 1,
+      "tile": 213,
+      "x": 10,
+      "y": 7,
+      "hp": 81,
+      "morale": 61,
+      "move": 4,
+      "shot": false,
+      "done": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d1",
+      "type": "pikeman",
+      "side": 1,
+      "tile": 268,
+      "x": 7,
+      "y": 9,
+      "hp": 88,
+      "morale": 76,
+      "move": 0,
+      "shot": false,
+      "done": true,
+      "state": 0,
+      "emplaced": false
+    }
+  ],
+  "targets": [
+    {
+      "tile": 268,
+      "label": "France Pikeman, health 88, morale 76, Move 1"
+    }
+  ],
+  "reachable": [
+    179,
+    180,
+    207,
+    208,
+    210,
+    236,
+    237,
+    238,
+    239,
+    240,
+    265,
+    266,
+    267,
+    295,
+    296
+  ],
+  "buttons": [
+    {
+      "action": "done",
+      "enabled": true
+    },
+    {
+      "action": "rally",
+      "enabled": false
+    },
+    {
+      "action": "endTurn",
+      "enabled": true
+    },
+    {
+      "action": "retreat",
+      "enabled": true
+    }
+  ],
+  "lastEvents": [
+    {
+      "kind": "attack",
+      "unit": "e0",
+      "target": "d0",
+      "from": 209,
+      "to": 213,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 19,
+      "effectiveLoss": 39
+    },
+    {
+      "kind": "attack",
+      "unit": "d0",
+      "target": "e0",
+      "from": 213,
+      "to": 209,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 8,
+      "effectiveLoss": 17
+    },
+    {
+      "kind": "opportunity",
+      "unit": "d0",
+      "target": "e0"
+    },
+    {
+      "kind": "attack",
+      "unit": "d0",
+      "target": "e0",
+      "from": 213,
+      "to": 209,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 8,
+      "effectiveLoss": 17
+    },
+    {
+      "kind": "move",
+      "unit": "d1",
+      "from": 271,
+      "to": 270,
+      "path": [
+        271,
+        270
+      ]
+    },
+    {
+      "kind": "move",
+      "unit": "d1",
+      "from": 270,
+      "to": 269,
+      "path": [
+        270,
+        269
+      ]
+    },
+    {
+      "kind": "move",
+      "unit": "d1",
+      "from": 269,
+      "to": 268,
+      "path": [
+        269,
+        268
+      ]
+    },
+    {
+      "kind": "attack",
+      "unit": "d1",
+      "target": "e1",
+      "from": 268,
+      "to": 267,
+      "melee": true,
+      "counter": false,
+      "physicalLoss": 14,
+      "effectiveLoss": 28
+    },
+    {
+      "kind": "attack",
+      "unit": "e1",
+      "target": "d1",
+      "from": 267,
+      "to": 268,
+      "melee": true,
+      "counter": true,
+      "physicalLoss": 12,
+      "effectiveLoss": 24
+    }
+  ],
+  "changes": 7,
+  "results": [
+    {
+      "action": {
+        "action": "select",
+        "id": "e0"
+      },
+      "ok": true
+    },
+    {
+      "action": {
+        "action": "attack",
+        "tile": 213
+      },
+      "ok": true
+    },
+    {
+      "action": {
+        "action": "done"
+      },
+      "ok": true
+    },
+    {
+      "action": {
+        "action": "endTurn"
+      },
+      "ok": true
+    }
+  ],
+  "screenshot": "0001.png",
+  "errors": []
+}

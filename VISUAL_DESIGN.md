@@ -271,3 +271,40 @@ and bespoke attack poses. These remain future work. Retain nation identification
 in overview; existing fort art already has a separate ruined frame. No new
 assets are required for this release. Evidence and critique corrections:
 `outputs/visual-review/single-figures271/README.md`.
+
+## 30 November: province scenery and combat feedback, version 0.2.72
+
+Visual phrase: **a readable battle within its province's landscape**. Quiet
+painted ground holds the soldiers; woodland, ridges, marsh, pale tundra and sand
+form a soft outer surround sampled from the attacked province's actual tiles.
+This is a contextual backdrop, not a new tactical map or source of cover. The
+existing terrain, deployment, movement, damage and battle outcomes are unchanged.
+Mineral/resource discovery is not consulted or revealed by the backdrop.
+
+The same accepted atlases supply the scenery. Larger overlapping terrain forms
+and fading edges avoid a row of isolated miniature ornaments. Overview now fits
+the field and surround within both phone and desktop viewports; Local view keeps
+the established figure scale. Camera focus and effect follow account for the
+surround's offset. Decorative scenery cannot intercept an order.
+
+Health bars have clearer space below the feet; cramped abbreviated unit names
+are removed from tiles while full names remain in the roster, detail and accessible
+labels. Wounded/critical figures bend slightly, spent pennants dip, and broken
+pennants fall farther. These cues supplement existing health colours and patterns.
+Weapon-specific wind-up/thrust/swing, aim, shot, reload and hit recoil use rigid
+transforms of existing clipped sprite parts. They are NOT new hand-painted pose
+frames. Reduced motion, animation cancellation and existing state commitment
+remain supported. Owner judgement and physical-device comfort remain open.
+
+Evidence and Claude's actual battle orders/outcomes (via an isolated input relay,
+not its unavailable direct browser tools): outputs/visual-review/combat272/README.md.
+
+Actual play follow-up: explicit result dispositions, reaction-fire labels,
+a thin blue-grey morale strip under HP, a dipped pennant at low morale, stronger
+overview grid and gate captions. Terrain help explains the two bars and cover.
+Retreat explains exposure to enemy fire. Text and cues expose existing mechanics;
+they do not change retreat, damage, morale or survival. Reduced motion retains
+static reaction notices. Finished battles use completed-state text.
+
+The local tactical grid is also strengthened; its SVG aspect now joins adjacent
+hex outlines at the unchanged cell centres. Tile order targets remain unchanged.

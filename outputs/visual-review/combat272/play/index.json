@@ -1,0 +1,34 @@
+{
+  "controller": "Claude through file-to-browser UI relay; no human-side autoplay",
+  "rootCommands": [
+    "0008.json",
+    "0199.json",
+    "0299.json"
+  ],
+  "rootRole": "disposable fixture setup, input execution, observations and stop only",
+  "outcomes": [
+    {
+      "build": "baseline 0.2.71",
+      "scenario": "open",
+      "file": "0007.json",
+      "winner": "england",
+      "round": 7
+    },
+    {
+      "build": "updated 0.2.72 before final feedback corrections",
+      "scenario": "native",
+      "file": "0107.json",
+      "winner": "cherokee",
+      "round": 9
+    },
+    {
+      "build": "updated 0.2.72 before final feedback corrections",
+      "scenario": "fort",
+      "file": "0208.json",
+      "winner": "france",
+      "round": 6
+    }
+  ],
+  "images": "Only representative opening/outcome images are checked in; every command/state observation is retained. Full intermediate frames remain in local scratch.",
+  "logEditing": "Long Playwright timeout traces trimmed to first line; state/action records unchanged."
+}

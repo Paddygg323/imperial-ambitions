@@ -43,7 +43,12 @@ improvement to something already present, rather than a wholly missing feature.
    regiment, retaining artillery, approved sprites, animation timing and combat
    rules. All 33 appearances checked at local/overview zoom and through actual
    movement/attacks; phone/desktop and mixed terrain reviewed with Claude.
-   Ground texture, cover blending and improved wounded/attack poses remain open.
+   Version 0.2.72 quiets ground texture, softens cover, adds spent/wounded cues
+   and weapon-specific rig motion. The surround samples the attacked province's
+   actual terrain, with full-field overview framing. No rules change. Claude
+   issues actual battle orders through a browser input relay; evidence and limits
+   are in `outputs/visual-review/combat272/README.md`. Bespoke painted attack
+   frames, owner acceptance and physical Pixel motion checks remain open.
    Evidence: `outputs/visual-review/single-figures271/README.md`.
 2. [ ] **Army and navy orders view overhaul.** Make selecting units, inspecting
    their situation, issuing orders and reviewing or cancelling orders clear and

@@ -1,0 +1,208 @@
+{
+  "scenario": "native",
+  "phase": "finished",
+  "round": 9,
+  "activeSide": 0,
+  "winner": "cherokee",
+  "selected": "e0",
+  "detail": "Musketeer · England\nHealth\n43\nMorale\n0\n\nEscaped\n\nRanged 7 · Melee 2 · Range 4",
+  "error": "",
+  "units": [
+    {
+      "id": "e0",
+      "type": "musketeer",
+      "side": 0,
+      "tile": null,
+      "x": null,
+      "y": null,
+      "hp": 43,
+      "morale": 0,
+      "move": 1,
+      "shot": false,
+      "done": false,
+      "state": 2,
+      "emplaced": false
+    },
+    {
+      "id": "e1",
+      "type": "pikeman",
+      "side": 0,
+      "tile": null,
+      "x": null,
+      "y": null,
+      "hp": 53,
+      "morale": 0,
+      "move": 3,
+      "shot": false,
+      "done": false,
+      "state": 2,
+      "emplaced": false
+    },
+    {
+      "id": "d0",
+      "type": "pikeman",
+      "side": 1,
+      "tile": 244,
+      "x": 12,
+      "y": 8,
+      "hp": 45,
+      "morale": 0,
+      "move": 0.1,
+      "shot": false,
+      "done": true,
+      "state": 1,
+      "emplaced": false
+    },
+    {
+      "id": "d1",
+      "type": "bowman",
+      "side": 1,
+      "tile": 208,
+      "x": 5,
+      "y": 7,
+      "hp": 82,
+      "morale": 64,
+      "move": 0.1,
+      "shot": false,
+      "done": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d2",
+      "type": "levy",
+      "side": 1,
+      "tile": null,
+      "x": null,
+      "y": null,
+      "hp": 40,
+      "morale": 0,
+      "move": 3.1,
+      "shot": false,
+      "done": false,
+      "state": 2,
+      "emplaced": false
+    }
+  ],
+  "targets": [],
+  "reachable": [],
+  "buttons": [],
+  "lastEvents": [
+    {
+      "kind": "attack",
+      "unit": "d1",
+      "target": "e0",
+      "from": 211,
+      "to": 207,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 5,
+      "effectiveLoss": 11
+    },
+    {
+      "kind": "move",
+      "unit": "e0",
+      "from": 207,
+      "to": 204,
+      "path": [
+        207,
+        206,
+        205,
+        204
+      ]
+    },
+    {
+      "kind": "fleeing",
+      "unit": "e0",
+      "from": 207,
+      "to": 204,
+      "at": 204
+    },
+    {
+      "kind": "move",
+      "unit": "d0",
+      "from": 241,
+      "to": 244,
+      "path": [
+        241,
+        242,
+        243,
+        244
+      ]
+    },
+    {
+      "kind": "fleeing",
+      "unit": "d0",
+      "from": 241,
+      "to": 244,
+      "at": 244
+    },
+    {
+      "kind": "move",
+      "unit": "d1",
+      "from": 211,
+      "to": 210,
+      "path": [
+        211,
+        210
+      ]
+    },
+    {
+      "kind": "move",
+      "unit": "d1",
+      "from": 210,
+      "to": 209,
+      "path": [
+        210,
+        209
+      ]
+    },
+    {
+      "kind": "move",
+      "unit": "d1",
+      "from": 209,
+      "to": 208,
+      "path": [
+        209,
+        208
+      ]
+    },
+    {
+      "kind": "attack",
+      "unit": "d1",
+      "target": "e0",
+      "from": 208,
+      "to": 204,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 5,
+      "effectiveLoss": 11
+    },
+    {
+      "kind": "move",
+      "unit": "e0",
+      "from": 204,
+      "to": 261,
+      "path": [
+        204,
+        233,
+        261
+      ]
+    },
+    {
+      "kind": "escaped",
+      "unit": "e0",
+      "from": 204,
+      "at": 261
+    },
+    {
+      "kind": "outcome",
+      "winner": "cherokee",
+      "reason": "armyEliminated"
+    }
+  ],
+  "changes": 46,
+  "results": [],
+  "screenshot": "0199.png",
+  "errors": []
+}

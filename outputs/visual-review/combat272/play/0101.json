@@ -1,0 +1,148 @@
+{
+  "scenario": "native",
+  "phase": "combat",
+  "round": 1,
+  "activeSide": 0,
+  "selected": "e1",
+  "detail": "Pikeman · England\nHealth\n100\nMorale\n100\n\nDone\n\nRanged 0 · Melee 5 · Range 1",
+  "error": "",
+  "units": [
+    {
+      "id": "e0",
+      "type": "musketeer",
+      "side": 0,
+      "tile": 209,
+      "x": 6,
+      "y": 7,
+      "hp": 100,
+      "morale": 100,
+      "move": 3,
+      "shot": false,
+      "done": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "e1",
+      "type": "pikeman",
+      "side": 0,
+      "tile": 267,
+      "x": 6,
+      "y": 9,
+      "hp": 100,
+      "morale": 100,
+      "move": 3,
+      "shot": true,
+      "done": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d0",
+      "type": "pikeman",
+      "side": 1,
+      "tile": 213,
+      "x": 10,
+      "y": 7,
+      "hp": 81,
+      "morale": 61,
+      "move": 3.1,
+      "shot": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d1",
+      "type": "bowman",
+      "side": 1,
+      "tile": 271,
+      "x": 10,
+      "y": 9,
+      "hp": 100,
+      "morale": 100,
+      "move": 3.1,
+      "shot": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d2",
+      "type": "levy",
+      "side": 1,
+      "tile": 329,
+      "x": 10,
+      "y": 11,
+      "hp": 100,
+      "morale": 100,
+      "move": 3.1,
+      "shot": true,
+      "state": 0,
+      "emplaced": false
+    }
+  ],
+  "targets": [],
+  "reachable": [],
+  "buttons": [
+    {
+      "action": "done",
+      "enabled": false
+    },
+    {
+      "action": "rally",
+      "enabled": false
+    },
+    {
+      "action": "endTurn",
+      "enabled": true
+    },
+    {
+      "action": "retreat",
+      "enabled": true
+    }
+  ],
+  "lastEvents": [
+    {
+      "kind": "attack",
+      "unit": "e0",
+      "target": "d0",
+      "from": 209,
+      "to": 213,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 19,
+      "effectiveLoss": 39
+    }
+  ],
+  "changes": 2,
+  "results": [
+    {
+      "action": {
+        "action": "select",
+        "id": "e0"
+      },
+      "ok": true
+    },
+    {
+      "action": {
+        "action": "attack",
+        "tile": 213
+      },
+      "ok": true
+    },
+    {
+      "action": {
+        "action": "done"
+      },
+      "ok": true
+    },
+    {
+      "action": {
+        "action": "select",
+        "id": "e1"
+      },
+      "ok": true
+    }
+  ],
+  "screenshot": "0101.png",
+  "errors": []
+}

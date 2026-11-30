@@ -1,0 +1,265 @@
+{
+  "scenario": "native",
+  "phase": "combat",
+  "round": 3,
+  "activeSide": 0,
+  "selected": "e1",
+  "detail": "Pikeman · England\nHealth\n80\nMorale\n56\n\nMove 3 · Shot ready\n\nRanged 0 · Melee 5 · Range 1",
+  "error": "",
+  "units": [
+    {
+      "id": "e0",
+      "type": "musketeer",
+      "side": 0,
+      "tile": 209,
+      "x": 6,
+      "y": 7,
+      "hp": 79,
+      "morale": 57,
+      "move": 3,
+      "shot": true,
+      "done": false,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "e1",
+      "type": "pikeman",
+      "side": 0,
+      "tile": 267,
+      "x": 6,
+      "y": 9,
+      "hp": 80,
+      "morale": 56,
+      "move": 3,
+      "shot": true,
+      "done": false,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d0",
+      "type": "pikeman",
+      "side": 1,
+      "tile": 210,
+      "x": 7,
+      "y": 7,
+      "hp": 73,
+      "morale": 44,
+      "move": 3.1,
+      "shot": false,
+      "done": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d1",
+      "type": "bowman",
+      "side": 1,
+      "tile": 271,
+      "x": 10,
+      "y": 9,
+      "hp": 100,
+      "morale": 100,
+      "move": 3.1,
+      "shot": false,
+      "done": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d2",
+      "type": "levy",
+      "side": 1,
+      "tile": 268,
+      "x": 7,
+      "y": 9,
+      "hp": 79,
+      "morale": 57,
+      "move": 2.1,
+      "shot": false,
+      "done": true,
+      "state": 0,
+      "emplaced": false
+    }
+  ],
+  "targets": [
+    {
+      "tile": 268,
+      "label": "Cherokee Clubmen, health 79, morale 57, Move 1"
+    }
+  ],
+  "reachable": [
+    179,
+    180,
+    207,
+    208,
+    236,
+    237,
+    238,
+    239,
+    265,
+    266,
+    267,
+    295,
+    296
+  ],
+  "buttons": [
+    {
+      "action": "done",
+      "enabled": true
+    },
+    {
+      "action": "rally",
+      "enabled": false
+    },
+    {
+      "action": "endTurn",
+      "enabled": true
+    },
+    {
+      "action": "retreat",
+      "enabled": true
+    }
+  ],
+  "lastEvents": [
+    {
+      "kind": "move",
+      "unit": "d0",
+      "from": 211,
+      "to": 210,
+      "path": [
+        211,
+        210
+      ]
+    },
+    {
+      "kind": "attack",
+      "unit": "d0",
+      "target": "e0",
+      "from": 210,
+      "to": 209,
+      "melee": true,
+      "counter": false,
+      "physicalLoss": 11,
+      "effectiveLoss": 22
+    },
+    {
+      "kind": "attack",
+      "unit": "e0",
+      "target": "d0",
+      "from": 209,
+      "to": 210,
+      "melee": true,
+      "counter": true,
+      "physicalLoss": 4,
+      "effectiveLoss": 9
+    },
+    {
+      "kind": "move",
+      "unit": "d2",
+      "from": 329,
+      "to": 300,
+      "path": [
+        329,
+        300
+      ]
+    },
+    {
+      "kind": "move",
+      "unit": "d2",
+      "from": 300,
+      "to": 270,
+      "path": [
+        300,
+        270
+      ]
+    },
+    {
+      "kind": "move",
+      "unit": "d2",
+      "from": 270,
+      "to": 269,
+      "path": [
+        270,
+        269
+      ]
+    },
+    {
+      "kind": "attack",
+      "unit": "d0",
+      "target": "e0",
+      "from": 210,
+      "to": 209,
+      "melee": true,
+      "counter": false,
+      "physicalLoss": 10,
+      "effectiveLoss": 21
+    },
+    {
+      "kind": "attack",
+      "unit": "e0",
+      "target": "d0",
+      "from": 209,
+      "to": 210,
+      "melee": true,
+      "counter": true,
+      "physicalLoss": 4,
+      "effectiveLoss": 8
+    },
+    {
+      "kind": "attack",
+      "unit": "d1",
+      "target": "e1",
+      "from": 271,
+      "to": 267,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 5,
+      "effectiveLoss": 11
+    },
+    {
+      "kind": "move",
+      "unit": "d2",
+      "from": 269,
+      "to": 268,
+      "path": [
+        269,
+        268
+      ]
+    },
+    {
+      "kind": "attack",
+      "unit": "d2",
+      "target": "e1",
+      "from": 268,
+      "to": 267,
+      "melee": true,
+      "counter": false,
+      "physicalLoss": 5,
+      "effectiveLoss": 11
+    },
+    {
+      "kind": "attack",
+      "unit": "e1",
+      "target": "d2",
+      "from": 267,
+      "to": 268,
+      "melee": true,
+      "counter": true,
+      "physicalLoss": 21,
+      "effectiveLoss": 43
+    }
+  ],
+  "changes": 14,
+  "results": [
+    {
+      "action": {
+        "action": "endTurn"
+      },
+      "ok": true
+    }
+  ],
+  "screenshot": "0102.png",
+  "errors": []
+}

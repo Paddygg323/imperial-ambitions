@@ -17,3 +17,6 @@
 .pose-leg-left{clip-path:polygon(0 72%,50% 72%,50% 100%,0 100%);transform-origin:35% 73%}
 .pose-leg-right{clip-path:polygon(50% 72%,100% 72%,100% 100%,50% 100%);transform-origin:65% 73%}
 .battle-view .is-surrendering .battle-formation{filter:drop-shadow(2px 0 var(--surrender-outline)) drop-shadow(-2px 0 var(--surrender-outline)) drop-shadow(0 2px var(--surrender-outline)) drop-shadow(0 -2px var(--surrender-outline))}
+.battle-view .battle-formation{inset:0 0 12px}
+.battle-view .battle-formation::before{left:24%;right:24%;bottom:1%;height:10%;background:#25332080;filter:blur(1px)}
+.battle-view .overview .battle-formation{bottom:3px}

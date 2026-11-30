@@ -1,0 +1,188 @@
+{
+  "scenario": "open",
+  "phase": "finished",
+  "round": 7,
+  "activeSide": 1,
+  "winner": "england",
+  "selected": "e1",
+  "detail": "Pikeman · England\nHealth\n61\nMorale\n21\n\nMove 3 · Shot ready\n\nRanged 0 · Melee 5 · Range 1",
+  "error": "",
+  "units": [
+    {
+      "id": "e0",
+      "type": "musketeer",
+      "side": 0,
+      "tile": 209,
+      "x": 6,
+      "y": 7,
+      "hp": 53,
+      "morale": 1,
+      "move": 3,
+      "shot": true,
+      "done": false,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "e1",
+      "type": "pikeman",
+      "side": 0,
+      "tile": 267,
+      "x": 6,
+      "y": 9,
+      "hp": 61,
+      "morale": 21,
+      "move": 3,
+      "shot": true,
+      "done": false,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d0",
+      "type": "caliverman",
+      "side": 1,
+      "tile": null,
+      "x": null,
+      "y": null,
+      "hp": 50,
+      "morale": 0,
+      "move": 0,
+      "shot": false,
+      "done": false,
+      "state": 2,
+      "emplaced": false
+    },
+    {
+      "id": "d1",
+      "type": "pikeman",
+      "side": 1,
+      "tile": null,
+      "x": null,
+      "y": null,
+      "hp": 22,
+      "morale": 0,
+      "move": 3,
+      "shot": false,
+      "done": false,
+      "state": 2,
+      "emplaced": false
+    }
+  ],
+  "targets": [],
+  "reachable": [],
+  "buttons": [],
+  "lastEvents": [
+    {
+      "kind": "fleeing",
+      "unit": "d1",
+      "from": 300,
+      "to": 303,
+      "at": 303
+    },
+    {
+      "kind": "attack",
+      "unit": "d0",
+      "target": "e0",
+      "from": 213,
+      "to": 209,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 7,
+      "effectiveLoss": 14
+    },
+    {
+      "kind": "attack",
+      "unit": "e0",
+      "target": "d0",
+      "from": 209,
+      "to": 213,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 10,
+      "effectiveLoss": 20
+    },
+    {
+      "kind": "opportunity",
+      "unit": "e0",
+      "target": "d0"
+    },
+    {
+      "kind": "attack",
+      "unit": "e0",
+      "target": "d0",
+      "from": 209,
+      "to": 213,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 10,
+      "effectiveLoss": 20
+    },
+    {
+      "kind": "move",
+      "unit": "d0",
+      "from": 213,
+      "to": 246,
+      "path": [
+        213,
+        214,
+        215,
+        216,
+        246
+      ]
+    },
+    {
+      "kind": "fleeing",
+      "unit": "d0",
+      "from": 213,
+      "to": 246,
+      "at": 246
+    },
+    {
+      "kind": "move",
+      "unit": "d1",
+      "from": 303,
+      "to": 306,
+      "path": [
+        303,
+        304,
+        305,
+        306
+      ]
+    },
+    {
+      "kind": "escaped",
+      "unit": "d1",
+      "from": 303,
+      "at": 306
+    },
+    {
+      "kind": "move",
+      "unit": "d0",
+      "from": 246,
+      "to": 335,
+      "path": [
+        246,
+        247,
+        276,
+        306,
+        335
+      ]
+    },
+    {
+      "kind": "escaped",
+      "unit": "d0",
+      "from": 246,
+      "at": 335
+    },
+    {
+      "kind": "outcome",
+      "winner": "england",
+      "reason": "armyEliminated"
+    }
+  ],
+  "changes": 31,
+  "results": [],
+  "screenshot": "0008.png",
+  "errors": []
+}

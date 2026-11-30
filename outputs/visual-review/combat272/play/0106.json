@@ -1,0 +1,273 @@
+{
+  "scenario": "native",
+  "phase": "combat",
+  "round": 7,
+  "activeSide": 0,
+  "selected": "e0",
+  "detail": "Musketeer · England\nHealth\n53\nMorale\n4\n\nMove 3 · Shot ready\n\nRanged 7 · Melee 2 · Range 4",
+  "error": "",
+  "units": [
+    {
+      "id": "e0",
+      "type": "musketeer",
+      "side": 0,
+      "tile": 207,
+      "x": 4,
+      "y": 7,
+      "hp": 53,
+      "morale": 4,
+      "move": 3,
+      "shot": true,
+      "done": false,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "e1",
+      "type": "pikeman",
+      "side": 0,
+      "tile": null,
+      "x": null,
+      "y": null,
+      "hp": 53,
+      "morale": 0,
+      "move": 0,
+      "shot": false,
+      "done": false,
+      "state": 2,
+      "emplaced": false
+    },
+    {
+      "id": "d0",
+      "type": "pikeman",
+      "side": 1,
+      "tile": 209,
+      "x": 6,
+      "y": 7,
+      "hp": 45,
+      "morale": 0,
+      "move": 2.1,
+      "shot": true,
+      "done": false,
+      "state": 1,
+      "emplaced": false
+    },
+    {
+      "id": "d1",
+      "type": "bowman",
+      "side": 1,
+      "tile": 211,
+      "x": 8,
+      "y": 7,
+      "hp": 100,
+      "morale": 100,
+      "move": 0.1,
+      "shot": false,
+      "done": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d2",
+      "type": "levy",
+      "side": 1,
+      "tile": null,
+      "x": null,
+      "y": null,
+      "hp": 40,
+      "morale": 0,
+      "move": 0.1,
+      "shot": false,
+      "done": false,
+      "state": 2,
+      "emplaced": false
+    }
+  ],
+  "targets": [
+    {
+      "tile": 209,
+      "label": "Cherokee Spearmen, health 45, morale 0, Move 1"
+    },
+    {
+      "tile": 211,
+      "label": "Cherokee Archers, health 100, morale 100, Move 1"
+    }
+  ],
+  "reachable": [
+    119,
+    120,
+    121,
+    122,
+    147,
+    148,
+    149,
+    150,
+    151,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    204,
+    205,
+    206,
+    207,
+    208,
+    234,
+    235,
+    236,
+    237,
+    238,
+    263,
+    264,
+    265,
+    266,
+    267,
+    293,
+    294,
+    295,
+    296
+  ],
+  "buttons": [
+    {
+      "action": "done",
+      "enabled": true
+    },
+    {
+      "action": "rally",
+      "enabled": false
+    },
+    {
+      "action": "endTurn",
+      "enabled": true
+    },
+    {
+      "action": "retreat",
+      "enabled": true
+    }
+  ],
+  "lastEvents": [
+    {
+      "kind": "fleeing",
+      "unit": "e1",
+      "from": 267,
+      "to": 264,
+      "at": 264
+    },
+    {
+      "kind": "move",
+      "unit": "d2",
+      "from": 245,
+      "to": 248,
+      "path": [
+        245,
+        246,
+        247,
+        248
+      ]
+    },
+    {
+      "kind": "escaped",
+      "unit": "d2",
+      "from": 245,
+      "at": 248
+    },
+    {
+      "kind": "move",
+      "unit": "d0",
+      "from": 239,
+      "to": 209,
+      "path": [
+        239,
+        209
+      ]
+    },
+    {
+      "kind": "attack",
+      "unit": "e0",
+      "target": "d0",
+      "from": 207,
+      "to": 209,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 11,
+      "effectiveLoss": 23
+    },
+    {
+      "kind": "opportunity",
+      "unit": "e0",
+      "target": "d0"
+    },
+    {
+      "kind": "move",
+      "unit": "d1",
+      "from": 271,
+      "to": 242,
+      "path": [
+        271,
+        242
+      ]
+    },
+    {
+      "kind": "move",
+      "unit": "d1",
+      "from": 242,
+      "to": 212,
+      "path": [
+        242,
+        212
+      ]
+    },
+    {
+      "kind": "move",
+      "unit": "d1",
+      "from": 212,
+      "to": 211,
+      "path": [
+        212,
+        211
+      ]
+    },
+    {
+      "kind": "attack",
+      "unit": "d1",
+      "target": "e0",
+      "from": 211,
+      "to": 207,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 7,
+      "effectiveLoss": 14
+    },
+    {
+      "kind": "move",
+      "unit": "e1",
+      "from": 264,
+      "to": 261,
+      "path": [
+        264,
+        263,
+        262,
+        261
+      ]
+    },
+    {
+      "kind": "escaped",
+      "unit": "e1",
+      "from": 264,
+      "at": 261
+    }
+  ],
+  "changes": 38,
+  "results": [
+    {
+      "action": {
+        "action": "endTurn"
+      },
+      "ok": true
+    }
+  ],
+  "screenshot": "0106.png",
+  "errors": []
+}

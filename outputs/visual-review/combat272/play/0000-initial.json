@@ -1,0 +1,134 @@
+{
+  "scenario": "open",
+  "phase": "combat",
+  "round": 1,
+  "activeSide": 0,
+  "selected": "e0",
+  "detail": "Musketeer · England\nHealth\n100\nMorale\n100\n\nMove 3 · Shot ready\n\nRanged 7 · Melee 2 · Range 4",
+  "error": "",
+  "units": [
+    {
+      "id": "e0",
+      "type": "musketeer",
+      "side": 0,
+      "tile": 209,
+      "x": 6,
+      "y": 7,
+      "hp": 100,
+      "morale": 100,
+      "move": 3,
+      "shot": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "e1",
+      "type": "pikeman",
+      "side": 0,
+      "tile": 267,
+      "x": 6,
+      "y": 9,
+      "hp": 100,
+      "morale": 100,
+      "move": 3,
+      "shot": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d0",
+      "type": "caliverman",
+      "side": 1,
+      "tile": 213,
+      "x": 10,
+      "y": 7,
+      "hp": 100,
+      "morale": 100,
+      "move": 4,
+      "shot": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d1",
+      "type": "pikeman",
+      "side": 1,
+      "tile": 271,
+      "x": 10,
+      "y": 9,
+      "hp": 100,
+      "morale": 100,
+      "move": 3,
+      "shot": true,
+      "state": 0,
+      "emplaced": false
+    }
+  ],
+  "targets": [
+    {
+      "tile": 213,
+      "label": "France Caliverman, health 100, morale 100, Move 1"
+    }
+  ],
+  "reachable": [
+    121,
+    122,
+    123,
+    124,
+    149,
+    150,
+    151,
+    152,
+    153,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    265,
+    266,
+    268,
+    269,
+    295,
+    296,
+    297,
+    298
+  ],
+  "buttons": [
+    {
+      "action": "done",
+      "enabled": true
+    },
+    {
+      "action": "rally",
+      "enabled": false
+    },
+    {
+      "action": "endTurn",
+      "enabled": true
+    },
+    {
+      "action": "retreat",
+      "enabled": true
+    }
+  ],
+  "lastEvents": [],
+  "changes": 0,
+  "results": [],
+  "screenshot": "0000-initial.png",
+  "errors": []
+}

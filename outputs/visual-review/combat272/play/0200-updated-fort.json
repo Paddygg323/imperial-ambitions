@@ -1,0 +1,257 @@
+{
+  "scenario": "fort",
+  "phase": "combat",
+  "round": 1,
+  "activeSide": 0,
+  "selected": "e0",
+  "detail": "Field Artillery · England\nHealth\n100\nMorale\n100\n\nMove 5 · Shot ready\n\nRanged 10 · Melee 3 · Range 11",
+  "error": "",
+  "units": [
+    {
+      "id": "e0",
+      "type": "fieldArtillery",
+      "side": 0,
+      "tile": 209,
+      "x": 6,
+      "y": 7,
+      "hp": 100,
+      "morale": 100,
+      "move": 5,
+      "shot": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "e1",
+      "type": "rifleInfantry",
+      "side": 0,
+      "tile": 267,
+      "x": 6,
+      "y": 9,
+      "hp": 100,
+      "morale": 100,
+      "move": 4,
+      "shot": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d0",
+      "type": "musketeer",
+      "side": 1,
+      "tile": 216,
+      "x": 13,
+      "y": 7,
+      "hp": 100,
+      "morale": 100,
+      "move": 3,
+      "shot": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "fort:claude-fort:0",
+      "type": "royalArtillery",
+      "side": 1,
+      "tile": 302,
+      "x": 12,
+      "y": 10,
+      "hp": 100,
+      "morale": 100,
+      "move": 0,
+      "shot": true,
+      "state": 0,
+      "emplaced": true
+    }
+  ],
+  "targets": [
+    {
+      "tile": 40,
+      "label": "Fort wall, section health 150, bombard here, Move 1"
+    },
+    {
+      "tile": 69,
+      "label": "Fort wall, section health 150, bombard here, Move 1"
+    },
+    {
+      "tile": 98,
+      "label": "Fort wall, section health 150, bombard here, Move 1"
+    },
+    {
+      "tile": 127,
+      "label": "Fort wall, section health 150, bombard here, Move 1"
+    },
+    {
+      "tile": 156,
+      "label": "Defender gate, section health 150, bombard here, Move 1"
+    },
+    {
+      "tile": 185,
+      "label": "Fort wall, section health 150, bombard here, Move 1"
+    },
+    {
+      "tile": 214,
+      "label": "Defender gate, section health 150, bombard here, Move 1"
+    },
+    {
+      "tile": 216,
+      "label": "France Musketeer, health 100, morale 100, Move 1"
+    },
+    {
+      "tile": 243,
+      "label": "Fort wall, section health 150, bombard here, Move 1"
+    },
+    {
+      "tile": 272,
+      "label": "Defender gate, section health 150, bombard here, Move 1"
+    },
+    {
+      "tile": 301,
+      "label": "Fort wall, section health 150, bombard here, Move 1"
+    },
+    {
+      "tile": 302,
+      "label": "France Royal Artillery, health 100, morale 100, Move 1"
+    },
+    {
+      "tile": 330,
+      "label": "Fort wall, section health 150, bombard here, Move 1"
+    },
+    {
+      "tile": 359,
+      "label": "Fort wall, section health 150, bombard here, Move 1"
+    },
+    {
+      "tile": 388,
+      "label": "Fort wall, section health 150, bombard here, Move 1"
+    },
+    {
+      "tile": 417,
+      "label": "Fort wall, section health 150, bombard here, Move 1"
+    },
+    {
+      "tile": 446,
+      "label": "Fort wall, section health 150, bombard here, Move 1"
+    }
+  ],
+  "reachable": [
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    242,
+    264,
+    265,
+    266,
+    268,
+    269,
+    270,
+    271,
+    294,
+    295,
+    296,
+    297,
+    298,
+    299,
+    300,
+    323,
+    324,
+    325,
+    326,
+    327,
+    328,
+    352,
+    353,
+    354,
+    355,
+    356,
+    357
+  ],
+  "buttons": [
+    {
+      "action": "done",
+      "enabled": true
+    },
+    {
+      "action": "rally",
+      "enabled": false
+    },
+    {
+      "action": "endTurn",
+      "enabled": true
+    },
+    {
+      "action": "retreat",
+      "enabled": true
+    }
+  ],
+  "lastEvents": [],
+  "fort": {
+    "level": 1,
+    "code": 2,
+    "column": 11,
+    "segments": [
+      150,
+      150,
+      150,
+      150,
+      150,
+      150,
+      150,
+      150,
+      150
+    ]
+  },
+  "changes": 0,
+  "results": [],
+  "screenshot": "0200-updated-fort.png",
+  "errors": []
+}

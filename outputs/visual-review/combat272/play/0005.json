@@ -1,0 +1,254 @@
+{
+  "scenario": "open",
+  "phase": "combat",
+  "round": 6,
+  "activeSide": 0,
+  "selected": "e0",
+  "detail": "Musketeer · England\nHealth\n53\nMorale\n1\n\nMove 3 · Shot ready\n\nRanged 7 · Melee 2 · Range 4",
+  "error": "",
+  "units": [
+    {
+      "id": "e0",
+      "type": "musketeer",
+      "side": 0,
+      "tile": 209,
+      "x": 6,
+      "y": 7,
+      "hp": 53,
+      "morale": 1,
+      "move": 3,
+      "shot": true,
+      "done": false,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "e1",
+      "type": "pikeman",
+      "side": 0,
+      "tile": 267,
+      "x": 6,
+      "y": 9,
+      "hp": 61,
+      "morale": 21,
+      "move": 3,
+      "shot": true,
+      "done": false,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d0",
+      "type": "caliverman",
+      "side": 1,
+      "tile": 213,
+      "x": 10,
+      "y": 7,
+      "hp": 60,
+      "morale": 18,
+      "move": 4,
+      "shot": false,
+      "done": true,
+      "state": 0,
+      "emplaced": false
+    },
+    {
+      "id": "d1",
+      "type": "pikeman",
+      "side": 1,
+      "tile": 303,
+      "x": 13,
+      "y": 10,
+      "hp": 22,
+      "morale": 0,
+      "move": 0,
+      "shot": false,
+      "done": true,
+      "state": 1,
+      "emplaced": false
+    }
+  ],
+  "targets": [
+    {
+      "tile": 213,
+      "label": "France Caliverman, health 60, morale 18, Move 1"
+    }
+  ],
+  "reachable": [
+    121,
+    122,
+    123,
+    124,
+    149,
+    150,
+    151,
+    152,
+    153,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    265,
+    266,
+    268,
+    269,
+    295,
+    296,
+    297,
+    298
+  ],
+  "buttons": [
+    {
+      "action": "done",
+      "enabled": true
+    },
+    {
+      "action": "rally",
+      "enabled": false
+    },
+    {
+      "action": "endTurn",
+      "enabled": true
+    },
+    {
+      "action": "retreat",
+      "enabled": true
+    }
+  ],
+  "lastEvents": [
+    {
+      "kind": "opportunity",
+      "unit": "e0",
+      "target": "d1"
+    },
+    {
+      "kind": "attack",
+      "unit": "e1",
+      "target": "d1",
+      "from": 267,
+      "to": 268,
+      "melee": true,
+      "counter": false,
+      "physicalLoss": 8,
+      "effectiveLoss": 17
+    },
+    {
+      "kind": "move",
+      "unit": "d1",
+      "from": 268,
+      "to": 300,
+      "path": [
+        268,
+        269,
+        270,
+        300
+      ]
+    },
+    {
+      "kind": "fleeing",
+      "unit": "d1",
+      "from": 268,
+      "to": 300,
+      "at": 300
+    },
+    {
+      "kind": "attack",
+      "unit": "d0",
+      "target": "e0",
+      "from": 213,
+      "to": 209,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 8,
+      "effectiveLoss": 17
+    },
+    {
+      "kind": "attack",
+      "unit": "e0",
+      "target": "d0",
+      "from": 209,
+      "to": 213,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 11,
+      "effectiveLoss": 23
+    },
+    {
+      "kind": "opportunity",
+      "unit": "e0",
+      "target": "d0"
+    },
+    {
+      "kind": "move",
+      "unit": "d1",
+      "from": 300,
+      "to": 303,
+      "path": [
+        300,
+        301,
+        302,
+        303
+      ]
+    },
+    {
+      "kind": "fleeing",
+      "unit": "d1",
+      "from": 300,
+      "to": 303,
+      "at": 303
+    },
+    {
+      "kind": "attack",
+      "unit": "d0",
+      "target": "e0",
+      "from": 213,
+      "to": 209,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 7,
+      "effectiveLoss": 14
+    },
+    {
+      "kind": "attack",
+      "unit": "e0",
+      "target": "d0",
+      "from": 209,
+      "to": 213,
+      "melee": false,
+      "counter": false,
+      "physicalLoss": 10,
+      "effectiveLoss": 20
+    },
+    {
+      "kind": "opportunity",
+      "unit": "e0",
+      "target": "d0"
+    }
+  ],
+  "changes": 26,
+  "results": [
+    {
+      "action": {
+        "action": "endTurn"
+      },
+      "ok": true
+    }
+  ],
+  "screenshot": "0005.png",
+  "errors": []
+}
