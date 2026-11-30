@@ -24,3 +24,9 @@ Android: versionCode276 / 0.2.76-dev; 428 runtime assets. Existing signing ident
 preserved; APK v2/v3 signatures verified. Built, not installed or Pixel-tested.
 
 These are development checks, not a complete campaign, load test or store approval.
+
+Hosted service: existing public Site version13 deployed successfully.
+Live API smoke: D1-backed room create/join, correct nations, host start,
+first-player waiting barrier, second-player submission, turn1 persistence and
+filtered views all passed through the public HTTPS address.
+Canonical backend rules: aab8d2005e7db24191af0a9e06d7011d0cf5327d.
