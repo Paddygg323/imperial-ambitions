@@ -31,11 +31,14 @@ improvement to something already present, rather than a wholly missing feature.
    Evidence: `outputs/visual-review/turn-flow268/README.md`.
    Version 0.2.69 adds tribal clubman/archer/spearman artwork and names for idle,
    roster and action playback, plus tick/cross confirmation before human attacks.
-   The new original-code audit found a separate rules gap: tribal attack and
-   movement modifiers are missing, while durability remains the same as the base
-   European unit. Later embassy/artillery-triggered horse-warrior upgrades also
-   remain unimplemented. Do not treat verified initial garrison counts as full
-   native defence parity. Evidence: `outputs/visual-review/attack269/README.md`.
+   Version 0.2.70 closes the verified tribal combat-rule gap: weaker attacks,
+   unchanged durability, rough-terrain cover, original tactical movement and
+   surrender strength. AI calculations and displayed attack values use the same
+   owner-adjusted stats. Older battles migrate once without resetting spent turns.
+   Evidence: `outputs/tribal-combat270/README.md`. Later embassy/artillery-triggered
+   horse-warrior upgrades remain unimplemented. Do not treat initial garrison
+   counts or these combat modifiers as full native campaign parity.
+   Artwork evidence: `outputs/visual-review/attack269/README.md`.
 2. [ ] **Army and navy orders view overhaul.** Make selecting units, inspecting
    their situation, issuing orders and reviewing or cancelling orders clear and
    consistent with the original game's direct interaction.
