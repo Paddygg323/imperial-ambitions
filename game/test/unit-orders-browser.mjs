@@ -55,7 +55,7 @@ try{
  assert.equal(await page.evaluate(()=>orderTest.group.units[0].defending),false);await page.locator('#closePanel').click();
  // Selecting a home ship wakes it but never assigns a voyage or removes it from trade.
  await page.locator('#navigation [data-panel=navy]').click();await page.locator('[data-action=selectShip]').first().click();await page.locator('#closePanel').click();
- const ship=await page.evaluate(()=>orderTest.group.units[0].id);assert.equal(await page.evaluate(()=>orderTest.group.kind),'fleet');
+ assert.match(await page.locator('#cabinetPortrait').innerText(),/1 ship selected/);const ship=await page.evaluate(()=>orderTest.group.units[0].id);assert.equal(await page.evaluate(()=>orderTest.group.kind),'fleet');
  await controls.getByRole('button',{name:'No orders this turn',exact:true}).click();await page.waitForTimeout(50);
  assert.equal(await page.evaluate(id=>orderTest.state.ships.find(u=>u.id===id).location,ship),'home');
  assert.equal(await page.evaluate(id=>orderTest.state.ships.find(u=>u.id===id).waitTurn===orderTest.state.turn,ship),true);
