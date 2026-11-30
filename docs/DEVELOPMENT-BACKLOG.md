@@ -324,3 +324,14 @@ still requires gameplay or device verification.
   cover portrait, landscape, desktop, offline use, save/import failures, native
   Back handling and multiplayer battle/trade reconnect. Signed Android APK built;
   physical Pixel checks and the existing visual/gameplay backlog remain open.
+
+- **0.2.78 — map-only turn starts and downloadable Android playtest.**
+  Map HUD controls now start hidden on campaign entry and every new solo/online
+  turn. The existing reveal tap consumes the input without issuing an order;
+  dragging/pinching leaves the HUD hidden. News and required turn phases are
+  preserved. Multiplayer's status strip also hides in map-only view. Android is
+  labelled Imperial Ambitions and uses immersive display with safe-area insets
+  and transient system bars. Tests exercised two solo turns, online turn/rejoin,
+  save preservation, portrait/landscape and publication boundaries. APK signature
+  and 430 bundled assets verified; physical Pixel validation remains open.
+  See docs/ANDROID-PLAYTEST.md and outputs/visual-review/turn-start278/verification.txt.

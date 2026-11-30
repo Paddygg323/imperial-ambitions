@@ -15,7 +15,7 @@ try{
  assert.match(await page.locator('#heading').innerText(),/England · 1500/);
  const raw=await page.evaluate(()=>localStorage.getItem('imp2-rebuild-v3'));
  await page.reload();await page.waitForSelector('#mainMenu[open]');assert.equal(await page.evaluate(()=>localStorage.getItem('imp2-rebuild-v3')),raw);
- await page.click('[data-title=continue]');await page.click('#navigation [data-panel=research]');
+ await page.click('[data-title=continue]');await page.click('#map',{position:{x:80,y:80}});await page.click('#navigation [data-panel=research]');
  assert.match(await page.locator('#panelTitle').innerText(),/Research/);
  assert.deepEqual(errors,[]);console.log('PASS: opening menu assets precached; new solo campaign, reload, Continue and research work offline. Desktop Chromium, not Pixel.');
 }finally{await browser.close();}

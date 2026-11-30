@@ -19,7 +19,7 @@ async function page(viewport={width:1280,height:800},raw=null,native=false){
  await p.goto(url);await p.waitForSelector('html:not([data-loading])');return p;
 }
 const saved=p=>p.evaluate(key=>localStorage.getItem(key),slot);
-const title=async p=>{await p.click('#menu');await p.click('[data-action=mainMenu]');await p.waitForSelector('#mainMenu[open]');};
+const title=async p=>{if(await p.locator('body').evaluate(el=>el.classList.contains('map-only')))await p.click('#map',{position:{x:80,y:80}});await p.click('#menu');await p.click('[data-action=mainMenu]');await p.waitForSelector('#mainMenu[open]');};
 try{
  const p=await page();
  assert.equal(await p.locator('#mainMenu').isVisible(),true);

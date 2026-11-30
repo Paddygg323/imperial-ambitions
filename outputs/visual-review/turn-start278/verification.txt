@@ -1,0 +1,18 @@
+0.2.78 — map-only turn starts / Android playtest
+30 November 2026
+
+Passed scripts/test-turn-start-view.mjs: initial entry and two consecutive new
+turns hide controls; news still appears; pan keeps HUD hidden; the reveal tap
+leaves saved orders unchanged; HUD remains visible during the turn once shown.
+Portrait 412x915 and landscape 915x412 screenshots inspected.
+
+Passed scripts/test-multiplayer-browser.mjs: both players enter with HUD hidden;
+turn barrier and new-turn news retained; explicit reload/rejoin; leave online
+and continue independent solo save. No page errors.
+
+Five delivery tests and 51 runtime / 135 library asset checks passed.
+Android 278 APK compiled; v2/v3 signatures, alignment and 430 asset hashes
+verified. Existing package and signing identity retained. Launcher label changed
+to Imperial Ambitions; native immersive-mode code compiled against SDK 36.
+No Pixel was connected, so physical-device fullscreen/input checks are pending.
+No gameplay rules or original PC/hotseat installations/saves changed.
