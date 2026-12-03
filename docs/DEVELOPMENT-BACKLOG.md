@@ -1,12 +1,16 @@
 # Imperial Ambitions development backlog
 
-Updated 30 November 2026. This is the shared work list for Paddy, Codex and the
+Updated 3 December 2026. This is the shared work list for Paddy, Codex and the
 designer. Items 1–10 are Paddy's original requests. Items 11–20 now record his
 review of the additional suggestions: 11 and 14 have specific replacement briefs,
 12 and the original 13 are rejected, 13 now records the requested end-turn
 simplification, and 15–20 are approved. Keep the numbering stable. Approval is
 not completion; record implementation and verification evidence before marking
 work done.
+
+Completed ocean discovery (9) has been removed from the active list at Paddy's
+request; its scope and evidence remain in the completion record. Later numbers
+are unchanged. Additional owner requests start at 21.
 
 The existing game, saves and original gameplay relationships remain the starting
 point. Audit existing functionality before replacing it. A task below may be an
@@ -146,17 +150,9 @@ improvement to something already present, rather than a wholly missing feature.
 8. [ ] **Images for trade and industry.** Provide consistent illustrations for
    resources, manufactured goods and production processes, alongside readable
    amounts, inputs, outputs and labour requirements.
-9. [x] **Correct ocean discovery and appearance.** A previously unknown ocean is
-   revealed only when a ship ends a turn adjacent to it. Revealing it must reveal
-   the whole sea region. Once discovered, render it like an Old World sea with no
-   faded treatment. Check order placement, cancellation, end-turn resolution and
-   save/load so none reveals an ocean prematurely.
-   Version 0.2.67 removes unknown-sea orders and targets, enforces known-only
-   routes including intermediate seas, removes discovery on load and gives known
-   water an opaque blue underlay. Player and AI exploration reveal one adjacency
-   layer per resolved turn. Isolated browser voyages and unit tests cover these
-   rules, cancellation, legacy orders, save/load and full blue regions at three
-   zoom levels. Evidence: `outputs/visual-review/combat267/README.md`.
+
+<!-- Item 9 is complete; restart the list at 10 to retain its visible number. -->
+
 10. [ ] **Skippable guided starting tutorial.** Guide players through the tasks
     and menus they actually use each turn: civilians, development, transport,
     food and workers, industry, research, trade, diplomacy, armies and fleets.
@@ -190,6 +186,15 @@ improvement to something already present, rather than a wholly missing feature.
     not interrupt. Trading, incoming diplomacy and pre-turn recovery snapshots
     remain functional. No speculative extra danger categories were added.
     Evidence: `outputs/visual-review/turn-flow268/README.md`.
+    **Open news follow-up, 3 December:** removing the economic review must not
+    remove meaningful world news. The audit of 0.2.78 found no autonomous AI
+    initiation of minor-nation consulates, embassies, non-aggression pacts, grants
+    or empire invitations. Office events pass the news filter if created, but
+    foreign non-aggression pacts are excluded. Implement and verify the missing
+    AI diplomacy against original-game evidence, correct public treaty reporting
+    and check news delivery after battles. Keep routine economy/unit activity
+    out of the headline news. This audit does not complete those fixes. See
+    `docs/WORLD-NEWS-AUDIT.md` for findings and verification limits.
 14. [ ] **Builder resource finder in the bottom-right panel.** When a builder
     is selected, fill the available bottom-right space with images of resource
     types they can improve. Beside each image, show the number of eligible tiles
@@ -220,17 +225,27 @@ improvement to something already present, rather than a wholly missing feature.
     overseas supply disruption, interrupted turns and save/load. Verify offline
     play, Android background/resume and longer sessions on the Pixel.
 
+## Additional owner requests
+
+21. [ ] **Power rankings redesign.** Redesign the rankings screen for clear
+    comparisons and consistency with the agreed menu style. Retain the eight
+    ranking categories, including army and navy strength, using readable bars
+    rather than exposing exact hidden AI strength scores. Verify phone layouts.
+    This does not reinstate the removed rankings button on the diplomacy screen.
+
 ## Suggested sequence
 
-First address accidental movement, zoom responsiveness and ocean discovery
-(5, 6, 9). Establish diplomacy as the agreed menu reference (7), then carry the
+First address accidental movement and zoom responsiveness (5, 6); ocean discovery
+(9) is complete. Establish diplomacy as the agreed menu reference (7), then carry the
 theme into orders, contextual controls, trade and industry (2, 3, 8). Develop
 combat art and civilian animation in parallel with those interface improvements
 where the designer's work is independent (1, 4).
 
 Items 11–20 have been reviewed: use the corrected scope above and do not revive
 the rejected reports. Implement the builder finder (14) alongside the contextual
-side panel (3), and warning corrections/end-turn simplification (11, 13) together.
+side panel (3). End-turn simplification (13) is complete; its newly identified
+world-news/AI diplomacy follow-up and warning corrections (11) remain open.
+Include power rankings (21) in the menu work.
 Build the tutorial against the settled interfaces so its guidance does not
 immediately become outdated; test it with someone new to the game.
 
@@ -251,6 +266,17 @@ For each completed item, add its commit or pull request, screenshots where
 relevant, the checks performed and any remaining limitations. A visual preview,
 passing unit test or historical approval flag alone does not close a task that
 still requires gameplay or device verification.
+
+- **9 — Correct ocean discovery and appearance, completed; removed from the
+  active list on 3 December 2026 at Paddy's request.** Unknown oceans reveal
+  only when a ship ends a turn adjacent, and reveal the whole sea region. Known
+  seas render like Old World seas without fading. Version 0.2.67 blocks unknown
+  targets and intermediate route regions, removes discovery on load, and gives
+  known water an opaque blue underlay. Player and AI exploration reveal one
+  adjacency layer per resolved turn. Isolated browser voyages and unit tests
+  cover placement/cancellation, resolution, legacy orders, save/load and fully
+  blue regions at three zoom levels. Evidence:
+  `outputs/visual-review/combat267/README.md`.
 
 - **0.2.63 — broad visual pass, partial progress on 1, 2, 7, 8 and 19.** Shared
   navy/vellum controls, spacing, typography and selected states; illustrated
