@@ -10,6 +10,7 @@ branch in your fork and open a pull request against this repository's `main`.
 
 - [Play the current browser build](https://imperial-ambitions-playtest-paddy.paddygarrettb.chatgpt.site/)
 - [Designer: start here](docs/DESIGNER-HANDOVER.md)
+- [New device and developer handover](docs/NEW-DEVICE-HANDOVER.md)
 - [Architecture and asset integration](docs/ARCHITECTURE.md)
 - [Latest terrain comparison](outputs/visual-review/sprites254/terrain-sheep.png)
 - [Current live sprite-to-source mapping](docs/live-sprite-map.json)

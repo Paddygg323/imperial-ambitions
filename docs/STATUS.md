@@ -2,6 +2,11 @@
 
 Snapshot: runtime 254, captured 19 November 2026.
 
+For the 4 December continuation and new-device setup, read
+[NEW-DEVICE-HANDOVER.md](NEW-DEVICE-HANDOVER.md) and the current
+[development backlog](DEVELOPMENT-BACKLOG.md). This page remains a historical
+designer snapshot, not the current release status.
+
 The game is a development playtest. Its owner explicitly considers the overall appearance inadequate. Sprite review flags and historical assistant/Claude assessments are not acceptance of the whole game.
 
 Latest narrow graphics validation recorded before handover:
