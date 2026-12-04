@@ -1,5 +1,27 @@
 # World news and AI diplomacy audit
 
+## Follow-up implementation — 4 December 2026
+
+The implementation branch adds an AI minor-diplomacy planner. It pays ordinary
+consulate/embassy costs, honours technology and war restrictions, protects humans
+and research funding, and makes at most one overture per nation per turn.
+Targets are ranked by developed exports and relations. Offices progress to
+pacts and eligible empire invitations. This target/budget policy is a rebuild
+adaptation, not recovered original AI code; autonomous grants remain future work.
+Foreign pacts are now public news with both parties named. The last battle now
+explicitly opens News when it advances the campaign turn.
+
+New tests verify autonomous turn initiation, paid office progression, visible
+pacts, human/budget protection and save/resume without duplicate expenditure.
+The 1,037-test suite had one obsolete assertion expecting only two diplomatic
+reports (now two war reports plus five AI consulates). That assertion was narrowed
+to war reports and its complete six-test file passed; offline dependency tests
+also passed. The existing phone browser regression passed two new turns, news
+display, hidden controls, portrait and landscape. The post-battle popup change
+still needs its own browser regression before this follow-up is fully closed.
+
+The original findings below describe the earlier 0.2.78 runtime.
+
 3 December 2026. Audited runtime: 0.2.78, commit
 `528f9a793aa802b9354021632a5c2de1204cf4ba`.
 

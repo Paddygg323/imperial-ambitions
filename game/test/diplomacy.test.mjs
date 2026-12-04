@@ -30,11 +30,11 @@ test('war stops trade before the end-turn market; pending news survives reload a
  s=command(s,'england',{type:'declareWar',target:'france'});
  s=beginTurn(s);assert.ok(atWar(s,'france','england'));
  assert.ok(s.market.offers.filter(o=>o.seller==='france').every(o=>!o.buyers.includes('england')));
- assert.equal(s.market.diplomacy.length,2);
- s=loadGame(saveGame(s));assert.equal(beginTurn(s).market.diplomacy.length,2);
+ assert.equal(s.market.diplomacy.filter(r=>r.aggressor).length,2);
+ s=loadGame(saveGame(s));assert.equal(beginTurn(s).market.diplomacy.filter(r=>r.aggressor).length,2);
  // Resolve any other human offers before completing this market.
  for(let o=nextOffer(s,s.market);o;o=nextOffer(s,s.market))s=command(s,'england',{type:'tradeAccept',quantity:0});
- s=resolveTurn(s);assert.equal(s.reports.filter(r=>r.kind==='diplomacy').length,2);
+ s=resolveTurn(s);assert.equal(s.reports.filter(r=>r.kind==='diplomacy'&&r.aggressor).length,2);
  assert.equal(s.wars.length,1);assert.deepEqual(issueDeclarations(s),[]);
 });
 test('invalid and duplicate declarations fail without changing caller state',()=>{
