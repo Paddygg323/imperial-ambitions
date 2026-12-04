@@ -199,9 +199,17 @@ That AI target/budget policy is a **rebuild adaptation**, not recovered original
 AI code. Autonomous grants and full diplomatic parity remain future work. Do not
 claim item 13 proves all AI diplomacy is complete.
 
+The subsequent owner correction limits AI attention to two useful minor partners,
+uses a 20-turn research reserve plus development/expedition funds, delays embassy
+upgrades, and permits budgeted 5%/10% trade subsidies. See
+`docs/AI-TRADE-PARTNERS.md` for the current policy and evidence. The longer test
+also found that the separate research/economy AI can exhaust early funds; review
+its spending and income development next. The earlier one-turn reserve policy
+must not be restored.
+
 The latest published Android download remains **0.2.78** and predates this news
 fix. The browser source package version also still says 0.2.78, while its service
-worker cache is 279. Use commit/build-info and release evidence to identify the
+worker cache is 280. Use commit/build-info and release evidence to identify the
 actual runtime, not a version label alone. Build a fresh signed APK to put the
 new rules into offline Android solo play.
 
