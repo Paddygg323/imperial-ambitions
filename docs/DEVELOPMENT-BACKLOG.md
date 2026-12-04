@@ -186,15 +186,13 @@ improvement to something already present, rather than a wholly missing feature.
     not interrupt. Trading, incoming diplomacy and pre-turn recovery snapshots
     remain functional. No speculative extra danger categories were added.
     Evidence: `outputs/visual-review/turn-flow268/README.md`.
-    **Open news follow-up, 3 December:** removing the economic review must not
-    remove meaningful world news. The audit of 0.2.78 found no autonomous AI
-    initiation of minor-nation consulates, embassies, non-aggression pacts, grants
-    or empire invitations. Office events pass the news filter if created, but
-    foreign non-aggression pacts are excluded. Implement and verify the missing
-    AI diplomacy against original-game evidence, correct public treaty reporting
-    and check news delivery after battles. Keep routine economy/unit activity
-    out of the headline news. This audit does not complete those fixes. See
-    `docs/WORLD-NEWS-AUDIT.md` for findings and verification limits.
+    **News follow-up completed, 4 December:** AI powers now initiate paid minor
+    consulates, embassies, pacts and eligible invitations; foreign pacts are
+    public news naming both parties. News opens after the final battle as well
+    as ordinary turn resolution. Phone turn-start and post-battle browser checks
+    passed, alongside AI command/save-resume tests. The diplomatic target/budget
+    policy is a rebuild adaptation, not verified original AI parity; autonomous
+    grants remain outside this news fix. Evidence: docs/WORLD-NEWS-AUDIT.md.
 14. [ ] **Builder resource finder in the bottom-right panel.** When a builder
     is selected, fill the available bottom-right space with images of resource
     types they can improve. Beside each image, show the number of eligible tiles
@@ -243,8 +241,8 @@ where the designer's work is independent (1, 4).
 
 Items 11–20 have been reviewed: use the corrected scope above and do not revive
 the rejected reports. Implement the builder finder (14) alongside the contextual
-side panel (3). End-turn simplification (13) is complete; its newly identified
-world-news/AI diplomacy follow-up and warning corrections (11) remain open.
+side panel (3). End-turn simplification (13) is complete; its world-news follow-up
+is also complete. Warning corrections (11) remain separate.
 Include power rankings (21) in the menu work.
 Build the tutorial against the settled interfaces so its guidance does not
 immediately become outdated; test it with someone new to the game.

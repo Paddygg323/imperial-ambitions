@@ -17,8 +17,8 @@ The 1,037-test suite had one obsolete assertion expecting only two diplomatic
 reports (now two war reports plus five AI consulates). That assertion was narrowed
 to war reports and its complete six-test file passed; offline dependency tests
 also passed. The existing phone browser regression passed two new turns, news
-display, hidden controls, portrait and landscape. The post-battle popup change
-still needs its own browser regression before this follow-up is fully closed.
+display, hidden controls, portrait and landscape. A separate isolated browser regression also completed the final battle, advanced
+the year, and verified that News opened with a foreign pact visible.
 
 The original findings below describe the earlier 0.2.78 runtime.
 
