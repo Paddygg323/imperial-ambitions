@@ -12,7 +12,7 @@ import {fundingStep} from '../research.mjs';
 
 const NATIONS=['england','france','holland','portugal','spain','sweden'];
 const stub=preferenceSeed=>({preferenceSeed,nations:Object.fromEntries(NATIONS.map(id=>[id,{}]))});
-const [SCHOLARLY,MERCANTILE,BALANCED]=TEMPERAMENT_PROFILES;
+const [SCHOLARLY,MERCANTILE,BALANCED]=TEMPERAMENT_PROFILES; // index 0 is trade-cautious (martial), 1 mercantile, 2 normal trade
 
 test('each campaign assigns all six temperaments, stable across reload and varied by seed',()=>{
  const s=createGame({transportModel:'ports',seed:5,preferenceSeed:42});

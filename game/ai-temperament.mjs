@@ -1,16 +1,19 @@
-// ai-temperaments revision 1: authored rebuild policy, not recovered original AI.
-// Each computer Great Power receives a research drive and a trade drive
-// (0 low, 1 normal, 2 high). Profiles are derived from the campaign seed, so
-// they need no save data, stay stable across reloads and differ between games.
-// Six profiles average to normal; every campaign has one scholarly and one
-// mercantile power. Human nations are never planned with these values.
+// ai-temperaments revision 2: authored rebuild policy, not recovered original AI.
+// Personalities are deliberately mild: a power's financial and strategic
+// situation comes first, and the profile only nudges thresholds. Each computer
+// Great Power has a research drive and trade drive (0 low, 1 normal, 2 high)
+// and a military flag. Two mercantile powers per campaign seek a merchant and
+// New World trade early; the other four favour military technology and are
+// slightly readier for wars that make sense. Profiles derive from the campaign
+// seed, so they need no save data, stay stable across reloads and differ
+// between games. Human nations are never planned with these values.
 export const TEMPERAMENT_PROFILES=Object.freeze([
- {name:'scholarly',research:2,trade:0},
- {name:'mercantile',research:0,trade:2},
- {name:'balanced',research:1,trade:1},
- {name:'balanced',research:1,trade:1},
- {name:'inventive',research:2,trade:1},
- {name:'thrifty',research:0,trade:1},
+ {name:'martial',research:1,trade:0,military:1},
+ {name:'mercantile',research:1,trade:2,military:0},
+ {name:'steady',research:1,trade:1,military:1},
+ {name:'mercantile',research:0,trade:2,military:0},
+ {name:'inventive',research:2,trade:0,military:1},
+ {name:'steady',research:1,trade:1,military:1},
 ].map(Object.freeze));
 
 export function aiTemperament(s,id){
