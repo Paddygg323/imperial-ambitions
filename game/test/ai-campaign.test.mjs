@@ -3,7 +3,9 @@ import {createGame,command,saveGame,loadGame,beginTurn} from '../engine.mjs';
 import {campaignObjective,planCampaignDeclaration} from '../ai-campaign.mjs';
 import {planMilitary} from '../ai-military.mjs';import {provinceAdjacency} from '../world.mjs';import {TECHS} from '../rules.mjs';import {atWar} from '../diplomacy.mjs';
 function fixture(){const s=createGame(),n=s.nations.france;n.known=Object.keys(TECHS);n.cash=10000;n.workers=Array.from({length:16},(_,i)=>({id:'w'+i,type:'peasant',fit:true,diet:'grain'}));s.armies=[];
- const p=campaignObjective(s,'france');assert.ok(p);const adj=provinceAdjacency(s),source=s.provinces.find(q=>q.owner==='france'&&adj[q.id].has(p.id)).id,capital=s.tiles.find(t=>t.id===n.capital).province;
+ const capital=s.tiles.find(t=>t.id===n.capital).province;
+ s.armies.push({id:'mobile-gun',owner:'france',province:capital,type:'horseArtillery',hp:100,experience:0,order:null});
+ const p=campaignObjective(s,'france');assert.ok(p);const adj=provinceAdjacency(s),source=s.provinces.find(q=>q.owner==='france'&&adj[q.id].has(p.id)).id;
  for(let i=0;i<8;i++)s.armies.push({id:'a'+i,owner:'france',province:source,type:i<6?'musketeer':'royalArtillery',hp:100,experience:0,order:null});
  if(capital!==source)for(let i=0;i<2;i++)s.armies.push({id:'guard'+i,owner:'france',province:capital,type:'musketeer',hp:100,experience:0,order:null});
  return {s,p,source,capital};}
@@ -38,9 +40,10 @@ test('peacetime target gathers a force through ordinary paid military recruitmen
 test('sea-separated campaign requires charted passage and spare healthy transport before declaring',async()=>{
  const {SHIPS}=await import('../rules.mjs');const s=createGame(),n=s.nations.sweden;n.known=Object.keys(TECHS);n.cash=10000;
  n.workers=Array.from({length:16},(_,i)=>({id:'sw'+i,type:'peasant',fit:true,diet:i%2?'grain':'meat'}));n.seenSea=s.seas.zones.map(z=>z.id);
- const p=campaignObjective(s,'sweden');assert.ok(p);const adj=provinceAdjacency(s);assert.ok(!s.provinces.some(q=>q.owner==='sweden'&&adj[q.id]?.has(p.id)));
  const capital=s.tiles.find(t=>t.id===n.capital).province;
  s.armies=Array.from({length:8},(_,i)=>({id:'sw-army'+i,owner:'sweden',province:capital,type:i<6?'musketeer':'royalArtillery',hp:100,experience:0,order:null}));
+ s.armies.push({id:'sw-mobile-gun',owner:'sweden',province:capital,type:'horseArtillery',hp:100,experience:0,order:null});
+ const p=campaignObjective(s,'sweden');assert.ok(p);const adj=provinceAdjacency(s);assert.ok(!s.provinces.some(q=>q.owner==='sweden'&&adj[q.id]?.has(p.id)));
  s.ships=Array.from({length:3},(_,i)=>({id:'sw-ship'+i,owner:'sweden',type:'indiaman',cargo:SHIPS.indiaman.cargo,hp:SHIPS.indiaman.hull,location:'home',order:null}));
  assert.deepEqual(planCampaignDeclaration(s,'sweden',command).declarations,[{nation:'sweden',target:p.owner}]);
  const uncharted=structuredClone(s);uncharted.nations.sweden.seenSea=[];assert.equal(planCampaignDeclaration(uncharted,'sweden',command),uncharted);

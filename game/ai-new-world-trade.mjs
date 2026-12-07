@@ -3,10 +3,16 @@ import {aiTemperament} from './ai-temperament.mjs';
 import {atWar} from './diplomacy.mjs';
 import {portSeas,seaDistance} from './overseas.mjs';
 
-// Authored rebuild AI policy: scout the rough area of a tribal capital before it is charted.
-export function newWorldTradePartner(s,id){
- const mercantile=power=>s.nations[power]?.alive&&!isHuman(s,power)&&aiTemperament(s,power).trade===2;
- if(!s.seas||!mercantile(id))return null;
+function hintPurpose(s,id){
+ if(!s.nations[id]?.alive||isHuman(s,id))return null;
+ const temperament=aiTemperament(s,id);
+ return temperament.trade===2?'trade':temperament.military===1?'conquest':null;
+}
+
+// Before charting a tribal capital, sea distance is the only basis for
+// ranking how easy it might be to reach and attack.
+export function newWorldHint(s,id){
+ if(!s.seas||!hintPurpose(s,id))return null;
  const tiles=new Map(s.tiles.map(t=>[t.id,t])),provinces=new Map(s.provinces.filter(p=>!p.old).map(p=>[p.id,p]));
  const tribes=Object.entries(s.minors??{}).flatMap(([target,m])=>{
   const capitalTile=m.capital,province=tiles.get(capitalTile)?.province;
@@ -15,7 +21,8 @@ export function newWorldTradePartner(s,id){
   return [{target,capitalTile,zones}];
  });
  const chosen=new Set();
- for(const power of Object.keys(s.nations).sort().filter(mercantile)){
+ const powers=Object.keys(s.nations).sort().map(power=>({power,purpose:hintPurpose(s,power)}));
+ for(const {power,purpose} of [...powers.filter(p=>p.purpose==='trade'),...powers.filter(p=>p.purpose==='conquest')]){
   const home=portSeas(s,s.nations[power].capital)[0];
   const candidates=tribes.flatMap(({target,capitalTile,zones})=>{
    if(chosen.has(target)||atWar(s,power,target)||(s.declarations??[]).some(o=>o.nation===power&&o.target===target||o.nation===target&&o.target===power))return [];
@@ -23,10 +30,14 @@ export function newWorldTradePartner(s,id){
   }).filter(p=>Number.isFinite(p.distance))
    .sort((a,b)=>a.distance-b.distance||a.target.localeCompare(b.target)||a.zone.localeCompare(b.zone));
   const best=candidates[0];
-  if(power===id)return best?{target:best.target,capitalTile:best.capitalTile,zone:best.zone}:null;
+  if(power===id)return best?{target:best.target,capitalTile:best.capitalTile,zone:best.zone,purpose}:null;
   if(best)chosen.add(best.target);
  }
  return null;
+}
+
+export function newWorldTradePartner(s,id){
+ return hintPurpose(s,id)==='trade'?newWorldHint(s,id):null;
 }
 
 export function newWorldPartnerDiscovered(s,id,target){

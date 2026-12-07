@@ -84,7 +84,7 @@ test('military-minded powers can declare at strength 12 and 1200 cash, mercantil
   const adj=provinceAdjacency(s),capital=s.tiles.find(t=>t.id===n.capital).province;
   for(const p of s.provinces)if(p.old)p.fort=0;
   s.armies=s.armies.filter(u=>u.owner!==id);
-  for(let i=0;i<6;i++)s.armies.push({id:'regiment'+i,owner:id,province:capital,type:'pikeman',hp:100,experience:0,order:null});
+ for(let i=0;i<6;i++)s.armies.push({id:'regiment'+i,owner:id,province:capital,type:i===0?'horseArtillery':'pikeman',hp:100,experience:0,order:null});
   const target=campaignObjective(s,id);
   const source=s.provinces.find(p=>p.owner===id&&adj[p.id]?.has(target?.id));
   if(source)for(const u of s.armies.filter(u=>u.owner===id))u.province=source.id;
@@ -93,10 +93,12 @@ test('military-minded powers can declare at strength 12 and 1200 cash, mercantil
  const martial=prepared(1,6,1200),merchant=prepared(0,6,1500);
  assert.equal(aiTemperament(martial,id).military,1);assert.equal(aiTemperament(merchant,id).military,0);
  assert.equal(campaignObjective(martial,id)?.old,true);
+ const reinforce=s=>s.armies.push({...s.armies.find(u=>u.owner===id&&u.type==='pikeman'),id:'extra-infantry'});
+ reinforce(martial);
  assert.equal(planCampaignDeclaration(martial,id,command).declarations.length,1);
  assert.equal(campaignObjective(merchant,id),null);
- const short=prepared(0,8,1200);assert.equal(planCampaignDeclaration(short,id,command),short);
- assert.equal(planCampaignDeclaration(prepared(0,8,1500),id,command).declarations.length,1);
+ const short=prepared(0,8,1200);reinforce(short);short.nations[id].workers.pop();assert.equal(planCampaignDeclaration(short,id,command),short);
+ const ready=prepared(0,8,1500);reinforce(ready);ready.nations[id].workers.pop();assert.equal(planCampaignDeclaration(ready,id,command).declarations.length,1);
 });
 test('an all-computer ports campaign orders a New World beachhead or attack within 15 turns',t=>{
  let s=campaign(7);s.humanPlayers=[];

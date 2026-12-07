@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {createGame,command,resolveTurn,saveGame,loadGame} from '../engine.mjs';import {goalPath,TECHS} from '../rules.mjs';
 import {nextResearchGoal} from '../ai-research-goals.mjs';import {planEconomy} from '../ai.mjs';import {planMilitary} from '../ai-military.mjs';
 // Merchant Companies ('22') and Diplomatic Expertise ('12') are known so a mercantile France follows military goals.
-function fixture(){const s=createGame(),n=s.nations.france;n.known=[...new Set([...goalPath('45'),...goalPath('48')])].filter(t=>t!=='48').concat(['22','12']);n.goal='45';n.cash=20000;s.civilians=[];s.armies=[];for(const g of Object.keys(n.stock))n.stock[g]=100;
+function fixture(){const s=createGame({preferenceSeed:0}),n=s.nations.france;n.known=[...new Set([...goalPath('45'),...goalPath('48')])].filter(t=>t!=='48').concat(['22','12']);n.goal='45';n.cash=20000;s.civilians=[];s.armies=[];for(const g of Object.keys(n.stock))n.stock[g]=100;
  const province=s.tiles.find(t=>t.id===n.capital).province;s.armies.push({id:'veteran',owner:'france',province,type:'arquebusier',hp:100,experience:2,order:null});return s;}
 test('completed goals advance toward army technology, then capacity/steel; human goals remain unchanged',()=>{
  const s=fixture(),n=s.nations.france;assert.equal(nextResearchGoal(s,'france'),'48');

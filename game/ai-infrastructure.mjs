@@ -4,7 +4,7 @@ import {transportLink} from './transport-links.mjs';
 import {canBuildPort} from './port-construction.mjs';
 import {canBuildForeignInfrastructure} from './land-purchase.mjs';
 import {isHuman} from './human-players.mjs';
-import {CONSTRUCTION} from './rules.mjs';
+import {CONSTRUCTION,RICHES} from './rules.mjs';
 
 function tribalRoadOrder(s,id,u,ix){
  if(isHuman(s,id)||!s.nations[id].alive)return null;
@@ -56,31 +56,44 @@ function tribalRoadOrder(s,id,u,ix){
 // Rebuild civilian planning policy. Roads begin at an actual connected node;
 // isolated holdings first need a legal port, not an impossible road to Europe.
 export function infrastructureOrder(s,id,u,score){
- if(u.owner!==id||u.type!=='engineer'||u.order||u.sleep)return null;
+ return infrastructurePlan(s,id,u,score).order;
+}
+export function infrastructurePlan(s,id,u,score){
+ if(u.owner!==id||u.type!=='engineer'||u.order||u.sleep)return {order:null};
  const n=s.nations[id],ix=worldIndex(s),net=transport(s,id),owned=s.tiles.filter(t=>t.owner===id&&visible(s,id,t));
  const roots=new Set(),walk=owned.filter(t=>t.id===n.capital||t.port);
  while(walk.length){const t=walk.shift();if(roots.has(t.id))continue;roots.add(t.id);
   for(const q of nearby(t,ix))if(q.owner===id&&visible(s,id,q)&&transportLink(s,t,q)&&!roots.has(q.id))walk.push(q);
  }
  const connected=t=>net.land.has(t.id)||net.sea.has(t.id);
- const worth=t=>[t,...nearby(t,ix)].filter(q=>q.owner===id&&visible(s,id,q)&&prospected(s,id,q)&&!connected(q)).reduce((v,q)=>v+score(q),0);
+ const targets=owned.filter(t=>prospected(s,id,t)&&!connected(t));
+ const values=new Map(targets.map(t=>[t.id,score(t)]));
+ const overseas=new Set(isHuman(s,id)?[]:s.provinces.filter(p=>!p.old).map(p=>p.id));
+ const riches=new Set(targets.filter(t=>values.get(t.id)>0&&overseas.has(t.province)&&RICHES[t.resource]>0&&t.resource!=='spices').map(t=>t.id));
  const seen=new Set(roots),queue=[...roots].map(key=>({t:ix.get(key),root:key,path:[]})),choices=[];
- while(queue.length){const at=queue.shift(),value=worth(at.t);
-  if(value&&at.path.length)choices.push({score:value/at.path.length,root:at.root,path:at.path});
+ while(queue.length){const at=queue.shift(),sites=[at.t,...nearby(at.t,ix)];
+  const value=sites.reduce((v,q)=>v+(values.get(q.id)??0),0);
+  if(value&&at.path.length)choices.push({score:value/at.path.length,root:at.root,path:at.path,riches:sites.some(t=>riches.has(t.id))});
   for(const q of nearby(at.t,ix))if(q.owner===id&&visible(s,id,q)&&!seen.has(q.id)){seen.add(q.id);queue.push({t:q,root:at.root,path:[...at.path,q.id]});}
  }
- if(n.stock.lumber>=5&&n.stock.castIron>=5)for(const t of owned){
+ const portGoods=CONSTRUCTION[21].goods;
+ const affordable=Object.entries(portGoods).every(([good,cost])=>n.stock[good]>=cost);
+ if(affordable||riches.size)for(const t of owned){
   if(seen.has(t.id)||t.port||!canBuildPort(s,t,ix))continue;
-  const component=new Set(),q=[{t,d:0}];let value=0;
+  const component=new Set(),q=[{t,d:0}];let value=0,servesRiches=false;
   while(q.length){const a=q.shift();if(component.has(a.t.id))continue;component.add(a.t.id);
-   if(prospected(s,id,a.t))value+=score(a.t)/(1+a.d);
+   value+=(values.get(a.t.id)??0)/(1+a.d);
+   if(riches.has(a.t.id))servesRiches=true;
    for(const v of nearby(a.t,ix))if(v.owner===id&&visible(s,id,v)&&!component.has(v.id))q.push({t:v,d:a.d+1});
   }
   if(s.civilians.some(c=>c.order?.job==='port'&&component.has(c.order.tile)))continue;
-  if(value>0)choices.push({score:value/5,port:t.id});
+  if(value>0&&(affordable||servesRiches))choices.push({score:value/5,port:t.id,riches:servesRiches});
  }
- choices.sort((a,b)=>b.score-a.score||String(a.port??a.root).localeCompare(String(b.port??b.root)));
- const c=choices[0];if(!c)return tribalRoadOrder(s,id,u,ix);
- if(c.port)return {type:'civilian',unit:u.id,job:u.tile===c.port?'port':'move',tile:c.port};
- return {type:'civilian',unit:u.id,job:u.tile===c.root?'road':'move',tile:u.tile===c.root?c.path[0]:c.root};
+ choices.sort((a,b)=>Number(b.riches)-Number(a.riches)||b.score-a.score||String(a.port??a.root).localeCompare(String(b.port??b.root)));
+ const c=choices[0];if(!c)return {order:tribalRoadOrder(s,id,u,ix)};
+ if(c.port){
+  const order=u.tile===c.port&&!affordable?null:{type:'civilian',unit:u.id,job:u.tile===c.port?'port':'move',tile:c.port};
+  return {order,portReserve:c.riches?portGoods:null};
+ }
+ return {order:{type:'civilian',unit:u.id,job:u.tile===c.root?'road':'move',tile:u.tile===c.root?c.path[0]:c.root}};
 }

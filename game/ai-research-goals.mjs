@@ -28,6 +28,13 @@ export function nextResearchGoal(s,id){
   const d=e.kind==='unit'&&ARMY[e.unit];return d&&owned.some(a=>a.category===d.category&&a.era<d.era);
  })).map(t=>({t,era:Math.min(...t.effects.filter(e=>ARMY[e.unit]).map(e=>ARMY[e.unit].era)),missing:[...goalPath(t.id)].filter(k=>!n.known.includes(k)).length}))
  .sort((a,b)=>a.era-b.era||a.missing-b.missing||Number(a.t.id)-Number(b.t.id));
+ if(temperament.military===1&&!n.known.includes('59')){
+  const firstUpgradeKnown=owned.some(a=>a.era>=2)||n.known.some(tech=>TECHS[tech]?.effects.some(e=>{
+   const d=e.kind==='unit'&&ARMY[e.unit];return d?.era===2&&owned.some(a=>a.category===d.category);
+  }));
+  if(!firstUpgradeKnown&&candidates[0]?.era===2)return candidates[0].t.id;
+  return '59';
+ }
  if(needsRoads)return candidates[0]?.t.id??'45';
  if(candidates[0]?.era===2)return candidates[0].t.id;
  for(const goal of ['56','66'])if(!n.known.includes(goal))return goal;

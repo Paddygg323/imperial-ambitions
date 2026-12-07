@@ -2,6 +2,7 @@ import {isHuman} from './human-players.mjs';
 import {militaryController} from './province-control.mjs';
 import {overseasSupplyObjective,weakestTribalCoast} from './ai-overseas-supply.mjs';
 import {aiTemperament} from './ai-temperament.mjs';
+import {newWorldHint} from './ai-new-world-trade.mjs';
 // Rebuild campaign policy, not a recovered original AI algorithm. Targets use
 // public borders/territory and own readiness; no hidden enemy regiments.
 import {siegePlan,siegeReady} from './ai-siege.mjs';
@@ -31,13 +32,25 @@ export function campaignObjective(s,id){
  // expedition opportunities from the start, independent of industrial growth.
  if(!oldWorldWar(s,id)&&knownCoasts.size){
   const tribalCoasts=new Set((s.seas?.zones??[]).filter(z=>z.coast.some(tid=>revealed.has(tid))&&fleetRoute(s,id,'home',z.id)).flatMap(z=>z.coast.filter(tid=>revealed.has(tid)).map(tid=>tileIndex.get(tid)?.province)));
-  const supply=overseasSupplyObjective(s,id,tribalCoasts)??weakestTribalCoast(s,id,tribalCoasts);if(supply)return supply;
+  const supply=overseasSupplyObjective(s,id,tribalCoasts);if(supply)return supply;
+  const hint=newWorldHint(s,id);
+  if(hint?.purpose==='conquest'){
+   const hintedCoasts=new Set(s.provinces.filter(p=>militaryController(s,p)===hint.target&&tribalCoasts.has(p.id)).map(p=>p.id));
+   const target=weakestTribalCoast(s,id,hintedCoasts);if(target)return target;
+  }
+  const weakest=weakestTribalCoast(s,id,tribalCoasts);if(weakest)return weakest;
  }
- const strength=n.workers.length+s.armies.filter(u=>u.owner===id&&u.hp>0).length;
+ const regiments=s.armies.filter(u=>u.owner===id&&u.hp>0);
+ const strength=n.workers.length+regiments.length;
  // Military-minded powers can consider the same minor-first options sooner.
  if(!n.known.includes('45')||strength<(aiTemperament(s,id).military===1?12:14)||n.workers.length<6)return null;
- let options=border.filter(p=>p.old&&s.nations[p.owner]?.alive!==false);
- if(!options.length)options=s.provinces.filter(p=>p.old&&militaryController(s,p)!==id&&s.nations[p.owner]?.alive!==false&&knownCoasts.has(p.id));
+ if(!regiments.some(u=>ARMY[u.type]?.category===8&&ARMY[u.type].era>=2))return null;
+ const oldWorldTarget=p=>{
+  const controller=militaryController(s,p);
+  return (p.old||s.nations[controller])&&s.nations[controller]?.alive!==false&&s.nations[p.owner]?.alive!==false;
+ };
+ let options=border.filter(oldWorldTarget);
+ if(!options.length)options=s.provinces.filter(p=>oldWorldTarget(p)&&militaryController(s,p)!==id&&knownCoasts.has(p.id));
  // Prefer a compact neighbouring minor before opening a Great Power war.
  const counts=Object.fromEntries([...new Set(options.map(p=>p.owner))].map(owner=>[owner,s.provinces.filter(p=>p.owner===owner).length]));
  return options.sort((a,b)=>Number(!!s.nations[a.owner])-Number(!!s.nations[b.owner])||counts[a.owner]-counts[b.owner]||(a.fort??0)-(b.fort??0)||a.id.localeCompare(b.id))[0]??null;

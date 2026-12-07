@@ -12,12 +12,12 @@ function fixture(){
  return s;
 }
 
-test('zero-cash nation can recruit material-funded infantry and protects missing garrison supplies',()=>{
+test('zero-cash nation can recruit material-funded heavy artillery and protects missing garrison supplies',()=>{
  const s=fixture();s.nations.france.cash=0;s.nations.france.finance.credit=0;
  s.wars=[['france','england']];s.nations.france.revealed=[];
  assert.deepEqual(garrisonReserve(s,'france'),{fabric:6,castIron:6,lumber:6});
  const next=planMilitary(s,'france',command);
- assert.equal(next.construction.filter(c=>c.kind==='army').length,2);
+ assert.deepEqual(next.construction.filter(c=>c.kind==='army').map(c=>c.type),['culverin','culverin']);
  assert.equal(next.nations.france.cash,0);assert.equal(next.nations.france.workers.length,8);
  assert.deepEqual(garrisonReserve(next,'france'),{});
  assert.deepEqual(garrisonReserve(s,s.player),{});
@@ -92,7 +92,9 @@ test('AI cannot attack nations at peace or initiate an unsupported siege',()=>{
 });
 test('fortified frontier triggers paid artillery recruitment and reserves its materials',()=>{
  const s=fixture();s.wars=[['france','spain']];
- assert.ok(garrisonReserve(s,'france').bronze>=ARMY.culverin.cost.goods.bronze);
+ // Culverins (range 5) cannot pass the fort check, so Siege Engineering supplies the guns.
+ s.nations.france.known.push('53');
+ assert.ok(garrisonReserve(s,'france').bronze>=ARMY.royalArtillery.cost.goods.bronze);
  const end=planMilitary(s,'france',command),orders=end.construction.filter(c=>c.owner==='france'&&c.kind==='army');
  assert.equal(orders.length,2);assert.ok(orders.every(c=>ARMY[c.type].category>=8));
  assert.equal(end.nations.france.workers.length,8);
@@ -104,7 +106,7 @@ test('AI stages guns even behind an infantry-filled frontier and retains home de
  const staging=owned.filter(p=>adj[p.id].has(target.id)).sort((a,b)=>a.id.localeCompare(b.id))[0].id;
  const capital=s.tiles.find(t=>t.id===s.nations.france.capital).province;assert.notEqual(capital,staging);
  for(const p of owned)for(let i=0;i<(p.id===staging?8:2);i++)s.armies.push({id:p.id+'-'+i,owner:'france',province:p.id,type:'pikeman',hp:100,experience:0,order:null});
- for(let i=0;i<2;i++)s.armies.push({id:'gun'+i,owner:'france',province:capital,type:'culverin',hp:100,experience:0,order:null});
+ s.nations.france.known.push('53');for(let i=0;i<2;i++)s.armies.push({id:'gun'+i,owner:'france',province:capital,type:'royalArtillery',hp:100,experience:0,order:null});
  const end=planMilitary(s,'france',command);
  for(const u of end.armies.filter(u=>u.id.startsWith('gun')))assert.deepEqual(u.order,{job:'deploy',province:staging});
  assert.equal(end.armies.filter(u=>u.province===capital&&!u.order).length,2);
