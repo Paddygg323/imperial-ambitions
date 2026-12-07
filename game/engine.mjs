@@ -60,6 +60,7 @@ import {revealInterior} from './overseas.mjs';
 import {createHistoricalGameplayMap} from './map-new-game.mjs';
 import {orderFleet,resolveFleets,prepareFleets} from './navy.mjs';
 import {orderArmy,resolveArmies} from './army.mjs';
+import {recordIncomeHistory,validIncomeHistory} from './ai-temperament.mjs';
 export {transport,labour,productionBudget,population};
 export const SCHEMA=3;
 const orders=()=>({production:Object.fromEntries(Object.keys(RECIPES).map(k=>[k,0])),transport:emptyGoods()});
@@ -420,7 +421,7 @@ export function finishTurnEconomy(state){
   }
   completeCivilians(s,id,report);feed(s,id,report,consumed);
   if(consumptionComplete)n.lastConsumption=consumed;else delete n.lastConsumption;
-  n.lastIncome={...emptyIncome(),...n.income};
+  n.lastIncome={...emptyIncome(),...n.income};recordIncomeHistory(n);
   s.reports.push(...report.map(r=>({...r,nation:id})));
  }
  resolveSpies(s,()=>Math.floor(rng(s)*100));
@@ -529,6 +530,7 @@ export function validateGame(s){
   if(n.finance)requireRule(integer(n.finance.credit,0,100000000)&&integer(n.finance.rate,0,100)&&integer(n.finance.stage,0,127)&&integer(n.finance.interest,0,100000000),'Invalid finance');
   for(const g of GOODS)requireRule(integer(n.stock[g],0,10000000),'Invalid stock');
   for(const ledger of [n.income,n.lastIncome])if(ledger!==undefined)requireRule(ledger&&['sales','riches','overseasProfits'].every(k=>integer(ledger[k],-100000000,100000000)),'Invalid income ledger');
+  requireRule(validIncomeHistory(n.incomeHistory),'Invalid income history');
   for(const w of n.workers)requireRule(WORKERS[w.type]&&typeof w.fit==='boolean','Invalid worker');
   requireRule(n.known.every(id=>TECHS[id])&&new Set(n.known).size===n.known.length,'Invalid technology');
   requireRule(n.projects.length<=researchSlots(n)&&new Set(n.projects.map(p=>p.tech)).size===n.projects.length,'Invalid research slots');

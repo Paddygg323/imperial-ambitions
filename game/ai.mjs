@@ -13,10 +13,11 @@ import {exportReserve,exportProduction,strategicRawExportLimit} from './ai-expor
 import {townProduction,provinceResources} from './town-production.mjs';
 // Opponents use validated commands; original material advances are explicitly
 // restricted to AI training and repaid from later production/deliveries.
-import {RECIPES,availableTech,maxDevelopment,goalPath,researchSlots} from './rules.mjs';
+import {RECIPES,RICHES,availableTech,maxDevelopment,goalPath,researchSlots} from './rules.mjs';
 import {worldIndex,nearby,prospected} from './world.mjs';
 import {transport,population,productionBudget,foodNeeds} from './economy.mjs';
-import {researchBudget} from './ai-research.mjs';
+import {researchBudget,aiResearchFunding} from './ai-research.mjs';
+import {aiTemperament,conservativeIncome,incomeEstablished} from './ai-temperament.mjs';
 import {TRADE_GOODS,INITIAL_PRICES} from './trade.mjs';
 import {garrisonReserve} from './ai-military.mjs';
 
@@ -61,7 +62,8 @@ export function planEconomy(original,id,apply){
  const path=goalPath(nation().goal??'45');
  for(const tech of availableTech(nation()).sort((a,b)=>Number(path.has(b.id))-Number(path.has(a.id)))){if(nation().projects.length>=researchSlots(nation()))break;if(!nation().projects.some(p=>p.tech===tech.id))act({type:'researchStart',tech:tech.id});}
  const reserve=network.incoming.iron<1?1250:500,projects=nation().projects;
- const funding=researchBudget(projects,nation().cash-reserve,path);
+ const funding=isHuman(s,id)?researchBudget(projects,nation().cash-reserve,path)
+  :aiResearchFunding(projects,{cash:nation().cash,income:conservativeIncome(nation()),established:incomeEstablished(nation()),drive:aiTemperament(s,id).research,goal:path});
  // Release existing commitments first so reallocating cannot fail on old totals.
  for(const p of projects)act({type:'researchFunding',tech:p.tech,amount:0});
  for(const p of projects)if(funding[p.tech])act({type:'researchFunding',tech:p.tech,amount:funding[p.tech]});
@@ -107,6 +109,10 @@ export function planEconomy(original,id,apply){
   if(!t.resource)return 0;const good=t.resource;
   if(network.incoming.iron<1)return good==='iron'?100:good==='timber'&&network.incoming.timber<2?20:0;
   if(network.incoming.timber<2&&good==='timber')return 60;
+  // ai-temperaments revision 1: riches convert directly to cash on delivery
+  // (silver $100 to diamonds $400 a unit), so a prospected deposit outranks
+  // ordinary buffers once the basic iron and timber supply is secured.
+  if(RICHES[good]&&good!=='spices')return 30+RICHES[good]/10;
   if(good==='grain'||good==='meat')return Math.max(0,target[good]-(good==='meat'?network.incoming.meat+network.incoming.fish:network.incoming.grain))*5;
   return Math.max(0,(target[good]??0)-network.incoming[good])*3;
  };

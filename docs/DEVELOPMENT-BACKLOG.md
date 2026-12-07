@@ -230,6 +230,22 @@ improvement to something already present, rather than a wholly missing feature.
     ranking categories, including army and navy strength, using readable bars
     rather than exposing exact hidden AI strength scores. Verify phone layouts.
     This does not reinstate the removed rankings button on the diplomacy screen.
+22. [ ] **Computer power economy and personalities.** Paddy, 4–7 December:
+    early research should fund every project at the minimum step, rising only
+    once income is stable; selling early is usually bad play, so powers sell
+    only surplus harvests or when short of money; powers should differ (some
+    chase favoured trade partners, some technology); and powers should find and
+    exploit gold, gem or diamond provinces. Branch `ai-temperaments` implements
+    revision 1: seed-derived temperaments, minimum-step early research, an
+    income history, trade drive in minor diplomacy, riches mining value,
+    New World mineral surveying and a riches conquest objective. 1,048 tests and
+    48-turn all-AI audits on two seeds: early research spending fell from
+    $11.8–14.7k to about $7k, cash at turn 21 rose from about $0 to $3.4–6.3k
+    and debt turns fell from 2–14 to 0–3. Open: reserves are not yet converted
+    into faster development, no power acquires a riches province within 48
+    turns, and France's weak economy persists. Policy and evidence:
+    `docs/AI-TEMPERAMENTS.md`. Server rules change: needs a Sites backend deploy
+    for multiplayer.
 
 ## Suggested sequence
 

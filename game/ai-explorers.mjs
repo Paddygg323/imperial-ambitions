@@ -10,6 +10,12 @@ export function explorerOrder(s,id,unit){
   .sort((a,b)=>Math.hypot(a.x-home.x,a.y-home.y)-Math.hypot(b.x-home.x,b.y-home.y)||a.id.localeCompare(b.id));
  if(domestic.length)return {type:'civilian',unit:unit.id,job:'prospect',tile:domestic[0].id};
  const revealed=new Set(n.revealed??[]),visited=new Set(n.prospected??[]),old=new Set(s.provinces.filter(p=>p.old).map(p=>p.id));
+ // ai-temperaments revision 1: survey revealed New World mineral terrain, where
+ // gold, silver, gems and diamonds are found, before scouting further. Only the
+ // visible terrain is used; the deposit's identity stays hidden until surveyed.
+ const deposits=s.tiles.filter(t=>revealed.has(t.id)&&!old.has(t.province)&&minerals.includes(t.terrain)&&!prospected(s,id,t)&&canDeployCivilian(s,id,unit,t))
+  .sort((a,b)=>Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y)||a.id.localeCompare(b.id));
+ if(deposits.length)return {type:'civilian',unit:unit.id,job:'prospect',tile:deposits[0].id};
  const frontiers=s.tiles.filter(t=>revealed.has(t.id)&&!old.has(t.province)&&!visited.has(t.id)&&canDeployCivilian(s,id,unit,t));
  const newNeighbours=t=>neighbourIds(t).filter(key=>!revealed.has(key)).length;
  frontiers.sort((a,b)=>newNeighbours(b)-newNeighbours(a)||Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y)||a.id.localeCompare(b.id));

@@ -46,7 +46,7 @@ export function roomView(room,nation){
  for(const [id,n] of Object.entries(s.nations))if(id!==nation){
   n.stock=emptyGoods();n.cash=0;n.workers=[];n.projects=[];n.goal=null;n.orders={production:{},transport:emptyGoods()};n.revealed=[];n.prospected=[];n.seenSea=[];
   if(n.transportAssignments)for(const a of Object.values(n.transportAssignments)){a.automatic=true;a.assigned=Array(28).fill(0);}
-  for(const key of ['finance','interiorPlanning','cityForecast','shippingPriorities','lastConsumption','income','lastIncome','materialDebt'])delete n[key];
+  for(const key of ['finance','interiorPlanning','cityForecast','shippingPriorities','lastConsumption','income','lastIncome','incomeHistory','materialDebt'])delete n[key];
  }
  for(const key of ['market','pendingDiplomacy','pendingLandAttacks','activeLandBattle','turnPhase','deferTurnEconomy','incomingPeace','incomingAlliances','pendingWarCalls','tradeDeliveries'])delete s[key];
  for(const key of ['declarations','peaceOffers','allianceOffers','pactOffers','grantOffers','minorJoinOffers','diplomaticGrants','diplomaticOffices'])if(Array.isArray(s[key]))s[key]=s[key].filter(o=>o.nation===nation);
