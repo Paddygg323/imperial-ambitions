@@ -1,7 +1,7 @@
 import {militaryController} from './province-control.mjs';
 import {isHuman} from './human-players.mjs';
 // Rebuild naval campaign policy. Ordinary fleet/army validators remain authoritative.
-import {siegePlan} from './ai-siege.mjs';
+import {campaignLine,siegePlan} from './ai-siege.mjs';
 import {campaignObjective} from './ai-campaign.mjs';
 import {provinceAdjacency} from './world.mjs';
 import {transport} from './economy.mjs';
@@ -11,7 +11,7 @@ export function invasionObjective(s,id){
  const p=campaignObjective(s,id);if(!p)return null;const adj=provinceAdjacency(s);
  return s.provinces.some(q=>militaryController(s,q)===id&&adj[q.id]?.has(p.id))?null:p;
 }
-export function invasionHolds(p,s,id){return p?4+(s?siegePlan(s,id,p).count:(p.fort>0?Math.max(2,p.fort+1):0)):0;}
+export function invasionHolds(p,s,id){return p?campaignLine(p,!p.old&&(!s||!s.nations[militaryController(s,p)]))+(s?siegePlan(s,id,p).count:(p.fort>0?Math.max(2,p.fort+1):0)):0;}
 export function planInvasionFleets(original,id,apply){
  if(original.outcome||original.winner||isHuman(original,id)||!original.nations[id]?.alive)return original;
  let s=original;const act=a=>{try{s=apply(s,id,a);return true;}catch{return false;}};

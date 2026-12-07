@@ -7,6 +7,8 @@ import {planTransport} from './ai-transport.mjs';
 import {workforceDemand,workforceTraining,workforceLuxuryTargets,WORKFORCE_LUXURIES} from './ai-workforce.mjs';
 import {nextResearchGoal} from './ai-research-goals.mjs';
 import {armyUpgradeReserve} from './ai-army-upgrades.mjs';
+import {merchantRecruitment,merchantPurchase} from './ai-investment.mjs';
+import {canDevelopLand} from './land-purchase.mjs';
 import {explorerOrder} from './ai-explorers.mjs';
 import {merchantReserve} from './ai-merchants.mjs';
 import {exportReserve,exportProduction,strategicRawExportLimit} from './ai-exports.mjs';
@@ -25,6 +27,7 @@ function supplyReserve(s,id){const r=garrisonReserve(s,id);for(const [g,q] of Ob
 export function planEconomy(original,id,apply){
  let s=planTransport(original,id,apply);const act=a=>{try{s=apply(s,id,a);return true;}catch{return false;}};
  act({type:'clearProduction'});
+ const recruit=merchantRecruitment(s,id);if(recruit)act(recruit);
  const ix=()=>worldIndex(s),nation=()=>s.nations[id];
  let network=transport(s,id),n=nation();
  const food=network.incoming.grain+network.incoming.meat+network.incoming.fish;
@@ -62,8 +65,13 @@ export function planEconomy(original,id,apply){
  const path=goalPath(nation().goal??'45');
  for(const tech of availableTech(nation()).sort((a,b)=>Number(path.has(b.id))-Number(path.has(a.id)))){if(nation().projects.length>=researchSlots(nation()))break;if(!nation().projects.some(p=>p.tech===tech.id))act({type:'researchStart',tech:tech.id});}
  const reserve=network.incoming.iron<1?1250:500,projects=nation().projects;
- const funding=isHuman(s,id)?researchBudget(projects,nation().cash-reserve,path)
-  :aiResearchFunding(projects,{cash:nation().cash,income:conservativeIncome(nation()),established:incomeEstablished(nation()),drive:aiTemperament(s,id).research,goal:path});
+ let funding;
+ if(isHuman(s,id))funding=researchBudget(projects,nation().cash-reserve,path);
+ else{
+  const n=nation(),known=new Set(Object.values(s.nations).filter(other=>other.id!==id&&other.alive).flatMap(other=>other.known));
+  const committed=projects.reduce((sum,p)=>sum+p.funding,0),falling=n.incomeHistory?.length>=2&&n.incomeHistory.slice(-2).every(income=>income<committed);
+  funding=aiResearchFunding(projects,{cash:n.cash,income:conservativeIncome(n),established:incomeEstablished(n),drive:aiTemperament(s,id).research,goal:path,known,falling});
+ }
  // Release existing commitments first so reallocating cannot fail on old totals.
  for(const p of projects)act({type:'researchFunding',tech:p.tech,amount:0});
  for(const p of projects)if(funding[p.tech])act({type:'researchFunding',tech:p.tech,amount:funding[p.tech]});
@@ -107,7 +115,7 @@ export function planEconomy(original,id,apply){
  for(const [type,[good,raw]] of Object.entries(WORKFORCE_LUXURIES)){const tech={apprentice:'23',journeyman:'42',master:'62'}[type];target[raw]=nation().known.includes(tech)?2*(skilled[good]+1):0;}
  const score=t=>{
   if(!t.resource)return 0;const good=t.resource;
-  if(network.incoming.iron<1)return good==='iron'?100:good==='timber'&&network.incoming.timber<2?20:0;
+  if(network.incoming.iron<1&&t.owner===id)return good==='iron'?100:good==='timber'&&network.incoming.timber<2?20:0;
   if(network.incoming.timber<2&&good==='timber')return 60;
   // ai-temperaments revision 1: riches convert directly to cash on delivery
   // (silver $100 to diamonds $400 a unit), so a prospected deposit outranks
@@ -124,8 +132,10 @@ export function planEconomy(original,id,apply){
    // Once iron is secured, let the engineer connect a target before spending
    // scarce construction metal on it. Otherwise remote farms/mines consume the
    // very material needed to deliver their output.
-   const candidates=owned.filter(t=>prospected(s,id,t)&&t.resource&&t.level<maxDevelopment(nation(),t)&&(network.land.has(t.id)||network.sea.has(t.id)||network.incoming.iron<1&&t.resource==='iron'))
-    .map(t=>({t,score:score(t)/(1+t.level*2)/(1+distance(t)*2)})).filter(v=>v.score>0)
+   // Purchased land uses the seller's transport network for overseas profits.
+   const foreign=t=>t.owner!==id&&!isHuman(s,id)&&canDevelopLand(s,id,t);
+   const candidates=s.tiles.filter(t=>(t.owner===id||foreign(t))&&prospected(s,id,t)&&t.resource&&t.level<maxDevelopment(nation(),t)&&(foreign(t)||network.land.has(t.id)||network.sea.has(t.id)||network.incoming.iron<1&&t.resource==='iron'))
+    .map(t=>({t,score:score(t)/(1+t.level*2)/(1+(foreign(t)?0:distance(t))*2)})).filter(v=>v.score>0)
     .sort((a,b)=>b.score-a.score);
    for(const {t} of candidates)if(act({type:'civilian',unit:unit.id,job:'develop',tile:t.id}))break;
    if(!s.civilians.find(c=>c.id===unit.id).order&&nation().known.includes('60')){
@@ -137,6 +147,7 @@ export function planEconomy(original,id,apply){
    }
 
   }
+  if(unit.type==='merchant'){const order=merchantPurchase(s,id,unit);if(order)act(order);}
   if(unit.type==='explorer'){const order=explorerOrder(s,id,unit);if(order)act(order);}
   if(unit.type==='engineer'){const order=infrastructureOrder(s,id,unit,score);if(order)act(order);}
 

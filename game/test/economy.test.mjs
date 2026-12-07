@@ -264,10 +264,13 @@ test('AI offers manufactured surplus above its construction reserve instead of a
  for(const good of ['lumber','castIron','fabric'])if(offers[good])assert.ok(next.nations.france.stock[good]-offers[good]>=4);
 });
 
-test('AI trade preserves six construction goods until a capital garrison is provided',()=>{
+test('AI trade at war preserves six construction goods until a capital garrison is provided',()=>{
  const s=createGame(),n=s.nations.france;s.armies=[];
  for(const c of s.civilians)c.sleep=true;
  for(const good of ['lumber','castIron','fabric'])n.stock[good]=6;
+ // In peacetime without a threat no home garrison is kept (owner direction).
+ assert.ok(planEconomy(s,'france',command).nations.france.orders.trade.offers.lumber>0);
+ s.wars=[...(s.wars??[]),['france','england']];
  const next=planEconomy(s,'france',command);
  for(const good of ['lumber','castIron','fabric'])assert.equal(next.nations.france.orders.trade.offers[good]??0,0);
  const province=s.tiles.find(t=>t.id===n.capital).province;

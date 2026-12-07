@@ -6,6 +6,7 @@ import {tradeRelation} from './trade-relations.mjs';
 import {transport} from './economy.mjs';
 import {INITIAL_PRICES} from './trade.mjs';
 import {aiTemperament,conservativeIncome,incomeEstablished} from './ai-temperament.mjs';
+import {newWorldTradePartner} from './ai-new-world-trade.mjs';
 
 // ai-minor-partnerships revision 3: authored rebuild policy, not recovered AI.
 // Revision 3 varies the revision 2 rules by the power's trade drive
@@ -65,6 +66,18 @@ export function planMinorDiplomacy(original,id,apply,{temperament=aiTemperament(
    else for(const candidate of [95,90])if(turnTrade*(100-candidate)/100<=allowance){policy=candidate;if(own*(200-candidate)>best)break;}
   }
   if((s.nations[id].tradePolicies?.[target]??100)!==policy)act({type:'tradePolicy',target,policy});
+ }
+ const tribe=drive===2?newWorldTradePartner(s,id):null;
+ if(tribe){
+  const {target}=tribe,embassy=(n.consulates??[]).includes(target),office=embassy?'embassy':'consulate';
+  if(!(n.embassies??[]).includes(target)){
+   try{
+    const cost=officeCost(s,id,target,office);
+    // The New World embassy unlocks land purchase, so it is not held back by
+    // the research runway reserve: keep $2,000 working cash plus the buffer.
+    if(embassy?s.nations[id].cash>=cost+2000+T.embassyBuffer[2]:budget.surplus>=cost)return apply(s,id,{type:'diplomaticOffice',office,target});
+   }catch{/* Undiscovered, pending, or missing Diplomatic Expertise. */}
+  }
  }
  for(const {target,established} of partners){
   if((s.diplomaticOffices??[]).some(o=>o.nation===id&&o.target===target))continue;

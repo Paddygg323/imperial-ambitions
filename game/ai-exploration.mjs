@@ -1,12 +1,13 @@
 import {isHuman,humanPlayers} from './human-players.mjs';
 import {invasionObjective} from './ai-invasion.mjs';
 // Travel to the charted edge, then let end-of-turn observation reveal neighbours.
-// Target selection never inspects hidden coast/resource/owner data.
+// Mercantile scouts can head toward the rough area of one uncharted capital.
 import {SHIPS} from './rules.mjs';
 import {transport} from './economy.mjs';
 import {shipSea,fleetRoute} from './navy.mjs';
-import {portSeas} from './overseas.mjs';
+import {portSeas,seaPath} from './overseas.mjs';
 import {seaKnowledge} from './sea-knowledge.mjs';
+import {newWorldTradePartner,newWorldPartnerDiscovered} from './ai-new-world-trade.mjs';
 export function explorationOrder(s,id){
  const n=s.nations[id];if(isHuman(s,id)||!n?.alive||!s.seas)return null;
  const landing=invasionObjective(s,id);
@@ -19,6 +20,17 @@ export function explorationOrder(s,id){
  if(!ship)return null;
  const start=shipSea(s,ship),zones=new Map(s.seas.zones.map(z=>[z.id,z]));if(!zones.has(start))return null;
  const known=seaKnowledge(s,id).known;known.add(start);
+ const partner=newWorldTradePartner(s,id);
+ if(partner&&!newWorldPartnerDiscovered(s,id,partner.target)){
+  const path=seaPath(s.seas,start,partner.zone);
+  if(path){
+   const steps=SHIPS[ship.type].move-Number(ship.location==='home');
+   // Use the full graph for direction, but sail only the charted part of the route.
+   let i=0;while(i<steps&&known.has(path[i+1]))i++;
+   if(i||ship.location==='home')return {type:'fleet',ships:[ship.id],job:'sail',zone:path[i]};
+   return null;
+  }
+ }
  const queue=[[start]],visited=new Set([start]),frontiers=[];
  while(queue.length){const path=queue.shift(),zone=zones.get(path.at(-1));
   if(zone.adjacent.some(next=>!known.has(next)))frontiers.push(path);

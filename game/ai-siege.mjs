@@ -2,9 +2,12 @@ import {ARMY,unitAvailable} from './rules.mjs';
 // Rebuild readiness policy. The manual's wooden-fort diversion needs three
 // mobile guns and firearm infantry; it is not a substitute for stronger siege guns.
 export const isArtillery=d=>d.category===8||d.category===9;
-export function siegeReady(units,fort=0){
+// ai-temperaments revision 2 rebuild policy: three infantry can raid an open
+// tribal province. Old World campaigns and sieges retain their force minimum.
+export const campaignLine=(p,tribal)=>tribal&&!p.fort?3:4;
+export function siegeReady(units,fort=0,line=4){
  const ds=units.map(u=>ARMY[u.type]);
- if(ds.filter(d=>!isArtillery(d)).length<4)return false;
+ if(ds.filter(d=>!isArtillery(d)).length<line)return false;
  if(!fort)return true;
  if(ds.filter(d=>isArtillery(d)&&d.range>=7+fort).length>=Math.max(2,fort+1))return true;
  return fort===1&&ds.filter(d=>d.category===8&&d.range>=7).length>=3&&ds.some(d=>d.category<8&&d.firepower>0);

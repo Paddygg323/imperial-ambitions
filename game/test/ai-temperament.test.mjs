@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame,command,resolveTurn,saveGame,loadGame} from '../engine.mjs';
 import {aiTemperament,TEMPERAMENT_PROFILES,conservativeIncome,incomeEstablished,recordIncomeHistory} from '../ai-temperament.mjs';
-import {aiResearchFunding,AI_RESEARCH_POLICY} from '../ai-research.mjs';
+import {aiResearchFunding,aiResearchPlan,AI_RESEARCH_POLICY} from '../ai-research.mjs';
 import {planMinorDiplomacy,minorPartnerships} from '../ai-diplomacy.mjs';
 import {openDiplomaticOffices} from '../diplomacy.mjs';
 import {explorerOrder} from '../ai-explorers.mjs';
@@ -39,24 +39,26 @@ test('before income is established, every power funds each project at the minimu
   const funding=aiResearchFunding(projects,{cash:12000,drive,goal:new Set(['16'])});
   for(const {tech} of projects)assert.equal(funding[tech],fundingStep(tech));
  }
- // With too little cash, goal-path technologies are funded first.
- assert.deepEqual(aiResearchFunding(projects,{cash:AI_RESEARCH_POLICY.workingCash+100,drive:0,goal:new Set(['7'])}),{'14':0,'16':0,'7':100});
+ // Tight cash funds only technologies other powers know, goal path first.
+ assert.deepEqual(aiResearchFunding(projects,{cash:AI_RESEARCH_POLICY.workingCash+100,drive:0,goal:new Set(['7']),known:new Set(['7','14'])}),{'14':0,'16':0,'7':100});
+ assert.deepEqual(aiResearchFunding(projects,{cash:AI_RESEARCH_POLICY.workingCash+100,drive:0,goal:new Set(['7'])}),{'14':0,'16':0,'7':0});
  // Working cash is never committed and credit is not cash.
  assert.deepEqual(aiResearchFunding(projects,{cash:AI_RESEARCH_POLICY.workingCash+50,drive:2}),{'14':0,'16':0,'7':0});
  assert.deepEqual(aiResearchFunding(projects,{cash:-500,drive:2}),{'14':0,'16':0,'7':0});
 });
 
-test('established income raises research by drive; extra steps go only to goal technologies',()=>{
+test('plentiful established finances speed one goal technology; drive only nudges the threshold',()=>{
  const projects=[{tech:'14'},{tech:'16'},{tech:'7'}],goal=new Set(['16']);
- const total=f=>Object.values(f).reduce((a,b)=>a+b,0);
- const low=aiResearchFunding(projects,{cash:6000,income:2000,established:true,drive:0,goal});
- const high=aiResearchFunding(projects,{cash:6000,income:2000,established:true,drive:2,goal});
- assert.ok(total(high)>total(low));
- for(const f of [low,high])for(const tech of ['14','7'])assert.ok(f[tech]<=fundingStep(tech),'non-goal projects take one step');
- assert.ok(Object.values(low).every(q=>q<=100),'low drive never pays for speed');
- assert.equal(high['16'],300);
+ const opts={cash:10000,income:2000,established:true,goal};
+ assert.equal(aiResearchPlan(projects,{...opts,drive:0}).state,'normal');
+ assert.equal(aiResearchPlan(projects,{...opts,drive:2}).state,'plentiful');
+ const high=aiResearchFunding(projects,{...opts,drive:2});
+ assert.equal(high['16'],3*fundingStep('16'));
+ for(const tech of ['14','7'])assert.equal(high[tech],fundingStep(tech),'non-goal projects take one step');
+ assert.equal(aiResearchPlan(projects,{...opts,established:false,drive:2}).state,'normal','unestablished income never accelerates');
+ const total=f=>Object.values(f).reduce((x,y)=>x+y,0);
  for(let cash=-1000;cash<=20000;cash+=731)for(const drive of [0,1,2]){
-  const f=aiResearchFunding(projects,{cash,income:cash/3,established:cash>4000,drive,goal});
+  const f=aiResearchFunding(projects,{cash,income:cash/3,established:cash>4000,drive,goal,known:new Set(['14'])});
   assert.ok(total(f)<=Math.max(0,cash-AI_RESEARCH_POLICY.workingCash));
   for(const [tech,q] of Object.entries(f))assert.equal(q%fundingStep(tech),0);
  }

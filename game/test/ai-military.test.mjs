@@ -14,6 +14,7 @@ function fixture(){
 
 test('zero-cash nation can recruit material-funded infantry and protects missing garrison supplies',()=>{
  const s=fixture();s.nations.france.cash=0;s.nations.france.finance.credit=0;
+ s.wars=[['france','england']];s.nations.france.revealed=[];
  assert.deepEqual(garrisonReserve(s,'france'),{fabric:6,castIron:6,lumber:6});
  const next=planMilitary(s,'france',command);
  assert.equal(next.construction.filter(c=>c.kind==='army').length,2);
@@ -22,7 +23,8 @@ test('zero-cash nation can recruit material-funded infantry and protects missing
  assert.deepEqual(garrisonReserve(s,s.player),{});
 });
 test('military AI recruits through real costs and workers, then construction creates the garrison',()=>{
- const start=fixture(),s=planMilitary(start,'france',command),orders=s.construction.filter(c=>c.owner==='france'&&c.kind==='army');
+ const start=fixture();start.wars=[['france','england']];start.nations.france.revealed=[];
+ const s=planMilitary(start,'france',command),orders=s.construction.filter(c=>c.owner==='france'&&c.kind==='army');
  assert.equal(orders.length,2);assert.equal(s.nations.france.workers.length,8);assert.equal(s.armies.filter(u=>u.owner==='france').length,0);
  for(const good of Object.keys(start.nations.france.stock)){
   const spent=orders.reduce((sum,c)=>sum+(ARMY[c.type].cost.goods[good]??0),0);
@@ -36,6 +38,7 @@ test('military AI recruits through real costs and workers, then construction cre
 });
 test('AI redeploys surplus to its capital and respects existing orders without teleportation',()=>{
  const s=fixture(),capital=s.tiles.find(t=>t.id===s.nations.france.capital).province;
+ s.wars=[['france','england']];s.nations.france.revealed=[];
  const source=s.provinces.find(p=>p.owner==='france'&&p.id!==capital).id;
  s.armies.push(...[0,1,2].map(i=>({id:'g'+i,owner:'france',province:source,type:'pikeman',hp:100,experience:0,order:i===2?{job:'done'}:null})));
  const next=planMilitary(s,'france',command);
@@ -46,6 +49,7 @@ test('AI redeploys surplus to its capital and respects existing orders without t
 test('AI does not recruit through labour, food or construction shortages, or control the human nation',()=>{
  for(const constraint of ['workers','food','supplies']){
   const s=fixture(),n=s.nations.france;
+  s.wars=[['france','england']];n.revealed=[];
   if(constraint==='workers')n.workers=n.workers.slice(0,6);
   if(constraint==='food')for(const t of s.tiles)if(t.owner==='france')t.level=0;
   if(constraint==='supplies')for(const good of ['fabric','castIron','lumber','bronze'])n.stock[good]=0;

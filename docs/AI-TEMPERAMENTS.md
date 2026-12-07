@@ -1,160 +1,164 @@
-# AI temperaments, research spending and early income
+# AI temperaments, research spending, expeditions and New World trade
 
-7 December 2026. `balance_policy_id: ai-temperaments`, revision 1. Also
+7 December 2026. `balance_policy_id: ai-temperaments`, revision 2. Also
 `ai-minor-partnerships` revision 3 (see `AI-TRADE-PARTNERS.md` for revision 2).
 Scope: computer Great Powers in solo and multiplayer. Human orders and the
-research, trade, development and diplomacy rules are unchanged. This is an
-authored rebuild policy, not recovered original AI.
+research, trade, development, diplomacy and combat rules are unchanged. This is
+an authored rebuild policy, not recovered original AI.
 
 ## Owner direction
 
-Paddy's review of the revision 2 audit: spending $900 a turn on research from
-the start is wasteful, because an early technology lead means little and income
-takes roughly twenty turns to become reliable. Powers should behave slightly
-differently: some chase favoured trade partners harder, others push technology.
-The AI should find a gold, gem or diamond province. Follow-up correction: early
-on every power should fund all three research projects at the minimum step,
-raising spending only once income is stable; and selling early is usually a bad
-play, so powers should sell only surplus harvests or when in financial difficulty.
+Revision 1 (review of the minor-partnerships revision 2 audit): spending $900 a
+turn on research from the start is wasteful, because an early technology lead
+means little and income takes roughly twenty turns to become reliable. Early on
+every power should fund all three research projects at the minimum step,
+raising spending only once income is stable. Selling early is usually a bad
+play, so powers sell only surplus harvests or when short of money. The AI should
+find a gold, gem or diamond province.
 
-## Findings that motivated the change
+Revision 2 (review of revision 1):
 
-Baseline: unmodified `main` at `be6a903`, all six powers computer-controlled,
-`ports` transport, seeds 123 and 777, 48 turns.
-
-- `planEconomy` funded every research slot at three steps ($300 per slot, $900 a
-  turn) whenever cash exceeded $500, regardless of income. Every power spent
-  $11,800–14,700 on research in turns 1–20, more than its $12,000 start; cash
-  fell below $1,000 by turn 11–14. Research then went unfunded for 11–26 of 48
-  turns and powers spent 2–14 turns in debt. All powers had 12–14 technologies
-  at turn 21: no variety.
-- Research progress grows with log2(1 + funding steps). Three steps cost three
-  times as much for twice the speed, so each technology costs 1.5x. Technologies
-  that other powers already know progress faster for followers.
-- The revision 2 diplomacy reserve protected 20 turns of research, but the
-  separate economy planner ignored it.
-- AI builders gave no development value to silver, gold, gems or diamonds, so
-  they never mined them. Riches exist only in New World tribal provinces, and
-  explorers ranked overseas tiles only by how much new map they reveal.
-- Early income is mostly blocked by having little to sell: food is not a trade
-  good and starting stocks of tradeable goods sit at their reserves. The native
-  export routine sells little while starting cash is high.
+- Personalities must not be drastically different. A power's financial and
+  strategic situation comes first. Paddy funds the minimum step more than half
+  the time, drops to zero and researches what rivals already know when money is
+  tight, and raises spending on one decisive technology when money is plentiful.
+- Some powers are more mercantile than others. The less mercantile powers
+  favour military technology and are slightly readier to declare wars that make
+  sense, against Great Powers and minors alike.
+- The New World conquest gates were invented. Road Construction (tech 45) only
+  doubles road capacity, and no original rule requires a strength of 14. There
+  is no Old World war early, so all starting regiments can sail. Paddy takes a
+  first province after 4–5 turns with the three starting regiments; the
+  original AI is slower, but not by 30 turns.
+- Two Old World powers per campaign should be merchant-minded: they get a
+  Merchant as soon as possible and roughly know where one New World tribal
+  capital lies. Their ship sails from turn 1, finds that tribe, and they build
+  the relationship from about turn 5, then buy and develop land for overseas
+  profits.
 
 ## Temperaments
 
 `game/ai-temperament.mjs` derives each power's profile from the campaign seed.
 No save data is added; the assignment is stable across reloads and differs
 between campaigns. Older saves without a preference seed use the fixed seed
-`0`. Multiplayer views already blank the seed, so players cannot
-compute rivals' profiles. Each campaign uses all six profiles once:
+`0`. Multiplayer views already blank the seed, so players cannot compute
+rivals' profiles. Each campaign uses all six profiles once:
 
-| Profile | Research drive | Trade drive |
-| --- | --- | --- |
-| Scholarly | high | cautious |
-| Inventive | high | normal |
-| Balanced (2) | normal | normal |
-| Mercantile | low | mercantile |
-| Thrifty | low | normal |
+| Profile | Research drive | Trade drive | Military-minded |
+| --- | --- | --- | --- |
+| Martial | normal | cautious | yes |
+| Mercantile | normal | mercantile | no |
+| Mercantile | low | mercantile | no |
+| Inventive | high | cautious | yes |
+| Steady (2) | normal | normal | yes |
+
+Drive only nudges thresholds by about 20–25%.
 
 ## Research spending
 
-`aiResearchFunding` in `game/ai-research.mjs`:
+`aiResearchPlan` in `game/ai-research.mjs` chooses a financial state each turn.
+The cash thresholds are multiplied by 1.25, 1 or 0.8 for low, normal and high
+research drive.
 
-- **Before income is established**: every power funds each of its research
-  projects at the minimum step above zero, whatever its temperament (owner
-  correction: this is clearly optimal early). At $100 a step this is about
-  $300 a turn instead of $900. Drive matters only once income is stable.
-- **Established income**: at least three consecutive recorded turns each
-  earning $300 or more (`incomeEstablished`). Then the research budget is 20%,
-  35% or 50% of conservative income (the lowest of the last four turns), plus
-  1/20 of cash above a $4,000 development reserve. It is never less than the
-  early plan. Every project receives one step; further steps, up to 1, 2 or 3
-  per project, go only to goal-path technologies.
-- The funding planner reserves $2,000 in working cash and uses no credit.
-  Turn settlement uses the shared research rule, `spendableCash`, which
-  includes credit. Later purchases in the same turn can bring cash below
-  $2,000.
+- **Tight**: cash below $3,000, or below $6,000 while each of the last two
+  turns' receipts was below the committed research funding. Only projects that
+  another living power already knows are funded, at the minimum step, so the
+  diffusion bonus does the work. Others pause at zero.
+- **Normal** (most of the game): every project at the minimum step above zero.
+- **Plentiful**: income established (three recorded turns with at least $300
+  in receipts) and cash of $10,000 or more. The first goal-path project gets up
+  to three steps, within 35% of conservative income plus 1/20 of cash above
+  $4,000.
+- The planner never commits the last $2,000 of cash and never borrows.
+- Research goals: mercantile powers research Merchant Companies (22) and then
+  Diplomatic Expertise (12) first. Military-minded powers pursue the earliest
+  army upgrade before Road Construction. Others keep Road Construction first.
 - Human research funding is unchanged.
 
 Each nation's last four turns of receipts (sales, riches and overseas profits)
 are recorded in `incomeHistory`, validated on load and removed from other
-players' multiplayer views. For older saves, diplomacy can use the last turn's
-income while history is empty. Income establishment requires at least three
-recorded turns that meet the receipts threshold.
+players' multiplayer views.
 
-## Trade drive (minor partnerships revision 3)
+## New World expeditions (no invented gates)
 
-Normal drive keeps revision 2's thresholds. Diplomacy now budgets with half
-the lowest receipts from the last four recorded turns. Revision 2 used the
-just-completed turn. This deliberately more conservative measure can delay
-embassies and subsidies.
+`game/ai-campaign.mjs`, `ai-military.mjs`, `ai-siege.mjs`, `ai-invasion.mjs`.
 
-- **Cautious**: courts one partner and offers no subsidies until its income is
-  established; then behaves as normal.
-- **Mercantile**: keeps a smaller reserve ($3,000 plus 12 turns of net research
-  instead of $4,000 plus 20), has twice the subsidy allowance, takes the larger
-  affordable 10% subsidy to secure a clear lead, and upgrades to an embassy at
-  relations 120 with a $1,000 buffer instead of 150 and $2,000.
-- The limit of two selected partners, the pact and empire-invitation rules and
-  human protection are unchanged for every drive.
+- Without an Old World war, a power with a charted tribal coast reachable by
+  fleet targets the richest surveyed riches province, otherwise the weakest
+  tribal coast (no fort, then the smallest visible garrison). Tribes with a
+  pact, or with a living investor other than the power itself, are excluded.
+- Road Construction and the strength/worker thresholds apply only to Old World
+  targets. There, military-minded powers declare at strength 12 and $1,200;
+  others need strength 14 and $1,500.
+- No home garrison is kept unless the power is at war in the Old World or an
+  enemy army stands next to its capital. An unfortified tribal target needs a
+  three-regiment line (four otherwise), so the starting regiments can sail.
 
-## Early sales and riches
+## Mercantile New World trade and investment
 
-- **Selling**: no early-sales supplement. Owner correction: selling early is a
-  bad play, because resources should snowball the economy. Powers sell only
-  what they harvest beyond their needs, or more when short of money. The
-  existing native export routine already does both (its money-want factor
-  rises as available cash falls), so it is unchanged. Keeping research spending
-  low preserves the cash that would otherwise force distress sales.
-- **Mining riches**: builders value prospected silver, gold, gems and diamonds
-  at 30 plus one tenth of the unit price, above ordinary buffers, once iron and
-  timber are flowing. Engineers use the same scores to connect them.
-- **Finding riches**: after home mineral surveys, explorers survey revealed New
-  World hills and mountains (mineral terrain) nearest first, before scouting
-  further. Only visible terrain is used; the deposit's identity stays hidden
-  until surveyed.
-- **Acquiring riches**: after the skilled-workforce crop objective, the overseas
-  campaign objective targets the tribal province with the most valuable surveyed
-  precious deposits, unless the power already owns an unmined one. The existing
-  readiness, investor, war and fleet conditions still apply, so this is a
-  mid-game target. Buying land through an embassy is not yet used by the AI.
+`game/ai-new-world-trade.mjs`, `ai-exploration.mjs`, `ai-diplomacy.mjs`,
+`ai-investment.mjs`, `ai-explorers.mjs`, `ai-infrastructure.mjs`.
+
+- Each mercantile power is given the rough area of one New World tribal
+  capital: the closest by sea, with the two powers taking different tribes.
+  This is a deliberate AI advantage and never reveals deposits. Its exploration
+  ship heads there from turn 1 through charted seas.
+- Once the tribe is discovered, a consulate opens when the diplomacy budget
+  allows (in addition to the two Old World partners). Once Diplomatic Expertise
+  is known, an embassy opens when cash covers the $1,000 cost plus $3,000. The
+  research reserve does not apply, because the embassy is what allows land
+  purchase. There is no relation threshold and no trade subsidy for the tribe.
+- A mercantile power with Merchant Companies recruits one Merchant when it
+  keeps $2,000 after paying. Other powers recruit one only with an established
+  income and a New World embassy.
+- With the consulate or embassy, the explorer surveys the tribe's revealed
+  mineral land first. The Merchant buys the best eligible tile while keeping
+  $2,000: tiles already inside the tribe's transport catchment first, riches
+  before other resources, then the town.
+- Builders develop purchased land with the same scores as owned land. Engineers
+  extend tribal roads toward developed purchases outside the tribe's catchment,
+  after domestic connection work. Overseas profits need delivered output there.
+
+## Selling and riches (unchanged from revision 1)
+
+- No early-sales supplement: the native export routine already sells surpluses
+  and sells more when short of money.
+- Builders value prospected silver, gold, gems and diamonds at 30 plus one
+  tenth of the unit price once iron and timber are flowing. After home mineral
+  surveys, explorers survey revealed New World hills and mountains nearest
+  first.
 
 ## Evidence
 
-See the comparison table in the section below. Unit tests:
-`game/test/ai-temperament.test.mjs` (assignment, research budget, income
-history and validation, cautious and mercantile diplomacy, explorer surveying,
-riches objective). The existing diplomacy tests use the normal temperament.
+Unit tests: `ai-temperament`, `ai-research-policy`, `ai-expedition`,
+`ai-new-world-trade` and `ai-investment` in `game/test/`, plus updated military,
+research-goal and economy tests. The full suite passes.
 
-## Results
+All-AI audits: 48 turns, `ports` transport, seeds 123 and 777, with every
+campaign battle resolved by the battle AI. Baseline: `main` at `be6a903`.
+Revision 1 runs stopped at the first pending battle, but none occurred within
+48 turns.
 
-All-AI audits ran for 48 turns with `ports` transport and seeds 123 and 777.
-The baseline was `main` at `be6a903`.
+| Measure (both seeds, all six powers) | Baseline | Revision 1 | Revision 2 |
+| --- | --- | --- | --- |
+| Research spending, turns 1–20 | $11,800–14,700 | $7,000–7,500 | $4,800–8,000 |
+| Cash at turn 21 | −$393 to $865 | $3,406–6,308 | $2,643–5,856 |
+| Turns in debt (of 48) | 2–14 | 0–3 | 0–5 |
+| Technologies at turn 48 | 15–23 | 15–18 | 15–18 |
+| Developed tiles at turn 48 | 19–29 | 20–24 | 20–29 |
+| First New World conquest | none | none | turn 5–7 |
+| Powers holding New World land at turn 48 | 0 | 0 | 4 of 6 (seed 123), 3 of 6 (seed 777) |
+| Mercantile consulate with its tribe | none | none | turn 2–4 |
+| Mercantile embassy and first purchase | none | none | turn 21–24 (one at 48) |
+| First overseas profit | none | none | turn 36 and 46 (seed 123) |
 
-| Measure (both seeds, all six powers) | Baseline | Revision 1 |
-| --- | --- | --- |
-| Research spending, turns 1–20 | $11,800–14,700 | $7,000–7,500 |
-| Cash at turn 21 | −$393 to $865 | $3,406–6,308 |
-| Turns with no research funded (of 48) | 11–26 | 0–14 |
-| Turns in debt | 2–14 | 0–3 |
-| Technologies at turn 21 | 12–14 | 12–15 |
-| Technologies at turn 48 | 15–23 | 15–18 |
-| Developed tiles at turn 48 | 19–29 | 20–24 |
-| Riches deposits surveyed | 0–1 | 0–8 |
-| Riches deposits owned or mined | 0 | 0 |
-| First sale | turn 4–5 | turn 8–11 |
-
-- France has four workers at turn 21 and still runs out of research money for
-  13–14 turns. Its weak economy needs separate attention.
-- Powers hold roughly $3,000–6,000 at turn 21. Development at turn 48 is
-  similar or slightly lower. How powers should spend those reserves on
-  development remains open.
-- No power conquers or mines a riches province within 48 turns. The conquest
-  planner's readiness conditions target the mid-game, and the AI does not yet
-  buy land through an embassy.
-- Technology totals are lower at turn 48 because powers reach established
-  income (three consecutive turns with at least $300 in receipts) late or
-  intermittently.
+- Conquests by turn: seed 123 Portugal 7, Sweden 8, France 10, England 15;
+  seed 777 England 5, Spain 8, France 9. 25 battles a run, almost all tribal.
+- Holland (seed 123) earned riches income from turn 34 from purchased land.
+- Open: conquered riches deposits are not yet mined within 48 turns (six
+  owned and none mined across both seeds); France and Sweden still run short of
+  cash; Merchant Companies and Diplomatic Expertise delay embassies to about
+  turn 21; no Old World wars occur within 48 turns.
 - The audit harness converts England to computer control and assigns its
-  historical ministers. The results diagnose AI behavior and do not certify
+  historical ministers. The results diagnose AI behaviour and do not certify
   competent play.

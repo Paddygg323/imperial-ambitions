@@ -241,9 +241,22 @@ improvement to something already present, rather than a wholly missing feature.
     New World mineral surveying and a riches conquest objective. 1,048 tests and
     48-turn all-AI audits on two seeds: early research spending fell from
     $11.8–14.7k to about $7k, cash at turn 21 rose from about $0 to $3.4–6.3k
-    and debt turns fell from 2–14 to 0–3. Open: reserves are not yet converted
-    into faster development, no power acquires a riches province within 48
-    turns, and France's weak economy persists. Policy and evidence:
+    and debt turns fell from 2–14 to 0–3.
+    Paddy, 7 December (revision 2 direction): personalities stay mild and
+    finance-led (minimum step normally, zero and rival-known technologies when
+    tight, one decisive technology when plentiful); less mercantile powers
+    favour military technology and are slightly readier for sensible wars; the
+    New World conquest gates (Road Construction, strength 14, home garrison)
+    were invented and are removed for tribal targets; two mercantile powers get
+    a Merchant early and a rough tribal-capital location, consulate around turn
+    5, then embassy, land purchase, development and overseas profits.
+    Revision 2 is implemented on the branch with 1,071 passing tests. 48-turn
+    all-AI audits on two seeds, with battles resolved: the first New World
+    conquests come at turns 5–10 instead of none. Mercantile consulates open at
+    turns 2–4. Embassies and first purchases come at turns 21–24 (one at turn
+    48). Overseas profits start at turns 36 and 46 (seed 123 only). Open:
+    conquered riches are not yet mined within 48 turns; France and Sweden run
+    short of cash; no Old World wars occur. Not yet reviewed in play by Paddy. Policy and evidence:
     `docs/AI-TEMPERAMENTS.md`. Server rules change: needs a Sites backend deploy
     for multiplayer.
 

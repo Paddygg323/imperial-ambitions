@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {aiResearchFunding,aiResearchPlan} from '../ai-research.mjs';
+import {fundingStep} from '../research.mjs';
+
+const projects=['45','66','56'].map(tech=>({tech}));
+const minimum=Object.fromEntries(projects.map(({tech})=>[tech,fundingStep(tech)]));
+
+test('normal finances fund one step per project at every drive',()=>{
+ for(const drive of [0,1,2])assert.deepEqual(aiResearchPlan(projects,{cash:7000,income:10000,established:true,drive}),{state:'normal',funding:minimum});
+});
+
+test('tight finances prioritize known goal projects and preserve working cash',()=>{
+ const opts={cash:2000+minimum['66'],known:new Set(['45','66']),goal:new Set(['56','66'])};
+ assert.deepEqual(aiResearchPlan(projects,opts),{state:'tight',funding:{45:0,66:minimum['66'],56:0}});
+ assert.deepEqual(aiResearchFunding(projects,{...opts,cash:2999}),{45:minimum['45'],66:minimum['66'],56:0});
+ assert.deepEqual(aiResearchFunding(projects,{...opts,cash:opts.cash-1})['66'],0);
+});
+
+test('drive nudges the tight cash threshold',()=>{
+ for(const drive of [0,1,2])assert.equal(aiResearchPlan(projects,{cash:2800,drive}).state,drive===2?'normal':'tight');
+});
+
+test('plentiful finances accelerate only the first goal project in input order',()=>{
+ const opts={cash:12000,income:10000,established:true,goal:new Set(['56','66'])};
+ assert.deepEqual(aiResearchPlan(projects,opts),{state:'plentiful',funding:{...minimum,66:3*minimum['66']}});
+ assert.deepEqual(aiResearchFunding(projects,{...opts,income:0}),minimum);
+});
+
+test('falling income makes 5000 cash tight at normal drive',()=>{
+ const opts={cash:5000,known:new Set(['45'])};
+ assert.equal(aiResearchPlan(projects,opts).state,'normal');
+ assert.deepEqual(aiResearchPlan(projects,{...opts,falling:true}),{state:'tight',funding:{45:minimum['45'],66:0,56:0}});
+});
