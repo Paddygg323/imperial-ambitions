@@ -1,12 +1,14 @@
 import {isHuman} from './human-players.mjs';
 import {officeCost,atWar} from './diplomacy.mjs';
-import {pactEligibility} from './diplomatic-aid.mjs';
+import {grantEligibility,pactEligibility} from './diplomatic-aid.mjs';
 import {canOfferMinorJoin} from './minor-join-offers.mjs';
 import {tradeRelation} from './trade-relations.mjs';
 import {transport} from './economy.mjs';
 import {INITIAL_PRICES} from './trade.mjs';
 import {aiTemperament,conservativeIncome,incomeEstablished} from './ai-temperament.mjs';
 import {newWorldTradePartner} from './ai-new-world-trade.mjs';
+import {wantsIron} from './ai-iron-economy.mjs';
+import {campaignFavouredPartner} from './campaign-external-resources.mjs';
 
 // ai-minor-partnerships revision 3: authored rebuild policy, not recovered AI.
 // Revision 3 varies the revision 2 rules by the power's trade drive
@@ -28,17 +30,31 @@ export function diplomaticBudget(n,drive=1){
 export function minorPartnerships(s,id){
  const n=s.nations[id],network=transport(s,id),requires={coal:'66',cotton:'20',sugarCane:'13',tobacco:'15',furs:'17'},goods=['iron','timber','wool','copper','tin','coal','cotton','sugarCane','tobacco','furs','horses'].filter(g=>!requires[g]||n.known.includes(requires[g]));
  const need=Object.fromEntries(goods.map(g=>[g,Math.max(0,(g==='iron'||g==='timber'?4:2)-(network.incoming[g]??0))*(1+Math.max(0,6-(n.stock[g]??0))/6)]));
+ const seekIron=wantsIron(s,id,network.incoming);
  // Only evaluate known Old World minors; deposits in uncharted tribes are never read.
  const rows=Object.keys(s.minors??{}).filter(target=>{
   const m=s.minors[target];return m.alive!==false&&!m.joinedBy&&!m.colonyOf&&!atWar(s,id,target)&&n.tradePolicies?.[target]!==300
    &&s.provinces.some(p=>p.owner===target&&p.old)&&!(s.declarations??[]).some(o=>o.nation===id&&o.target===target);
  }).map(target=>{
   const supply=transport(s,target).incoming;
-  return {target,supply,established:(n.consulates??[]).includes(target)||(n.embassies??[]).includes(target),score:goods.reduce((sum,g)=>sum+Math.min(supply[g]??0,4)*need[g],0)};
- }).sort((a,b)=>Number(b.established)-Number(a.established)||b.score-a.score||tradeRelation(s,id,b.target)-tradeRelation(s,id,a.target)||a.target.localeCompare(b.target));
+  const ironPriority=seekIron&&Math.max(supply.iron??0,s.minors[target].exportStock?.iron??0)>0;
+  const established=(n.consulates??[]).includes(target)||(n.embassies??[]).includes(target);
+  const pending=(s.diplomaticOffices??[]).some(o=>o.nation===id&&o.target===target);
+  return {target,supply,established,pending,ironPriority,score:goods.reduce((sum,g)=>sum+Math.min(supply[g]??0,4)*need[g],0)};
+ }).sort((a,b)=>Number(b.ironPriority)-Number(a.ironPriority)||Number(b.established||b.pending)-Number(a.established||a.pending)||b.score-a.score||tradeRelation(s,id,b.target)-tradeRelation(s,id,a.target)||a.target.localeCompare(b.target));
  // Existing offices occupy the two slots: no opening a new consulate every time
  // shortages change. Older saves may contain more offices; don't destroy them.
- const partners=rows.slice(0,2).filter(r=>r.score>0);
+ let slots=Math.max(0,2-rows.filter(r=>r.established||r.pending).length);
+ const partners=[];
+ for(const row of rows){
+  if(!row.ironPriority&&row.score<=0)continue;
+  if(!row.established&&!row.pending){
+   if(!slots)continue;
+   slots--;
+  }
+  partners.push(row);
+  if(partners.length===2)break;
+ }
  return {partners,network};
 }
 export function planMinorDiplomacy(original,id,apply,{temperament=aiTemperament(original,id)}={}){
@@ -55,11 +71,12 @@ export function planMinorDiplomacy(original,id,apply,{temperament=aiTemperament(
  const prices={...INITIAL_PRICES,...s.prices},turnTrade=Math.max(0,network.cargoFree)*Math.max(...Object.values(prices));
  const allowance=drive===0&&!steady?0:Math.min(budget.surplus*T.allowanceSurplusShare[drive],budget.income*T.allowanceIncomeShare[drive]+T.allowanceBase[drive]);
  for(const target of Object.keys(n.tradePolicies??{}))if(s.minors?.[target]?.alive!==false&&s.minors?.[target]&&s.provinces.some(p=>p.owner===target)&&!selected.has(target)&&n.tradePolicies[target]<100)act({type:'tradePolicy',target,policy:100});
- for(const {target,established} of partners){
+ for(const {target,established,ironPriority} of partners){
   let policy=100;
   if(established&&turnTrade>0&&budget.surplus>0&&allowance>0){
-   const own=tradeRelation(s,id,target),rivals=Object.keys(s.nations).filter(r=>r!==id&&s.nations[r].alive&&(s.nations[r].consulates??[]).includes(target));
-   const best=Math.max(0,...rivals.map(r=>tradeRelation(s,r,target)*(200-(s.nations[r].tradePolicies?.[target]??100))));
+   const office=r=>s.nations[r].consulates?.includes(target)||s.nations[r].embassies?.includes(target);
+   const own=tradeRelation(s,id,target),rivals=Object.keys(s.nations).filter(r=>r!==id&&s.nations[r].alive&&(ironPriority||office(r)));
+   const best=Math.max(0,...rivals.map(r=>tradeRelation(s,r,target)*(office(r)?200-(s.nations[r].tradePolicies?.[target]??100):100)));
    // A mercantile power secures a clear lead with the largest affordable step;
    // others choose the smallest step that beats their rivals.
    if(drive===2){for(const candidate of [90,95])if(turnTrade*(100-candidate)/100<=allowance){policy=candidate;break;}}
@@ -92,6 +109,15 @@ export function planMinorDiplomacy(original,id,apply,{temperament=aiTemperament(
   if(!pactEligibility(s,id,target))return apply(s,id,{type:'offerPact',target});
   const relation=tradeRelation(s,id,target),rivals=Object.keys(s.nations).filter(r=>r!==id&&s.nations[r].alive);
   if(relation>=250&&!rivals.some(r=>Math.abs(tradeRelation(s,r,target)-relation)<10)&&!(s.wars??[]).some(pair=>pair.includes(target))&&canOfferMinorJoin(s,id,target)&&!(s.minorJoinOffers??[]).some(o=>o.nation===id&&o.target===target))return apply(s,id,{type:'offerMinorJoin',target});
+ }
+ // A one-off grant can break a close contest once an embassy is in place.
+ if(steady&&budget.surplus>=1000+allowance)for(const {target,ironPriority} of partners){
+  if(!ironPriority||grantEligibility(s,id,target)||(s.diplomaticGrants??[]).some(g=>g.nation===id&&g.target===target))continue;
+  const rival=campaignFavouredPartner(s,target);
+  if(!rival||rival===id)continue;
+  const weight=power=>200-(s.nations[power].tradePolicies?.[target]??100);
+  const rivalScore=tradeRelation(s,target,rival)*weight(rival);
+  if(Math.min(255,tradeRelation(s,target,id)+2)*weight(id)>rivalScore)return apply(s,id,{type:'diplomaticGrant',target,amount:1000});
  }
  return s;
 }

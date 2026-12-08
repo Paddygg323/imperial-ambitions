@@ -1,5 +1,6 @@
 import {isHuman,humanPlayers} from './human-players.mjs';
 import {planMinorDiplomacy} from './ai-diplomacy.mjs';
+import {aiPurchaseQuantity} from './ai-iron-economy.mjs';
 import {tileLabel} from './location-label.mjs';
 import {restoreTribalBattleRules} from './regiment-stats.mjs';
 import {orderMinorJoin,issueMinorJoins,validMinorJoins} from './minor-join-offers.mjs';
@@ -326,9 +327,7 @@ function advanceResearch(s,n,report){
 
 export function advanceMarket(s){
  for(let offer=nextOffer(s,s.market);offer&&!isHuman(s,offer.buyer);offer=nextOffer(s,s.market)){
-  if(offer.riches||s.minors?.[offer.buyer]){acceptOffer(s,s.market,offer.buyer,offer.maximum);continue;}
-  const n=s.nations[offer.buyer],desired=['lumber','castIron','fabric'].includes(offer.good)?10:6;
-  acceptOffer(s,s.market,offer.buyer,Math.min(offer.maximum,Math.max(0,desired-n.stock[offer.good]-(s.market.inTransit??[]).filter(c=>c.buyer===offer.buyer&&c.good===offer.good).reduce((q,c)=>q+c.quantity,0))));
+  acceptOffer(s,s.market,offer.buyer,aiPurchaseQuantity(s,offer.buyer,offer));
  }
 }
 export function beginTurn(state,{beforeMarket=false}={}){

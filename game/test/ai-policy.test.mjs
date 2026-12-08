@@ -31,7 +31,7 @@ const workerRecruits=s=>planEconomy(s,id,command).construction.filter(c=>c.owner
 test('AI policy defaults apply independently to each nation',()=>{
  const s=fixture();
  const {workersPerTurn,foodStockTurns,foodWeight,foodSurplus,builders,engineers,woolTarget,timberTarget,ironTarget}=DEFAULT_AI_POLICY;
- assert.deepEqual({workersPerTurn,foodStockTurns,foodWeight,foodSurplus,builders,engineers,woolTarget,timberTarget,ironTarget},{workersPerTurn:1,foodStockTurns:0,foodWeight:1,foodSurplus:2,builders:0,engineers:0,woolTarget:4,timberTarget:4,ironTarget:4});
+ assert.deepEqual({workersPerTurn,foodStockTurns,foodWeight,foodSurplus,builders,engineers,woolTarget,timberTarget,ironTarget},{workersPerTurn:1,foodStockTurns:0,foodWeight:1,foodSurplus:2,builders:null,engineers:null,woolTarget:4,timberTarget:4,ironTarget:4});
  assert.deepEqual(aiPolicy(s,id),DEFAULT_AI_POLICY);
  policy({workerFloor:8});
  assert.deepEqual(aiPolicy(s,id),{...DEFAULT_AI_POLICY,workerFloor:8});

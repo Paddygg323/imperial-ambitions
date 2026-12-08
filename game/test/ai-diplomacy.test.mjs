@@ -8,6 +8,22 @@ import {relevantNews} from '../news-priority.mjs';
 import {campaignDealPrice} from '../campaign-deal-price.mjs';
 import {TEMPERAMENT_PROFILES} from '../ai-temperament.mjs';
 const NORMAL={temperament:TEMPERAMENT_PROFILES[2]};
+test('early diplomacy gives iron exports the first consulate even with ample domestic iron',()=>{
+ const s=createGame({transportModel:'legacy'}),id='france';
+ const capital=s.tiles.find(t=>t.id===s.nations[id].capital);
+ Object.assign(capital,{resource:'iron',level:4,prospected:true});
+ for(const good of Object.keys(s.nations[id].stock))s.nations[id].stock[good]=30;
+ const target=Object.keys(s.minors).find(m=>s.provinces.some(p=>p.old&&p.owner===m));
+ for(const t of s.tiles)if(s.minors[t.owner]&&t.resource==='iron')t.level=0;
+ s.minors[target].exportStock={iron:1};
+ s.turn=20;
+ const {partners,network}=minorPartnerships(s,id);
+ assert.ok(network.incoming.iron>=4);
+ assert.equal(partners[0].target,target);
+ assert.equal(planMinorDiplomacy(s,id,command,NORMAL).diplomaticOffices[0].target,target);
+ s.turn=21;
+ assert.ok(minorPartnerships(s,id).partners.every(p=>!p.ironPriority));
+});
 test('twenty cash-rich but income-free planning turns open at most two consulates and no embassies',()=>{
  let s=createGame({transportModel:'ports'});s.nations.france.known.push('12');
  const cash=s.nations.france.cash;

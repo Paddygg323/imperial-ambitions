@@ -21,6 +21,8 @@ test('AI prepares its first apprentice luxury then trains through real deliverie
  assert.equal(s.nations.france.orders.trade.offers.sugar??0,0);
  s=finishTurnEconomy({...s,turnPhase:'combat'});s=loadGame(saveGame(s));
  assert.equal(s.nations.france.stock.sugar,2);
+ // Isolate training costs from the owner's two-builder rule (revision 3).
+ while(s.civilians.filter(c=>c.owner==='france'&&c.type==='builder').length+s.construction.filter(c=>c.owner==='france'&&c.kind==='civilian'&&c.type==='builder').length<2)s.civilians.push({...s.civilians.find(c=>c.owner==='france'&&c.type==='builder'),id:'test-builder-'+s.civilians.length,order:null});
  const cash=s.nations.france.cash,paper=s.nations.france.stock.paper;
  s=planEconomy(s,'france',command);
  assert.equal(s.nations.france.cash,cash-100);
