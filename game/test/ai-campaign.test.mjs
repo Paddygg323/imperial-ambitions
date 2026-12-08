@@ -1,6 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createGame,command,saveGame,loadGame,beginTurn} from '../engine.mjs';
 import {campaignObjective,planCampaignDeclaration} from '../ai-campaign.mjs';
+import {planExploration} from '../ai-exploration.mjs';
+import {newWorldHint} from '../ai-new-world-trade.mjs';
 import {planMilitary} from '../ai-military.mjs';import {provinceAdjacency} from '../world.mjs';import {TECHS} from '../rules.mjs';import {atWar} from '../diplomacy.mjs';
 function fixture(){const s=createGame(),n=s.nations.france;n.known=Object.keys(TECHS);n.cash=10000;n.workers=Array.from({length:16},(_,i)=>({id:'w'+i,type:'peasant',fit:true,diet:'grain'}));s.armies=[];
  const capital=s.tiles.find(t=>t.id===n.capital).province;
@@ -49,4 +51,28 @@ test('sea-separated campaign requires charted passage and spare healthy transpor
  const uncharted=structuredClone(s);uncharted.nations.sweden.seenSea=[];assert.equal(planCampaignDeclaration(uncharted,'sweden',command),uncharted);
  const short=structuredClone(s);short.ships=short.ships.slice(0,1);assert.equal(planCampaignDeclaration(short,'sweden',command),short);
  const damaged=structuredClone(s);for(const u of damaged.ships)u.hp=1;assert.equal(planCampaignDeclaration(damaged,'sweden',command),damaged);
+});
+test('a charted riches hint outranks weaker tribal coasts until captured',()=>{
+ const id='france';
+ let s=createGame({transportModel:'ports',seed:21,preferenceSeed:1});
+ const hint=newWorldHint(s,id);
+ s=planExploration(s,id,command);
+ const n=s.nations[id],hinted=s.provinces.find(p=>p.id===hint.province);
+ const coast=new Set(s.seas.zones.flatMap(z=>z.coast));
+ const tribal=s.provinces.filter(p=>!p.old&&p.id!==hint.province&&s.minors[p.owner]);
+ const other=s.tiles.find(t=>coast.has(t.id)&&tribal.some(p=>p.id===t.province&&p.owner!==hint.target));
+ const sameTribe=s.tiles.find(t=>coast.has(t.id)&&tribal.some(p=>p.id===t.province&&p.owner===hint.target));
+ n.seenSea=s.seas.zones.map(z=>z.id);
+ n.revealed.push(other.id,sameTribe.id);
+ s.provinces.find(p=>p.id===other.province).fort=0;
+ s.provinces.find(p=>p.id===sameTribe.province).fort=1;
+ hinted.fort=2;
+ assert.equal(campaignObjective(s,id)?.id,sameTribe.province);
+ n.revealed.push(...s.tiles.filter(t=>t.province===hint.province&&coast.has(t.id)).map(t=>t.id));
+ assert.equal(campaignObjective(s,id)?.id,hinted.id);
+ s.pacts=[[id,hint.target]];
+ assert.equal(campaignObjective(s,id)?.id,other.province);
+ s.pacts=[];
+ hinted.owner=id;
+ assert.equal(campaignObjective(s,id)?.id,other.province);
 });

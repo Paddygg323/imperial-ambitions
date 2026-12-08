@@ -1,3 +1,4 @@
+import {aiPolicy} from './ai-policy.mjs';
 // ai-temperaments revision 2: authored rebuild policy, not recovered original AI.
 // Personalities are deliberately mild: a power's financial and strategic
 // situation comes first, and the profile only nudges thresholds. Each computer
@@ -17,6 +18,9 @@ export const TEMPERAMENT_PROFILES=Object.freeze([
 ].map(Object.freeze));
 
 export function aiTemperament(s,id){
+ const {temperament}=aiPolicy(s,id);
+ const profile=temperament&&TEMPERAMENT_PROFILES.find(p=>p.name===temperament);
+ if(profile)return profile;
  const ids=Object.keys(s.nations??{}).sort(),index=ids.indexOf(id);
  if(index<0)return TEMPERAMENT_PROFILES[2];
  let seed=(Number.isInteger(s.preferenceSeed)?s.preferenceSeed:0)>>>0;

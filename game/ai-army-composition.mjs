@@ -1,4 +1,5 @@
 import {ARMY,unitAvailable} from './rules.mjs';
+import {aiPolicy} from './ai-policy.mjs';
 
 const cavalry=d=>d?.category>=5&&d.category<=7;
 const mobileGun=d=>d?.category===8;
@@ -22,9 +23,10 @@ export function recruitChoices(s,id,purpose,{ignoreHorses=false}={}){
   ...s.construction.filter(c=>c.owner===id&&c.kind==='army')
  ];
  // rebuild choice, owner to review: alternate using living and queued units.
- const preferGuns=forces.filter(u=>mobileGun(ARMY[u.type])).length<forces.filter(u=>cavalry(ARMY[u.type])).length;
+ const {mix}=aiPolicy(s,id);
+ const preferGuns=mix==='guns'||mix!=='cavalry'&&forces.filter(u=>mobileGun(ARMY[u.type])).length<forces.filter(u=>cavalry(ARMY[u.type])).length;
  const mobileForce=preferGuns?[...guns,...horsemen]:[...horsemen,...guns];
- if(purpose==='defend')return [...heavy,...mobileForce,...firearms];
- if(purpose==='attack-fort'&&!available.some(([,d])=>mobileGun(d)))return [...mobileForce,...heavy,...firearms];
- return [...mobileForce,...firearms];
+ const support=purpose==='attack-fort'&&!available.some(([,d])=>mobileGun(d))?heavy:[];
+ const fieldForce=mix==='firearms'?[...firearms,...mobileForce,...support]:[...mobileForce,...support,...firearms];
+ return purpose==='defend'?[...heavy,...fieldForce]:fieldForce;
 }

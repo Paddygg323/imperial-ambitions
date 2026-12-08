@@ -1,4 +1,4 @@
-import {isHuman,humanPlayers} from './human-players.mjs';
+import {isHuman} from './human-players.mjs';
 import {invasionObjective} from './ai-invasion.mjs';
 import {oldWorldWar} from './ai-campaign.mjs';
 // Travel to the charted edge, then let end-of-turn observation reveal neighbours.
@@ -8,15 +8,14 @@ import {transport} from './economy.mjs';
 import {shipSea,fleetRoute} from './navy.mjs';
 import {portSeas,seaPath} from './overseas.mjs';
 import {seaKnowledge} from './sea-knowledge.mjs';
-import {newWorldHint,newWorldPartnerDiscovered} from './ai-new-world-trade.mjs';
-export function explorationOrder(s,id){
+import {newWorldHint,newWorldHintDiscovered} from './ai-new-world-trade.mjs';
+export function explorationOrder(s,id,hint=newWorldHint(s,id)){
  const n=s.nations[id];if(isHuman(s,id)||!n?.alive||!s.seas)return null;
  const landing=invasionObjective(s,id);
- const hint=newWorldHint(s,id);
- const scouting=hint&&!newWorldPartnerDiscovered(s,id,hint.target);
+ const scouting=hint&&!newWorldHintDiscovered(s,id,hint);
  // Invasion planning runs first and can order every ship toward an incidental
  // tribal coast. Keep one scout on the conquest route while it is uncharted.
- const redirect=scouting&&hint.purpose==='conquest'&&landing&&!landing.old&&landing.owner!==hint.target&&!oldWorldWar(s,id);
+ const redirect=scouting&&hint.purpose==='conquest'&&landing&&!landing.old&&landing.id!==hint.province&&!oldWorldWar(s,id);
  const staging=u=>landing&&s.seas.zones.find(z=>z.id===u.location)?.coast.some(tid=>s.tiles.some(t=>t.id===tid&&t.province===landing.id));
  const idle=s.ships.filter(u=>u.owner===id&&SHIPS[u.type].category>=2&&u.hp>=SHIPS[u.type].hull*.75&&
   (!u.order&&!staging(u)||redirect&&u.order?.job==='sail'&&!u.location?.startsWith('port:')&&u.location!=='home'));

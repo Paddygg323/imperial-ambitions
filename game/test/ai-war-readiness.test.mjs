@@ -38,9 +38,9 @@ test('a new Old World campaign requires owned living mobile artillery, while tri
   assert.deepEqual(planCampaignDeclaration(s,id,command).declarations,[{nation:id,target:target.owner}]);
   s.armies.pop();
  }
- const hint=newWorldHint(s,id),capitalTile=s.tiles.find(t=>t.id===hint.capitalTile);
+ const hint=newWorldHint(s,id);
  const zone=s.seas.zones.find(z=>z.id===hint.zone);
- n.revealed.push(...zone.coast.filter(tid=>s.tiles.find(t=>t.id===tid).province===capitalTile.province));
+ n.revealed.push(...zone.coast.filter(tid=>s.tiles.find(t=>t.id===tid).province===hint.province));
  n.seenSea=s.seas.zones.map(z=>z.id);
  assert.equal(campaignObjective(s,id)?.owner,hint.target);
 });
@@ -59,7 +59,7 @@ test('military research chooses Horse Artillery after the first army upgrade is 
 
 test('a reachable conquest hint outranks the generic coast until a pact or rival investor protects it',()=>{
  const s=campaign(),n=s.nations[id],hint=newWorldHint(s,id);
- const hinted=s.provinces.find(p=>p.id===s.tiles.find(t=>t.id===hint.capitalTile).province);
+ const hinted=s.provinces.find(p=>p.id===hint.province);
  const coast=s.seas.zones.flatMap(z=>z.coast);
  const otherTile=s.tiles.find(t=>coast.includes(t.id)&&s.provinces.some(p=>p.id===t.province&&!p.old&&p.owner!==hint.target&&s.minors[p.owner]));
  const other=s.provinces.find(p=>p.id===otherTile.province);

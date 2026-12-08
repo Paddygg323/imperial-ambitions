@@ -4,12 +4,29 @@ import {campaignObjective,planCampaignDeclaration} from '../ai-campaign.mjs';
 import {planMilitary} from '../ai-military.mjs';
 import {invasionHolds} from '../ai-invasion.mjs';
 import {aiTemperament} from '../ai-temperament.mjs';
+import {explorationOrder} from '../ai-exploration.mjs';
+import {newWorldHint,newWorldHintDiscovered,newWorldPartnerDiscovered} from '../ai-new-world-trade.mjs';
 import {historicalMinisters} from '../peace-personality.mjs';
 import {revealCoast} from '../overseas.mjs';
 import {provinceAdjacency} from '../world.mjs';
 import {nextOffer,acceptOffer} from '../trade.mjs';
 
 const id='france',campaign=preferenceSeed=>createGame({transportModel:'ports',seed:21,preferenceSeed});
+test('the conquest scout follows its riches hint until a tile in that province is revealed',()=>{
+ const s=campaign(1),n=s.nations[id],hint=newWorldHint(s,id);
+ const other=s.tiles.find(t=>t.province!==hint.province&&s.provinces.some(p=>p.id===t.province&&p.owner===hint.target));
+ const depositProvinceTile=s.tiles.find(t=>t.province===hint.province);
+ const ship=s.ships.find(u=>u.owner===id);
+ ship.location=s.seas.zones.find(z=>z.id===hint.zone).adjacent[0];
+ n.seenSea=s.seas.zones.map(z=>z.id);
+ n.revealed.push(other.id);
+ assert.equal(newWorldPartnerDiscovered(s,id,hint.target),true);
+ assert.equal(newWorldHintDiscovered(s,id,hint),false);
+ assert.equal(explorationOrder(s,id)?.zone,hint.zone);
+ n.revealed.push(depositProvinceTile.id);
+ assert.equal(newWorldHintDiscovered(s,id,hint),true);
+ assert.notEqual(explorationOrder(s,id)?.zone,hint.zone);
+});
 function coastFixture(){
  const s=campaign(7),n=s.nations[id];
  const tile=s.tiles.find(t=>s.provinces.some(p=>p.id===t.province&&!p.old&&s.minors[p.owner])&&s.seas.zones.some(z=>z.coast.includes(t.id)));

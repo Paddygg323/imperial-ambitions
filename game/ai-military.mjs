@@ -3,9 +3,9 @@ import {militaryController} from './province-control.mjs';
 import {campaignLine,isArtillery as artillery,isCampaignLine,isSiegeFirearm,siegePlan,siegeReady} from './ai-siege.mjs';
 import {recruitChoices} from './ai-army-composition.mjs';
 import {invasionCapacity} from './beachhead.mjs';
-import {campaignObjective,capitalThreatened,oldWorldWar} from './ai-campaign.mjs';
+import {campaignObjective,campaignStrength,capitalThreatened,oldWorldWar} from './ai-campaign.mjs';
 import {planArmyUpgrades} from './ai-army-upgrades.mjs';
-import {aiTemperament} from './ai-temperament.mjs';
+import {aiPolicy} from './ai-policy.mjs';
 // Rebuild strategic policy, not a recovered copy of the original AI. It uses
 // only its own forces, public borders and the same validated player commands.
 import {ARMY,WORKERS,unitAvailable} from './rules.mjs';
@@ -13,13 +13,15 @@ import {provinceAdjacency} from './world.mjs';
 import {atWar} from './diplomacy.mjs';
 import {labour,transport,population} from './economy.mjs';
 const objectiveFor=campaignObjective;
+const STARTING_REGIMENTS=3;
 const mobileArtillery=d=>d?.category===8&&d.era>=2;
 const goodsCost=d=>Object.values(d.cost.goods).reduce((sum,q)=>sum+q,0);
 function campaignGun(s,id){
  const n=s.nations[id];
- if(!n?.alive||isHuman(s,id)||oldWorldWar(s,id)||!n.known.includes('45')||n.workers.length<6)return;
+ const {war}=aiPolicy(s,id);
+ if(war==='never'||!n?.alive||isHuman(s,id)||oldWorldWar(s,id)||!n.known.includes('45')||n.workers.length<6)return;
  const regiments=s.armies.filter(u=>u.owner===id&&u.hp>0);
- if(n.workers.length+regiments.length<(aiTemperament(s,id).military===1?12:14))return;
+ if(n.workers.length+regiments.length<campaignStrength(s,id,war))return;
  if(regiments.some(u=>mobileArtillery(ARMY[u.type]))||
     s.construction.some(c=>c.owner===id&&c.kind==='army'&&mobileArtillery(ARMY[c.type])))return;
  return Object.entries(ARMY).filter(([key,d])=>mobileArtillery(d)&&unitAvailable(n,key,'army'))
@@ -41,6 +43,7 @@ export function garrisonReserve(s,id){
 }
 export function planMilitary(original,id,apply){
  if(isHuman(original,id)||!original.nations[id]?.alive)return original;
+ const p=aiPolicy(original,id);
  let s=planArmyUpgrades(original,id,apply);
  const act=action=>{try{s=apply(s,id,action);return true;}catch{return false;}};
  const owned=s.provinces.filter(p=>militaryController(s,p)===id),adj=provinceAdjacency(s);
@@ -97,28 +100,35 @@ export function planMilitary(original,id,apply){
  // An outgoing attack is still the existing army until combat settles. Do not
  // recruit a replacement for every survivor that will return after a defeat.
  const committed=province=>s.armies.filter(u=>u.owner===id&&u.hp>0&&u.province===province&&u.order?.job==='attack').length;
- const deficit=gunDeficit+targets.reduce((sum,p)=>{
+ const queuedCount=s.construction.filter(c=>c.owner===id&&c.kind==='army').length;
+ const existingDeficit=gunDeficit+targets.reduce((sum,p)=>{
   const stationedHere=stationed(p.id),outgoing=committed(p.id);
   const missingLine=tribal&&p.id===staging?line+guard(staging)-stationedHere.filter(u=>isCampaignLine(ARMY[u.type])).length-outgoing:0;
   return sum+Math.max(0,desired(p)-stationedHere.length-outgoing,missingLine);
- },0)-s.construction.filter(c=>c.owner===id&&c.kind==='army').length;
+ },0)-queuedCount;
+ const growthTarget=Math.min(p.armyCap,STARTING_REGIMENTS+Math.floor(p.armyPerTenTurns*(s.turn??0)/10));
+ const growthDeficit=p.armyPerTenTurns>0?Math.max(0,growthTarget-s.armies.filter(u=>u.owner===id&&u.hp>0).length-queuedCount):0;
+ const deficit=growthDeficit>0?Math.max(0,existingDeficit)+growthDeficit:existingDeficit;
  const readinessGun=campaignGun(s,id);
- if(deficit<=0&&!readinessGun)return s;
+ if((deficit<=0&&!readinessGun)||p.recruitsPerTurn<=0)return s;
  const n=s.nations[id],network=transport(s,id),food=network.incoming.grain+network.incoming.meat+network.incoming.fish;
- if(food<population(s,id)||n.stock.grain+n.stock.meat+n.stock.fish<population(s,id)*2)return s;
+ const pop=population(s,id),stockFood=n.stock.grain+n.stock.meat+n.stock.fish;
+ if(p.foodStockTurns>0?food+Math.floor(stockFood/p.foodStockTurns)<pop+1:food<pop||stockFood<pop*2)return s;
  // Keep the industry workforce and construction seed supplies. A worker-to-army
  // conversion consumes real workers; it does not create a free regiment.
  act({type:'clearProduction'});
- for(let count=0;count<Math.min(2,Math.max(deficit,1));count++){
+ for(let count=0;count<Math.min(p.recruitsPerTurn,Math.max(deficit,1));count++){
   const nation=s.nations[id];
   const queued=s.construction.filter(c=>c.owner===id&&c.kind==='army');
   const living=s.armies.filter(u=>u.owner===id&&u.hp>0);
   const needGun=requiredGuns>living.filter(u=>siege.accepts(u)).length+queued.filter(c=>siege.accepts(c)).length;
   const needFirearm=siege.mobile&&![...living,...queued].some(u=>isSiegeFirearm(ARMY[u.type]));
   const guardDeficit=targets.reduce((sum,p)=>sum+Math.max(0,stationGuard(p.id)+Number(relief.has(p.id))-stationed(p.id).length-committed(p.id)),0);
-  const purpose=guardDeficit>queued.length?'defend':objective?(objective.fort>0?'attack-fort':'attack-open'):'field';
+  const purpose=existingDeficit>0&&guardDeficit>queued.length?'defend':objective?(objective.fort>0?'attack-fort':'attack-open'):'field';
   let candidates=[];
-  if(deficit>0){
+  if(growthDeficit>0&&existingDeficit<=0){
+   candidates=recruitChoices(s,id,purpose);
+  }else if(deficit>0){
    candidates=needGun?siegeRecruitChoices(s,id,siege):recruitChoices(s,id,needFirearm?'attack-fort':purpose);
    if(!needGun&&needFirearm)candidates.sort(([,a],[,b])=>Number(isSiegeFirearm(b))-Number(isSiegeFirearm(a)));
   }
@@ -127,7 +137,7 @@ export function planMilitary(original,id,apply){
   for(const [unit,d] of candidates){
    const workerCount=Object.values(d.cost.workers).reduce((a,b)=>a+b,0);
    const removedLabour=Object.entries(d.cost.workers).reduce((a,[type,q])=>a+q*WORKERS[type].labour,0);
-   if(nation.workers.length-workerCount<6||labour(nation)-removedLabour<6)continue;
+   if(nation.workers.length-workerCount<p.workerFloor||labour(nation)-removedLabour<p.workerFloor)continue;
    // Enlistment validates the actual treasury cost.
    if(Object.entries(d.cost.goods).some(([good,q])=>nation.stock[good]-q<(['lumber','castIron','fabric'].includes(good)?4:0)))continue;
    if(act({type:'recruitUnit',kind:'army',unit})){recruited=true;break;}

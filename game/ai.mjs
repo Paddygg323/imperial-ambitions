@@ -22,17 +22,29 @@ import {researchBudget,aiResearchFunding} from './ai-research.mjs';
 import {aiTemperament,conservativeIncome,incomeEstablished} from './ai-temperament.mjs';
 import {TRADE_GOODS,INITIAL_PRICES} from './trade.mjs';
 import {garrisonReserve} from './ai-military.mjs';
+import {aiPolicy} from './ai-policy.mjs';
 
 function supplyReserve(s,id){const r=garrisonReserve(s,id);for(const [g,q] of Object.entries(workforceLuxuryTargets(s,id,transport(s,id))))r[g]=Math.max(r[g]??0,2*q);for(const extra of [merchantReserve(s,id),armyUpgradeReserve(s,id)])for(const [g,q] of Object.entries(extra))r[g]=Math.max(r[g]??0,q);return r;}
 export function planEconomy(original,id,apply){
+ const p=aiPolicy(original,id);
  let s=planTransport(original,id,apply);const act=a=>{try{s=apply(s,id,a);return true;}catch{return false;}};
  act({type:'clearProduction'});
  const recruit=merchantRecruitment(s,id);if(recruit)act(recruit);
+ // Strategy experiments only (defaults 0): keep this many builders/engineers,
+ // recruiting one a turn while $2,000 remains after paying.
+ for(const type of ['builder','engineer'])if(p[type+'s']>0&&!isHuman(s,id)){
+  const have=s.civilians.filter(c=>c.owner===id&&c.type===type).length+s.construction.filter(c=>c.owner===id&&c.kind==='civilian'&&c.type===type).length;
+  if(have<p[type+'s']&&s.nations[id].cash>=2500)act({type:'recruitUnit',kind:'civilian',unit:type});
+ }
  const ix=()=>worldIndex(s),nation=()=>s.nations[id];
  let network=transport(s,id),n=nation();
  const food=network.incoming.grain+network.incoming.meat+network.incoming.fish;
  const diet=foodNeeds(s,id);
- const sustainable=n.simpleFood?food>diet.total:network.incoming.grain>diet.grain&&network.incoming.meat+network.incoming.fish>diet.protein;
+ const stockFood=n.stock.grain+n.stock.meat+n.stock.fish;
+ const grainSurplus=network.incoming.grain-diet.grain,proteinSurplus=network.incoming.meat+network.incoming.fish-diet.protein;
+ const balancedSurplus=Math.min(grainSurplus,proteinSurplus);
+ const foodRoom=p.foodStockTurns>0?food+Math.floor(stockFood/p.foodStockTurns)-diet.total:
+  n.simpleFood?food-diet.total:2*balancedSurplus;
  n=nation();network=transport(s,id);
  const training=workforceTraining(s,id,network);if(training)act({type:'trainWorker',worker:training,materialAdvance:!isHuman(s,id)});n=nation();
  const luxuries=workforceLuxuryTargets(s,id,network);
@@ -43,10 +55,11 @@ export function planEconomy(original,id,apply){
    if(!act({type:'production',recipe:good,quantity:nation().orders.production[good]+1}))break;
   }
  }
- // Recruitment follows sustainable deliveries, not just an attractive stockpile.
  const fabricReserve=supplyReserve(s,id).fabric??0;
- if(sustainable&&n.stock.fabric>=4&&(n.workers.length<7||n.stock.fabric-2>=fabricReserve))act({type:'recruitWorker',quantity:1});
- const needs={lumber:Math.max(0,8-n.stock.lumber),castIron:Math.max(0,8-n.stock.castIron),woolFabric:Math.max(0,8-n.stock.fabric),paper:Math.max(0,3-n.stock.paper),bronze:Math.max(0,4-n.stock.bronze),steel:n.known.includes('66')?Math.max(0,4-n.stock.steel):0};
+ const fabricRoom=Math.max(7-n.workers.length,Math.floor((n.stock.fabric-fabricReserve)/2));
+ const quantity=Math.floor(Math.min(p.workersPerTurn,foodRoom,fabricRoom,(n.stock.fabric-2)/2,productionBudget(n).stock.fabric/2,100));
+ if(quantity>0)act({type:'recruitWorker',quantity});
+ const needs={lumber:Math.max(0,8-n.stock.lumber),castIron:Math.max(0,8-n.stock.castIron),woolFabric:Math.max(0,8-n.stock.fabric),paper:Math.max(0,3*(1+Number(p.builders>0||p.engineers>0))-n.stock.paper),bronze:Math.max(0,4-n.stock.bronze),steel:n.known.includes('66')?Math.max(0,4-n.stock.steel):0};
  const manufacturingReserve=supplyReserve(s,id);
  for(const [recipe,r] of Object.entries(RECIPES)){const target=manufacturingReserve[r.output];if(target)needs[recipe]=Math.max(needs[recipe]??0,target-n.stock[r.output]);}
  // With only four or five labour, continually replacing construction materials
@@ -110,7 +123,7 @@ export function planEconomy(original,id,apply){
  // Rebuild industrial buffers: bronze needs both ores; Coal Mining enables
  // a coal supply for trade before domestic Steel Making is available. Food/construction retain
  // their higher urgency through score(). These are AI targets, not yield rules.
- const target={grain:diet.grain+2,meat:diet.protein+2,timber:4,iron:4,wool:4,horses:1,copper:2,tin:2,coal:n.known.includes('29')?2:0};
+ const target={grain:diet.grain+p.foodSurplus,meat:diet.protein+p.foodSurplus,timber:p.timberTarget,iron:p.ironTarget,wool:p.woolTarget,horses:1,copper:2,tin:2,coal:n.known.includes('29')?2:0};
  const skilled=workforceDemand(s,id);
  for(const [type,[good,raw]] of Object.entries(WORKFORCE_LUXURIES)){const tech={apprentice:'23',journeyman:'42',master:'62'}[type];target[raw]=nation().known.includes(tech)?2*(skilled[good]+1):0;}
  const overseas=new Set(s.provinces.filter(p=>!p.old).map(p=>p.id));
@@ -122,7 +135,7 @@ export function planEconomy(original,id,apply){
   if(network.incoming.iron<1&&t.owner===id&&!(computer&&precious&&overseas.has(t.province)))return good==='iron'?100:good==='timber'&&network.incoming.timber<2?20:0;
   if(network.incoming.timber<2&&good==='timber')return 60;
   if(precious)return 30+RICHES[good]/10;
-  if(good==='grain'||good==='meat')return Math.max(0,target[good]-(good==='meat'?network.incoming.meat+network.incoming.fish:network.incoming.grain))*5;
+  if(good==='grain'||good==='meat')return Math.max(0,target[good]-(good==='meat'?network.incoming.meat+network.incoming.fish:network.incoming.grain))*5*p.foodWeight;
   return Math.max(0,(target[good]??0)-network.incoming[good])*3;
  };
  const ready=s.civilians.filter(c=>c.owner===id&&!c.order&&!c.sleep);
