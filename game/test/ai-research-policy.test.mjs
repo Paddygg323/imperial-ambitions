@@ -6,8 +6,8 @@ import {fundingStep} from '../research.mjs';
 const projects=['45','66','56'].map(tech=>({tech}));
 const minimum=Object.fromEntries(projects.map(({tech})=>[tech,fundingStep(tech)]));
 
-test('normal finances fund one step per project at every drive',()=>{
- for(const drive of [0,1,2])assert.deepEqual(aiResearchPlan(projects,{cash:7000,income:10000,established:true,drive}),{state:'normal',funding:minimum});
+test('normal finances fund the goal path and diffused projects, not side projects',()=>{
+ for(const drive of [0,1,2])assert.deepEqual(aiResearchPlan(projects,{cash:7000,income:10000,established:true,drive,goal:new Set(['45']),known:new Set(['56'])}),{state:'normal',funding:{45:minimum['45'],66:0,56:minimum['56']}});
 });
 
 test('tight finances prioritize known goal projects and preserve working cash',()=>{

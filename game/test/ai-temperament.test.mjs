@@ -33,11 +33,11 @@ test('older saves keep their temperaments when the turn seed changes',()=>{
  assert.deepEqual(NATIONS.map(id=>aiTemperament(s,id)),assignments);
 });
 
-test('before income is established, every power funds each project at the minimum step',()=>{
+test('before income is established, every power funds goal-path projects at the minimum step',()=>{
  const projects=[{tech:'14'},{tech:'16'},{tech:'7'}];
  for(const drive of [0,1,2]){
-  const funding=aiResearchFunding(projects,{cash:12000,drive,goal:new Set(['16'])});
-  for(const {tech} of projects)assert.equal(funding[tech],fundingStep(tech));
+  const funding=aiResearchFunding(projects,{cash:12000,drive,goal:new Set(['16','7'])});
+  assert.deepEqual(funding,{'14':0,'16':fundingStep('16'),'7':fundingStep('7')});
  }
  // Tight cash funds only technologies other powers know, goal path first.
  assert.deepEqual(aiResearchFunding(projects,{cash:AI_RESEARCH_POLICY.workingCash+100,drive:0,goal:new Set(['7']),known:new Set(['7','14'])}),{'14':0,'16':0,'7':100});

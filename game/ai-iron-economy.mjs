@@ -1,6 +1,7 @@
 import {aiPolicy} from './ai-policy.mjs';
 import {transport} from './economy.mjs';
 import {spendableCash} from './finance.mjs';
+import {timberPurchaseTarget} from './ai-timber-strategy.mjs';
 
 export function wantsIron(s,id,incoming=transport(s,id).incoming,policy=aiPolicy(s,id)){
  // Enough iron in the warehouse for ten cast iron: let production catch up.
@@ -17,7 +18,7 @@ export function aiPurchaseQuantity(s,id,offer){
  if(offer.good==='iron'&&wantsIron(s,id)){
   return Math.min(offer.maximum,Math.max(0,Math.floor((spendableCash(n)-2000)/offer.price)));
  }
- const desired=['lumber','castIron','fabric'].includes(offer.good)?10:6;
+ const desired=timberPurchaseTarget(s,id,offer.good)??(['lumber','castIron','fabric'].includes(offer.good)?10:6);
  const inTransit=(s.market.inTransit??[]).filter(c=>c.buyer===id&&c.good===offer.good).reduce((sum,c)=>sum+c.quantity,0);
  return Math.min(offer.maximum,Math.max(0,desired-n.stock[offer.good]-inTransit));
 }

@@ -35,7 +35,9 @@ export function nextResearchGoal(s,id){
   if(!firstUpgradeKnown&&candidates[0]?.era===2)return candidates[0].t.id;
   return '59';
  }
- if(needsRoads)return candidates[0]?.t.id??'45';
+ // Horse Artillery without Road Construction cannot start an Old World war:
+ // roads come next, before further unit upgrades.
+ if(needsRoads)return '45';
  if(candidates[0]?.era===2)return candidates[0].t.id;
  for(const goal of ['56','66'])if(!n.known.includes(goal))return goal;
  return candidates[0]?.t.id??availableTech(n)[0]?.id??null;

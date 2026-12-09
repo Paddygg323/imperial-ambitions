@@ -24,6 +24,7 @@ import {TRADE_GOODS,INITIAL_PRICES} from './trade.mjs';
 import {garrisonReserve} from './ai-military.mjs';
 import {aiPolicy} from './ai-policy.mjs';
 import {constructionTargets,wantsIron} from './ai-iron-economy.mjs';
+import {timberPurchaseTarget,lumberTraders,TIMBER_POLICY} from './ai-timber-strategy.mjs';
 
 function supplyReserve(s,id){const r=garrisonReserve(s,id);for(const [g,q] of Object.entries(workforceLuxuryTargets(s,id,transport(s,id))))r[g]=Math.max(r[g]??0,2*q);for(const extra of [merchantReserve(s,id),armyUpgradeReserve(s,id)])for(const [g,q] of Object.entries(extra))r[g]=Math.max(r[g]??0,q);return r;}
 export function planEconomy(original,id,apply){
@@ -76,7 +77,10 @@ export function planEconomy(original,id,apply){
  }
  for(let pass=0;pass<8;pass++)for(const [recipe,need] of Object.entries(needs))if(nation().orders.production[recipe]<need){const b=productionBudget(nation());if(b.remaining>=2&&Object.entries(RECIPES[recipe].input).every(([g,q])=>b.stock[g]>=q))act({type:'production',recipe,quantity:nation().orders.production[recipe]+1});}
  if(!isHuman(s,id)){
-  const extra=exportProduction(nation(),{cargo:transport(s,id).cargoFree,prices:{...INITIAL_PRICES,...s.prices},reserve:exportReserve(nation(),supplyReserve(s,id))});
+  const exportStock=exportReserve(nation(),supplyReserve(s,id));
+  // Lumber traders mill the timber they buy rather than warehousing it.
+  if(lumberTraders(s).has(id))exportStock.timber=Math.min(exportStock.timber,TIMBER_POLICY.traderReserve);
+  const extra=exportProduction(nation(),{cargo:transport(s,id).cargoFree,prices:{...INITIAL_PRICES,...s.prices},reserve:exportStock});
   for(const [recipe,quantity] of Object.entries(extra))act({type:'production',recipe,quantity:nation().orders.production[recipe]+quantity});
  }
  if(!isHuman(s,id)){const goal=nextResearchGoal(s,id);if(goal!==nation().goal)act({type:'researchGoal',tech:goal});}
@@ -119,7 +123,11 @@ export function planEconomy(original,id,apply){
     if(b.stock.copper>0||incoming.copper>0)bids.push('tin');
    }
    if(nation().known.includes('66')&&b.stock.steel<Math.max(8,earmarked.steel??0)&&(b.stock.iron>0||incoming.iron>0))bids.push('coal');
-   for(const good of bids)if(b.stock[good]<4||good==='iron'&&buyIron)act({type:'tradeOrder',good,bid:true});
+   for(const good of bids){
+    // Timber and lumber follow the power's timber strategy (ai-timber-strategy).
+    const wood=timberPurchaseTarget(s,id,good);
+    if(wood!==null?b.stock[good]<wood:b.stock[good]<4||good==='iron'&&buyIron)act({type:'tradeOrder',good,bid:true});
+   }
   }
  }
  // Original515c1e..515caa completes economic orders before civilian planning.
@@ -153,7 +161,7 @@ export function planEconomy(original,id,apply){
   if(good==='iron'&&iron<2)return 4;
   if(good==='wool'&&iron>=2&&network.incoming.wool<p.woolTarget)return 3;
   if(good==='iron'&&iron<p.ironTarget)return 2;
-  if(good==='timber'&&network.incoming.timber<2)return 1;
+  if(good==='timber'&&network.incoming.timber<p.timberTarget)return 1;
   return 0;
  };
  // Until a couple of iron arrive, keep enough construction metal for the iron

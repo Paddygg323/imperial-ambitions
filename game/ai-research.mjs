@@ -34,7 +34,9 @@ export function aiResearchPlan(projects,{cash,income=0,established=false,drive=1
  let limit=Math.max(0,Math.floor(cash-P.leadCash));
  if(lead)fund(lead);
  limit=Math.max(available,spent);
- for(const p of ordered)if(p!==lead&&(state!=='tight'||known.has(p.tech)))fund(p);
+ // Research was the AI's largest expense: one step on every open project. Fund
+ // the goal path and diffused technologies; side projects only when plentiful.
+ for(const p of ordered)if(p!==lead&&(state==='plentiful'||known.has(p.tech)||state==='normal'&&goal.has(p.tech)))fund(p);
  if(state==='plentiful'){
   limit=Math.min(available,Math.max(spent,Math.floor(income*P.incomeShare+Math.max(0,cash-P.reserve)/20)));
   const key=projects.find(p=>goal.has(p.tech));
