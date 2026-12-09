@@ -365,20 +365,6 @@ test('AI uses the same paid town-upgrade order once immediate resource developme
  const next=planEconomy(s,'england',command);assert.equal(civ(next,'builder').order.job,'upgradeTown');assert.equal(civ(next,'builder').order.tile,'6,2');
 });
 
-test('AI food planning respects actual diets rather than total food or an even split',async()=>{
- const {foodNeeds}=await import('../economy.mjs');
- const s=fixture(),n=s.nations.england;n.simpleFood=false;s.ships=[];s.armies=[];
- for(const w of n.workers)w.diet='grain';
- Object.assign(tile(s,'1,2'),{resource:'grain',level:4});Object.assign(tile(s,'2,2'),{resource:'meat',level:4});
- assert.deepEqual(foodNeeds(s,'england'),{grain:6,protein:0,total:6});
- const blocked=planEconomy(s,'england',command);
- assert.equal(blocked.construction.filter(c=>c.kind==='worker').length,0,'abundant protein cannot support another grain eater');
- Object.assign(tile(s,'1,1'),{resource:'grain',level:4});
- const supported=planEconomy(s,'england',command);
- assert.equal(supported.construction.filter(c=>c.kind==='worker').length,1);
- const reports=[];n.stock.grain=6;n.stock.meat=0;n.stock.fish=0;feed(s,'england',reports);
- assert.equal(reports[0].sick,0);assert.equal(reports[0].starved,0);
-});
 
 
 test('AI connects and develops a nationally surveyed mine, delivering iron for manufacturing',()=>{

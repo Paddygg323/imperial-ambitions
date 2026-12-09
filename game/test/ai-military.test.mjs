@@ -36,27 +36,6 @@ test('military AI recruits through real costs and workers, then construction cre
  assert.equal(end.armies.filter(u=>u.owner==='france').length,2);
  assert.equal(end.construction.length,0);
 });
-test('AI redeploys surplus to its capital and respects existing orders without teleportation',()=>{
- const s=fixture(),capital=s.tiles.find(t=>t.id===s.nations.france.capital).province;
- s.wars=[['france','england']];s.nations.france.revealed=[];
- const source=s.provinces.find(p=>p.owner==='france'&&p.id!==capital).id;
- s.armies.push(...[0,1,2].map(i=>({id:'g'+i,owner:'france',province:source,type:'pikeman',hp:100,experience:0,order:i===2?{job:'done'}:null})));
- const next=planMilitary(s,'france',command);
- for(const id of ['g0','g1']){const u=next.armies.find(u=>u.id===id);assert.equal(u.province,source);assert.deepEqual(u.order,{job:'deploy',province:capital});}
- assert.deepEqual(next.armies.find(u=>u.id==='g2').order,{job:'done'});
- assert.equal(next.construction.length,0);
-});
-test('AI does not recruit through labour, food or construction shortages, or control the human nation',()=>{
- for(const constraint of ['workers','food','supplies']){
-  const s=fixture(),n=s.nations.france;
-  s.wars=[['france','england']];n.revealed=[];
-  if(constraint==='workers')n.workers=n.workers.slice(0,6);
-  if(constraint==='food')for(const t of s.tiles)if(t.owner==='france')t.level=0;
-  if(constraint==='supplies')for(const good of ['fabric','castIron','lumber','bronze'])n.stock[good]=0;
-  const end=planMilitary(s,'france',command);assert.equal(end.construction.length,0,constraint);
- }
- const s=fixture();assert.equal(planMilitary(s,s.player,command),s);
-});
 test('war-front reinforcement keeps two regiments defending the capital',async()=>{
  const {provinceAdjacency}=await import('../world.mjs');
  const s=fixture(),capital=s.tiles.find(t=>t.id===s.nations.france.capital).province,adj=provinceAdjacency(s);

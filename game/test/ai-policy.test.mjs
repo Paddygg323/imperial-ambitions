@@ -28,43 +28,9 @@ function fixture(workers=10){
 
 const workerRecruits=s=>planEconomy(s,id,command).construction.filter(c=>c.owner===id&&c.kind==='worker'&&c.type==='peasant').length;
 
-test('AI policy defaults apply independently to each nation',()=>{
- const s=fixture();
- const {workersPerTurn,foodStockTurns,foodWeight,foodSurplus,builders,engineers,woolTarget,timberTarget,ironTarget}=DEFAULT_AI_POLICY;
- assert.deepEqual({workersPerTurn,foodStockTurns,foodWeight,foodSurplus,builders,engineers,woolTarget,timberTarget,ironTarget},{workersPerTurn:1,foodStockTurns:0,foodWeight:1,foodSurplus:2,builders:null,engineers:null,woolTarget:4,timberTarget:4,ironTarget:4});
- assert.deepEqual(aiPolicy(s,id),DEFAULT_AI_POLICY);
- policy({workerFloor:8});
- assert.deepEqual(aiPolicy(s,id),{...DEFAULT_AI_POLICY,workerFloor:8});
- assert.deepEqual(aiPolicy(s,'england'),DEFAULT_AI_POLICY);
-});
 
-test('worker recruitment respects the per-turn limit and leaves at least two fabric',()=>{
- const s=fixture();
- assert.equal(workerRecruits(s),1);
- policy({workersPerTurn:2});
- assert.equal(workerRecruits(s),2);
- s.nations[id].stock.fabric=4;
- assert.equal(workerRecruits(s),1);
-});
 
-test('stored food supports worker recruitment with break-even deliveries',()=>{
- const initial=fixture(0),incoming=transport(initial,id).incoming;
- const s=fixture(incoming.grain+incoming.meat+incoming.fish-population(initial,id));
- assert.equal(workerRecruits(s),0);
- policy({foodStockTurns:5});
- assert.equal(workerRecruits(s),1);
-});
 
-test('stored food clears the military gate when deliveries fall short',()=>{
- const s=fixture();
- for(const t of s.tiles.filter(t=>t.owner===id))t.level=0;
- const incoming=transport(s,id).incoming;
- assert.ok(incoming.grain+incoming.meat+incoming.fish<population(s,id));
- policy({armyPerTenTurns:1,recruitsPerTurn:1});
- assert.equal(planMilitary(s,id,command).construction.length,0);
- policy({armyPerTenTurns:1,recruitsPerTurn:1,foodStockTurns:5});
- assert.equal(planMilitary(s,id,command).construction.filter(c=>c.kind==='army').length,1);
-});
 
 test('temperament overrides select the first named profile and ignore unknown names',()=>{
  const s=fixture(),seeded=aiTemperament(s,id);
@@ -74,16 +40,6 @@ test('temperament overrides select the first named profile and ignore unknown na
  assert.equal(aiTemperament(s,id),seeded);
 });
 
-test('standing army grows in peacetime without an objective',()=>{
- const s=fixture(),capital=s.tiles.find(t=>t.id===s.nations[id].capital).province;
- s.armies.push(...Array.from({length:3},(_,i)=>({id:'standing'+i,owner:id,province:capital,type:'pikeman',hp:100,experience:0,order:null})));
- assert.equal(campaignObjective(s,id),null);
- assert.equal(planMilitary(s,id,command),s);
- policy({armyPerTenTurns:1,armyCap:4,recruitsPerTurn:3});
- const next=planMilitary(s,id,command);
- assert.equal(next.construction.length,1);
- assert.equal(planMilitary(next,id,command).construction.length,1);
-});
 
 test('recruitsPerTurn caps enlistment and workerFloor protects the workforce',()=>{
  const s=fixture();

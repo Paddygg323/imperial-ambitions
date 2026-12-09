@@ -3,7 +3,8 @@ import {transport} from './economy.mjs';
 import {spendableCash} from './finance.mjs';
 
 export function wantsIron(s,id,incoming=transport(s,id).incoming,policy=aiPolicy(s,id)){
- return s.nations[id].cash>500&&(incoming.iron<policy.ironTarget||s.turn<=20);
+ // Enough iron in the warehouse for ten cast iron: let production catch up.
+ return s.nations[id].cash>500&&s.nations[id].stock.iron<20&&(incoming.iron<policy.ironTarget||s.turn<=20);
 }
 
 function ironQuantity(shipments,id){

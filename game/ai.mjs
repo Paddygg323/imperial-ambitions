@@ -136,12 +136,35 @@ export function planEconomy(original,id,apply){
  for(const [type,[good,raw]] of Object.entries(WORKFORCE_LUXURIES)){const tech={apprentice:'23',journeyman:'42',master:'62'}[type];target[raw]=nation().known.includes(tech)?2*(skilled[good]+1):0;}
  const overseas=new Set(s.provinces.filter(p=>!p.old).map(p=>p.id));
  // ai-temperaments revision 3 (owner direction): iron first — 4 iron a turn for 1 engineer and 2 builders; buy iron early; wool after a couple of iron.
+ // Growth chain (owner: "workers come from food and fabric, prioritise wool
+ // after iron"): feed the population, then a couple of iron, then wool for one
+ // new worker a turn (2 fabric = 4 wool), then iron up to the medium-term goal.
  const ironFirst=computer&&network.incoming.iron<p.ironTarget;
- const woolPriority=computer&&network.incoming.iron>=2&&network.incoming.wool<2;
  const incomingFood={grain:network.incoming.grain,meat:network.incoming.meat+network.incoming.fish};
  const foodEmergency=good=>good==='grain'||good==='meat'
   ?n.simpleFood?incomingFood.grain+incomingFood.meat<diet.total:incomingFood[good]<(good==='grain'?diet.grain:diet.protein)
   :false;
+ // Owner: develop the homeland's iron first, then conquer the New World for more.
+ const homeIronLeft=s.tiles.some(t=>t.owner===id&&t.resource==='iron'&&!overseas.has(t.province)&&prospected(s,id,t)&&t.level<maxDevelopment(n,t));
+ const rank=t=>{
+  if(!computer||!t.resource)return 0;const good=t.resource,iron=network.incoming.iron;
+  if(good==='iron'&&homeIronLeft&&overseas.has(t.province))return 0;
+  if(foodEmergency(good))return 5;
+  if(good==='iron'&&iron<2)return 4;
+  if(good==='wool'&&iron>=2&&network.incoming.wool<p.woolTarget)return 3;
+  if(good==='iron'&&iron<p.ironTarget)return 2;
+  if(good==='timber'&&network.incoming.timber<2)return 1;
+  return 0;
+ };
+ // Until a couple of iron arrive, keep enough construction metal for the iron
+ // route (IRON_ROUTE_RESERVE each of lumber and cast iron); other projects may
+ // only spend what is above it.
+ const IRON_ROUTE_RESERVE=3;
+ const ironCritical=computer&&network.incoming.iron<2&&s.tiles.some(t=>t.owner===id&&t.resource==='iron'&&prospected(s,id,t)&&t.level<maxDevelopment(n,t));
+ // Owner: a homeland port only for fish, when food is short and no livestock or
+ // grain is left to develop at home.
+ const fishPort=computer&&(foodEmergency('grain')||foodEmergency('meat'))&&!s.tiles.some(t=>t.owner===id&&!overseas.has(t.province)&&(t.resource==='grain'||t.resource==='meat')&&prospected(s,id,t)&&t.level<maxDevelopment(n,t));
+ const spare=cost=>['lumber','castIron'].every(g=>nation().stock[g]-cost>=IRON_ROUTE_RESERVE);
  const score=t=>{
   if(!t.resource)return 0;const good=t.resource;
   const precious=RICHES[good]&&good!=='spices';
@@ -151,19 +174,14 @@ export function planEconomy(original,id,apply){
   if(network.incoming.iron<1&&t.owner===id&&!(computer&&precious&&overseas.has(t.province)))return good==='iron'?100:good==='timber'&&network.incoming.timber<2?20:0;
   if(network.incoming.timber<2&&good==='timber')return 60;
   if(precious)return 30+RICHES[good]/10;
-  if(woolPriority&&good==='wool')return 50;
-  if(good==='grain'||good==='meat'){
-   const value=Math.max(0,target[good]-incomingFood[good])*5*p.foodWeight;
-   return woolPriority?(foodEmergency(good)?Math.max(51,value):Math.min(49,value)):value;
-  }
-  const value=Math.max(0,(target[good]??0)-network.incoming[good])*3;
-  return woolPriority?Math.min(49,value):value;
+  if(good==='grain'||good==='meat')return Math.max(0,target[good]-incomingFood[good])*5*p.foodWeight+(rank(t)?1:0);
+  return Math.max(0,(target[good]??0)-network.incoming[good])*3+(rank(t)?1:0);
  };
  const ready=s.civilians.filter(c=>c.owner===id&&!c.order&&!c.sleep);
  let portReserve;
  // Give a mine's port first claim on construction materials.
  for(const unit of ready.filter(c=>c.type==='engineer')){
-  const {order,portReserve:goods}=infrastructurePlan(s,id,unit,score,ironFirst);
+  const {order,portReserve:goods}=infrastructurePlan(s,id,unit,score,computer&&rank,ironCritical&&!spare(5),fishPort);
   if(goods&&order?.job!=='port')portReserve=goods;
   if(order)act(order);
  }
@@ -178,10 +196,8 @@ export function planEconomy(original,id,apply){
    const candidates=s.tiles.filter(t=>(t.owner===id||foreign(t))&&prospected(s,id,t)&&t.resource&&t.level<maxDevelopment(nation(),t)&&(foreign(t)||network.land.has(t.id)||network.sea.has(t.id)||!computer&&network.incoming.iron<1&&t.resource==='iron'))
     .map(t=>{
      const value=score(t)/(1+t.level*2)/(1+(foreign(t)?0:distance(t))*2);
-     const priority=ironFirst&&t.resource==='iron';
-     const floor=woolPriority?(foodEmergency(t.resource)?51:t.resource==='wool'?50:0):0;
-     return {t,priority,score:Math.max(floor,value)};
-    }).filter(v=>v.score>0)
+     return {t,priority:rank(t),score:value};
+    }).filter(v=>v.score>0&&(!ironCritical||v.priority>=4||spare(DEVELOPMENT_COST[v.t.level+1])))
     .sort((a,b)=>b.priority-a.priority||b.score-a.score);
    for(const {t} of candidates){
     if(portReserve&&Object.entries(portReserve).some(([good,cost])=>nation().stock[good]<cost+DEVELOPMENT_COST[t.level+1]))continue;

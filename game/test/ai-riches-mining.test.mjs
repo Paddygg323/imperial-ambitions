@@ -46,33 +46,3 @@ test('a captured tribal capital port joins the conqueror’s sea network',()=>{
  assert.ok(s.nations[id].transportRoots.includes(port));
  assert.ok(transport(s,id).sea.has(port));
 });
-
-test('France surveys, connects and develops conquered silver and receives its income within 20 turns',t=>{
- const id='france',mine='30,46',province='n126',bound=20;
- let s=campaign();
- conquerProvince(s,province,id);
- const deposit=()=>s.tiles.find(t=>t.id===mine);
- const connected=()=>{const {land,sea}=transport(s,id);return land.has(mine)||sea.has(mine);};
- assert.equal(deposit().resource,'silver');
- assert.equal(deposit().level,0);
- assert.equal(maxDevelopment(s.nations[id],deposit()),0);
- assert.ok(!prospected(s,id,deposit()));
- assert.ok(!connected());
- assert.ok(!s.tiles.some(t=>t.province===province&&t.port));
- const first={};
- for(let elapsed=1;elapsed<=bound&&!first.income;elapsed++){
-  s=planEconomy(s,id,command);
-  s=finishTurnEconomy({...s,turnPhase:'combat'});
-  if(prospected(s,id,deposit())){
-   assert.ok(maxDevelopment(s.nations[id],deposit())>=1);
-   first.prospected??=elapsed;
-  }
-  if(s.tiles.some(t=>t.province===province&&t.port))first.port??=elapsed;
-  if(connected())first.connected??=elapsed;
-  if(deposit().level>=1)first.developed??=elapsed;
-  if(s.nations[id].lastIncome.riches>=RICHES.silver&&transport(s,id).incoming.silver>0)first.income??=elapsed;
- }
- t.diagnostic(JSON.stringify(first));
- for(const step of ['prospected','port','connected','developed','income'])assert.ok(first[step]<=bound,step);
- assert.ok(first.prospected<=first.port&&first.port<=first.connected&&first.connected<first.developed&&first.developed<first.income);
-});

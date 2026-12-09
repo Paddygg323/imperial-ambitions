@@ -2,6 +2,7 @@ import {worldIndex,nearby,prospected,visible} from './world.mjs';
 import {productionBudget,transport} from './economy.mjs';
 import {transportLink} from './transport-links.mjs';
 import {canBuildPort} from './port-construction.mjs';
+import {fishSources} from './fishing.mjs';
 import {canBuildForeignInfrastructure} from './land-purchase.mjs';
 import {isHuman} from './human-players.mjs';
 import {CONSTRUCTION,RICHES,maxDevelopment} from './rules.mjs';
@@ -58,7 +59,7 @@ function tribalRoadOrder(s,id,u,ix){
 export function infrastructureOrder(s,id,u,score){
  return infrastructurePlan(s,id,u,score).order;
 }
-export function infrastructurePlan(s,id,u,score,ironFirst=false){
+export function infrastructurePlan(s,id,u,score,rank=null,ironCritical=false,fishPort=false){
  if(u.owner!==id||u.type!=='engineer'||u.order||u.sleep)return {order:null};
  const n=s.nations[id],ix=worldIndex(s),net=transport(s,id),owned=s.tiles.filter(t=>t.owner===id&&visible(s,id,t));
  const roots=new Set(),walk=owned.filter(t=>t.id===n.capital||t.port);
@@ -68,21 +69,26 @@ export function infrastructurePlan(s,id,u,score,ironFirst=false){
  const connected=t=>net.land.has(t.id)||net.sea.has(t.id);
  const targets=owned.filter(t=>prospected(s,id,t)&&!connected(t));
  const values=new Map(targets.map(t=>[t.id,score(t)]));
- const ironPriority=new Map(targets.filter(t=>ironFirst&&t.resource==='iron'&&
-  (t.level>0||maxDevelopment(n,t)>0)).map(t=>[t.id,t.level>0?2:1]));
+ // Growth-chain rank from planEconomy; a developed but unconnected tile first.
+ const ironPriority=new Map(targets.filter(t=>rank&&rank(t)>0&&
+  (t.level>0||maxDevelopment(n,t)>0)).map(t=>[t.id,rank(t)+(t.level>0?.5:0)]));
  const overseas=new Set(isHuman(s,id)?[]:s.provinces.filter(p=>!p.old).map(p=>p.id));
  const riches=new Set(targets.filter(t=>values.get(t.id)>0&&overseas.has(t.province)&&RICHES[t.resource]>0&&t.resource!=='spices').map(t=>t.id));
  const seen=new Set(roots),queue=[...roots].map(key=>({t:ix.get(key),root:key,path:[]})),choices=[];
  while(queue.length){const at=queue.shift(),sites=[at.t,...nearby(at.t,ix)];
   const value=sites.reduce((v,q)=>v+(values.get(q.id)??0),0);
   if(value&&at.path.length)choices.push({score:value/at.path.length,root:at.root,path:at.path,riches:sites.some(t=>riches.has(t.id)),
-   iron:Math.max(...sites.map(t=>ironPriority.get(t.id)??0)),distance:at.path.length});
+   iron:Math.max(...sites.map(t=>ironPriority.get(t.id)??0)),cost:at.path.length});
   for(const q of nearby(at.t,ix))if(q.owner===id&&visible(s,id,q)&&!seen.has(q.id)){seen.add(q.id);queue.push({t:q,root:at.root,path:[...at.path,q.id]});}
  }
  const portGoods=CONSTRUCTION[21].goods;
  const affordable=Object.entries(portGoods).every(([good,cost])=>n.stock[good]>=cost);
  if(affordable||riches.size)for(const t of owned){
   if(seen.has(t.id)||t.port||!canBuildPort(s,t,ix))continue;
+  // Owner: ports are very expensive; homeland resources are joined to the capital
+  // by road. Computer powers build ports only in conquered New World provinces
+  // (the late-game homeland fishing port is handled below).
+  if(!isHuman(s,id)&&!overseas.has(t.province))continue;
   const component=new Set(),q=[{t,d:0}];let value=0,servesRiches=false,iron=0,distance=Infinity;
   while(q.length){const a=q.shift();if(component.has(a.t.id))continue;component.add(a.t.id);
    value+=(values.get(a.t.id)??0)/(1+a.d);
@@ -92,10 +98,23 @@ export function infrastructurePlan(s,id,u,score,ironFirst=false){
    for(const v of nearby(a.t,ix))if(v.owner===id&&visible(s,id,v)&&!component.has(v.id))q.push({t:v,d:a.d+1});
   }
   if(s.civilians.some(c=>c.order?.job==='port'&&component.has(c.order.tile)))continue;
-  if(value>0&&(affordable||servesRiches))choices.push({score:value/5,port:t.id,riches:servesRiches,iron,distance});
+  // A port costs five roads of construction metal.
+  if(value>0&&(affordable||servesRiches))choices.push({score:value/5,port:t.id,riches:servesRiches,iron,cost:5+Math.max(0,distance-1)});
  }
- choices.sort((a,b)=>Number(b.riches)-Number(a.riches)||b.iron-a.iron||(a.iron&&a.distance-b.distance)||b.score-a.score||String(a.port??a.root).localeCompare(String(b.port??b.root)));
- const c=choices[0];if(!c)return {order:tribalRoadOrder(s,id,u,ix)};
+ // Owner: the one homeland use of a port is fishing, late in the game, when the
+ // nation is short of food and has no livestock or grain left to develop.
+ if(fishPort&&affordable&&!isHuman(s,id)&&!s.civilians.some(c=>c.owner===id&&c.order?.job==='port')){
+  const fished=new Set();
+  for(const t of owned)if(t.port||t.id===n.capital)for(const key of fishSources(t,ix))fished.add(key);
+  for(const t of owned){
+   if(t.port||overseas.has(t.province)||!roots.has(t.id)||!canBuildPort(s,t,ix))continue;
+   const fish=fishSources(t,ix).filter(key=>!fished.has(key)).length;
+   if(fish>=2)choices.push({score:fish,port:t.id,riches:false,iron:0,cost:5,fish});
+  }
+ }
+ if(ironCritical)for(let i=choices.length-1;i>=0;i--)if(choices[i].iron<4)choices.splice(i,1);
+ choices.sort((a,b)=>Number(b.riches)-Number(a.riches)||b.iron-a.iron||(a.iron&&a.cost-b.cost)||b.score-a.score||String(a.port??a.root).localeCompare(String(b.port??b.root)));
+ const c=choices[0];if(!c)return {order:ironCritical?null:tribalRoadOrder(s,id,u,ix)};
  if(c.port){
   const order=u.tile===c.port&&!affordable?null:{type:'civilian',unit:u.id,job:u.tile===c.port?'port':'move',tile:c.port};
   return {order,portReserve:c.riches?portGoods:null};

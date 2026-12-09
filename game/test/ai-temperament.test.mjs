@@ -41,7 +41,9 @@ test('before income is established, every power funds each project at the minimu
  }
  // Tight cash funds only technologies other powers know, goal path first.
  assert.deepEqual(aiResearchFunding(projects,{cash:AI_RESEARCH_POLICY.workingCash+100,drive:0,goal:new Set(['7']),known:new Set(['7','14'])}),{'14':0,'16':0,'7':100});
- assert.deepEqual(aiResearchFunding(projects,{cash:AI_RESEARCH_POLICY.workingCash+100,drive:0,goal:new Set(['7'])}),{'14':0,'16':0,'7':0});
+ // The lead goal-path project keeps one step down to the smaller lead floor.
+ assert.deepEqual(aiResearchFunding(projects,{cash:AI_RESEARCH_POLICY.workingCash+100,drive:0,goal:new Set(['7'])}),{'14':0,'16':0,'7':100});
+ assert.deepEqual(aiResearchFunding(projects,{cash:AI_RESEARCH_POLICY.leadCash+99,drive:0,goal:new Set(['7'])}),{'14':0,'16':0,'7':0});
  // Working cash is never committed and credit is not cash.
  assert.deepEqual(aiResearchFunding(projects,{cash:AI_RESEARCH_POLICY.workingCash+50,drive:2}),{'14':0,'16':0,'7':0});
  assert.deepEqual(aiResearchFunding(projects,{cash:-500,drive:2}),{'14':0,'16':0,'7':0});
@@ -59,7 +61,7 @@ test('plentiful established finances speed one goal technology; drive only nudge
  const total=f=>Object.values(f).reduce((x,y)=>x+y,0);
  for(let cash=-1000;cash<=20000;cash+=731)for(const drive of [0,1,2]){
   const f=aiResearchFunding(projects,{cash,income:cash/3,established:cash>4000,drive,goal,known:new Set(['14'])});
-  assert.ok(total(f)<=Math.max(0,cash-AI_RESEARCH_POLICY.workingCash));
+  assert.ok(total(f)<=Math.max(0,cash-AI_RESEARCH_POLICY.leadCash));
   for(const [tech,q] of Object.entries(f))assert.equal(q%fundingStep(tech),0);
  }
 });

@@ -106,8 +106,10 @@ export function planMilitary(original,id,apply){
   const missingLine=tribal&&p.id===staging?line+guard(staging)-stationedHere.filter(u=>isCampaignLine(ARMY[u.type])).length-outgoing:0;
   return sum+Math.max(0,desired(p)-stationedHere.length-outgoing,missingLine);
  },0)-queuedCount;
- const growthTarget=Math.min(p.armyCap,STARTING_REGIMENTS+Math.floor(p.armyPerTenTurns*(s.turn??0)/10));
- const growthDeficit=p.armyPerTenTurns>0?Math.max(0,growthTarget-s.armies.filter(u=>u.owner===id&&u.hp>0).length-queuedCount):0;
+ // Standing army grows with the workforce (owner: computer powers recruit slightly
+ // faster than a good player, so wars find them ready). armyShare is the tunable ratio.
+ const growthTarget=Math.min(p.armyCap,STARTING_REGIMENTS+Math.max(Math.floor(p.armyPerTenTurns*(s.turn??0)/10),Math.floor(p.armyShare*s.nations[id].workers.length)));
+ const growthDeficit=p.armyPerTenTurns>0||p.armyShare>0?Math.max(0,growthTarget-s.armies.filter(u=>u.owner===id&&u.hp>0).length-queuedCount):0;
  const deficit=growthDeficit>0?Math.max(0,existingDeficit)+growthDeficit:existingDeficit;
  const readinessGun=campaignGun(s,id);
  if((deficit<=0&&!readinessGun)||p.recruitsPerTurn<=0)return s;

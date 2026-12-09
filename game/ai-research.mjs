@@ -16,7 +16,7 @@ export function researchBudget(projects,budget,goal=new Set()){
 // ai-temperaments revision 2: authored rebuild policy. Tight finances favour
 // diffusion, and plentiful finances accelerate one goal-path project.
 export const AI_RESEARCH_POLICY=Object.freeze({
- workingCash:2000,tight:3000,falling:6000,plentiful:10000,factor:[1.25,1,.8],incomeShare:.35,reserve:4000,maxSteps:3,
+ workingCash:2000,leadCash:1000,tight:3000,falling:6000,plentiful:10000,factor:[1.25,1,.8],incomeShare:.35,reserve:4000,maxSteps:3,
 });
 export function aiResearchPlan(projects,{cash,income=0,established=false,drive=1,goal=new Set(),known=new Set(),falling=false}){
  const P=AI_RESEARCH_POLICY;
@@ -27,8 +27,14 @@ export function aiResearchPlan(projects,{cash,income=0,established=false,drive=1
  const available=Math.max(0,Math.floor(cash-P.workingCash));
  let spent=0;
  const fund=p=>{const step=fundingStep(p.tech);if(step>0&&spent+step<=limit){funding[p.tech]+=step;spent+=step;}};
- let limit=available;
- for(const p of ordered)if(state!=='tight'||known.has(p.tech))fund(p);
+ // Tight finances favour diffusion, but the first goal-path project keeps one
+ // funding step down to a smaller cash floor: otherwise no power ever funds an
+ // undiscovered military goal such as Road Construction or Horse Artillery.
+ const lead=ordered.find(p=>goal.has(p.tech));
+ let limit=Math.max(0,Math.floor(cash-P.leadCash));
+ if(lead)fund(lead);
+ limit=Math.max(available,spent);
+ for(const p of ordered)if(p!==lead&&(state!=='tight'||known.has(p.tech)))fund(p);
  if(state==='plentiful'){
   limit=Math.min(available,Math.max(spent,Math.floor(income*P.incomeShare+Math.max(0,cash-P.reserve)/20)));
   const key=projects.find(p=>goal.has(p.tech));

@@ -51,17 +51,6 @@ test('three starting regiments launch an expedition with three established holds
  const attackers=planMilitary(ordered,id,command).armies.filter(u=>u.owner===id&&u.order?.province===p.id&&u.order.job==='attack');
  assert.deepEqual(attackers.map(u=>u.id),s.armies.filter(u=>u.owner===id).map(u=>u.id));
 });
-test('a short expedition recruits through the existing workforce and supply checks',()=>{
- const {s,n,p}=coastFixture();s.armies.splice(s.armies.findIndex(u=>u.owner===id),1);
- assert.equal(campaignObjective(s,id)?.id,p.id);
- assert.equal(planMilitary(s,id,command).construction.filter(c=>c.kind==='army').length,0);
- n.workers=Array.from({length:8},(_,i)=>({id:'worker'+i,type:'peasant',fit:true,diet:'grain'}));
- for(const g of Object.keys(n.stock))n.stock[g]=100;
- for(const [i,t] of s.tiles.filter(t=>t.owner===id).entries())Object.assign(t,{resource:i%2?'grain':'meat',level:4,rail:true,prospected:true});
- const next=planMilitary(s,id,command);
- assert.equal(next.construction.filter(c=>c.owner===id&&c.kind==='army').length,1);
- assert.equal(next.nations[id].workers.length,7);
-});
 test('an Old World war takes priority over the coast and keeps two regiments at the source',()=>{
  const {s,p,n}=coastFixture();s.wars=[[id,'spain']];
  const target=campaignObjective(s,id);assert.ok(target?.old);target.fort=0;

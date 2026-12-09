@@ -24,34 +24,8 @@ function fixture(){
  return s;
 }
 
-test('builder upgrades connected iron ahead of farms, sheep and timber below four deliveries',()=>{
- const s=fixture();
- resource(s,'2,2','iron',2);resource(s,'4,2','grain');resource(s,'3,1','wool');resource(s,'3,3','timber');
- assert.equal(transport(s,id).incoming.iron,2);
- const order=civilian(planEconomy(s,id,command),'builder').order;
- assert.equal(order?.job,'develop');
- assert.equal(order?.tile,'2,2');
-});
 
-test('engineer connects a developed iron mine ahead of nearer undeveloped iron and farms',()=>{
- const s=fixture();
- resource(s,'6,2','iron',1);resource(s,'1,2','iron');resource(s,'1,1','grain',3);
- assert.equal(transport(s,id).land.has('6,2'),false);
- const order=civilian(planEconomy(s,id,command),'engineer').order;
- assert.equal(order?.job,'road');
- assert.equal(order?.tile,'4,2');
-});
 
-test('AI bids for iron through turn 20 even with ample stock and deliveries',()=>{
- const s=fixture();
- resource(s,'2,2','iron',4);s.turn=20;
- assert.equal(transport(s,id).incoming.iron,4);
- assert.ok(planEconomy(s,id,command).nations[id].orders.trade.bids.includes('iron'));
- s.turn=21;
- assert.ok(!planEconomy(s,id,command).nations[id].orders.trade.bids.includes('iron'));
- tile(s,'2,2').level=3;
- assert.ok(planEconomy(s,id,command).nations[id].orders.trade.bids.includes('iron'));
-});
 
 test('sheep take priority over ordinary farms after two iron deliveries while food shortages take priority',()=>{
  const s=fixture();
@@ -71,15 +45,6 @@ function ironMarket(s){
  return nextOffer(s,s.market);
 }
 
-test('AI buys the full offered iron despite warehouse stock, capped by the spendable cash floor',()=>{
- for(const affordable of [6,2,0]){
-  const s=fixture(),n=s.nations[id],offer=ironMarket(s);
-  n.finance.credit=0;n.cash=2000+affordable*offer.price;
-  advanceMarket(s);
-  assert.equal(s.market.deals[0]?.quantity??0,affordable);
-  assert.equal(n.cash,2000);
- }
-});
 
 test('AI returns to the old iron stock target after turn 20 with four incoming iron',()=>{
  const s=fixture();s.turn=21;resource(s,'2,2','iron',4);

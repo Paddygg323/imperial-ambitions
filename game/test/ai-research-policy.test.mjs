@@ -14,7 +14,7 @@ test('tight finances prioritize known goal projects and preserve working cash',(
  const opts={cash:2000+minimum['66'],known:new Set(['45','66']),goal:new Set(['56','66'])};
  assert.deepEqual(aiResearchPlan(projects,opts),{state:'tight',funding:{45:0,66:minimum['66'],56:0}});
  assert.deepEqual(aiResearchFunding(projects,{...opts,cash:2999}),{45:minimum['45'],66:minimum['66'],56:0});
- assert.deepEqual(aiResearchFunding(projects,{...opts,cash:opts.cash-1})['66'],0);
+ assert.deepEqual(aiResearchFunding(projects,{...opts,cash:999+minimum['66']})['66'],0);
 });
 
 test('drive nudges the tight cash threshold',()=>{
@@ -31,4 +31,10 @@ test('falling income makes 5000 cash tight at normal drive',()=>{
  const opts={cash:5000,known:new Set(['45'])};
  assert.equal(aiResearchPlan(projects,opts).state,'normal');
  assert.deepEqual(aiResearchPlan(projects,{...opts,falling:true}),{state:'tight',funding:{45:minimum['45'],66:0,56:0}});
+});
+
+test('tight finances still fund one step of the first undiscovered goal project above the lead floor',()=>{
+ const opts={cash:1000+minimum['45'],goal:new Set(['45'])};
+ assert.deepEqual(aiResearchPlan(projects,opts),{state:'tight',funding:{45:minimum['45'],66:0,56:0}});
+ assert.deepEqual(aiResearchFunding(projects,{...opts,cash:opts.cash-1}),{45:0,66:0,56:0});
 });
