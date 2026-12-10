@@ -34,9 +34,35 @@ export function campaignObjective(s,id){
  if((s.wars??[]).some(pair=>pair.includes(id)&&s.provinces.some(p=>militaryController(s,p)===pair.find(x=>x!==id))))return null;
  // ai-temperaments revision 2 rebuild policy: revealed tribal coasts are
  // expedition opportunities from the start, independent of industrial growth.
+ // ai-temperaments revision 3: once ready for an Old World war (Road
+ // Construction, a Horse Artillery regiment and enough strength), a power turns
+ // to Europe after securing any missing skilled-workforce crop; until then, and
+ // when Europe offers no target, it takes tribal coasts.
+ const europe=()=>{
+ if(war==='never')return null;
+  const regiments=s.armies.filter(u=>u.owner===id&&u.hp>0);
+  const strength=n.workers.length+regiments.length;
+  // Military-minded powers can consider the same minor-first options sooner.
+  if(!n.known.includes('45')||strength<campaignStrength(s,id,war)||n.workers.length<6)return null;
+  if(!regiments.some(u=>ARMY[u.type]?.category===8&&ARMY[u.type].era>=2))return null;
+  const oldWorldTarget=p=>{
+   const controller=militaryController(s,p);
+   return oldWorld(p)&&s.nations[controller]?.alive!==false&&s.nations[p.owner]?.alive!==false;
+  };
+  let options=border.filter(oldWorldTarget);
+  if(!options.length)options=s.provinces.filter(p=>oldWorldTarget(p)&&militaryController(s,p)!==id&&knownCoasts.has(p.id));
+  // Prefer a compact neighbouring minor before opening a Great Power war.
+  const counts=Object.fromEntries([...new Set(options.map(p=>p.owner))].map(owner=>[owner,s.provinces.filter(p=>p.owner===owner).length]));
+  const ownerOrder=war==='great-power'?-1:1;
+  return options.sort((a,b)=>ownerOrder*(Number(!!s.nations[a.owner])-Number(!!s.nations[b.owner]))||counts[a.owner]-counts[b.owner]||(a.fort??0)-(b.fort??0)||a.id.localeCompare(b.id))[0]??null;
+ };
+ const regimentsNow=s.armies.filter(u=>u.owner===id&&u.hp>0);
+ const ready=war!=='never'&&n.known.includes('45')&&n.workers.length>=6&&n.workers.length+regimentsNow.length>=campaignStrength(s,id,war)&&regimentsNow.some(u=>ARMY[u.type]?.category===8&&ARMY[u.type].era>=2);
  if(!oldWorldWar(s,id)&&knownCoasts.size){
   const tribalCoasts=new Set((s.seas?.zones??[]).filter(z=>z.coast.some(tid=>revealed.has(tid))&&fleetRoute(s,id,'home',z.id)).flatMap(z=>z.coast.filter(tid=>revealed.has(tid)).map(tid=>tileIndex.get(tid)?.province)));
   const supply=overseasSupplyObjective(s,id,tribalCoasts);if(supply)return supply;
+  // A missing skilled-workforce crop comes first; then a ready power turns to Europe.
+  if(ready){const target=europe();if(target)return target;}
   const hint=newWorldHint(s,id);
   const hinted=hint?.purpose==='conquest'&&s.provinces.find(p=>p.id===hint.province);
   if(hinted&&militaryController(s,hinted)!==id){
@@ -46,22 +72,7 @@ export function campaignObjective(s,id){
   }
   const weakest=weakestTribalCoast(s,id,tribalCoasts);if(weakest)return weakest;
  }
- if(war==='never')return null;
- const regiments=s.armies.filter(u=>u.owner===id&&u.hp>0);
- const strength=n.workers.length+regiments.length;
- // Military-minded powers can consider the same minor-first options sooner.
- if(!n.known.includes('45')||strength<campaignStrength(s,id,war)||n.workers.length<6)return null;
- if(!regiments.some(u=>ARMY[u.type]?.category===8&&ARMY[u.type].era>=2))return null;
- const oldWorldTarget=p=>{
-  const controller=militaryController(s,p);
-  return oldWorld(p)&&s.nations[controller]?.alive!==false&&s.nations[p.owner]?.alive!==false;
- };
- let options=border.filter(oldWorldTarget);
- if(!options.length)options=s.provinces.filter(p=>oldWorldTarget(p)&&militaryController(s,p)!==id&&knownCoasts.has(p.id));
- // Prefer a compact neighbouring minor before opening a Great Power war.
- const counts=Object.fromEntries([...new Set(options.map(p=>p.owner))].map(owner=>[owner,s.provinces.filter(p=>p.owner===owner).length]));
- const ownerOrder=war==='great-power'?-1:1;
- return options.sort((a,b)=>ownerOrder*(Number(!!s.nations[a.owner])-Number(!!s.nations[b.owner]))||counts[a.owner]-counts[b.owner]||(a.fort??0)-(b.fort??0)||a.id.localeCompare(b.id))[0]??null;
+ return europe();
 }
 export function campaignStrength(s,id,war){
  return war==='early'?10:aiTemperament(s,id).military===1?12:14;

@@ -76,3 +76,20 @@ test('a charted riches hint outranks weaker tribal coasts until captured',()=>{
  hinted.owner=id;
  assert.equal(campaignObjective(s,id)?.id,other.province);
 });
+
+test('a power ready for an Old World war turns to Europe while tribal coasts remain in view',()=>{
+ const s=createGame(),id='france',n=s.nations[id];
+ s.armies=s.armies.filter(u=>u.owner!==id);s.wars=[];
+ n.known=['45'];n.cash=10000;
+ n.workers=Array.from({length:12},(_,i)=>({id:'w'+i,type:'peasant',fit:true,diet:'grain'}));
+ n.seenSea=s.seas.zones.map(z=>z.id);
+ n.revealed=s.tiles.filter(t=>s.seas.zones.some(z=>z.coast.includes(t.id))||s.provinces.find(p=>p.id===t.province)?.old).map(t=>t.id);
+ const capital=s.tiles.find(t=>t.id===n.capital).province;
+ const regiment=(type,i)=>({id:'r'+i,owner:id,province:capital,type,hp:100,experience:0,order:null});
+ s.armies.push(...['musketeer','musketeer','musketeer'].map(regiment));
+ const before=campaignObjective(s,id);
+ assert.ok(before&&!before.old,'without Horse Artillery the target is a tribal coast');
+ s.armies.push(regiment('horseArtillery',9));
+ const after=campaignObjective(s,id);
+ assert.ok(after&&(after.old||!!s.nations[after.owner]),'with roads, strength and Horse Artillery the target is in the Old World');
+});
