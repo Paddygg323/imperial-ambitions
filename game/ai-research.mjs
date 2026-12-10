@@ -16,7 +16,7 @@ export function researchBudget(projects,budget,goal=new Set()){
 // ai-temperaments revision 2: authored rebuild policy. Tight finances favour
 // diffusion, and plentiful finances accelerate one goal-path project.
 export const AI_RESEARCH_POLICY=Object.freeze({
- workingCash:2000,leadCash:1000,tight:3000,falling:6000,plentiful:10000,factor:[1.25,1,.8],incomeShare:.35,reserve:4000,maxSteps:3,
+ workingCash:2000,leadCash:1000,tight:3000,falling:6000,plentiful:10000,factor:[1.25,1,.8],incomeShare:.35,reserve:4000,drawdown:10,maxSteps:6,
 });
 export function aiResearchPlan(projects,{cash,income=0,established=false,drive=1,goal=new Set(),known=new Set(),falling=false}){
  const P=AI_RESEARCH_POLICY;
@@ -38,9 +38,12 @@ export function aiResearchPlan(projects,{cash,income=0,established=false,drive=1
  // the goal path and diffused technologies; side projects only when plentiful.
  for(const p of ordered)if(p!==lead&&(state==='plentiful'||known.has(p.tech)||state==='normal'&&goal.has(p.tech)))fund(p);
  if(state==='plentiful'){
-  limit=Math.min(available,Math.max(spent,Math.floor(income*P.incomeShare+Math.max(0,cash-P.reserve)/20)));
+  limit=Math.min(available,Math.max(spent,Math.floor(income*P.incomeShare+Math.max(0,cash-P.reserve)/P.drawdown)));
   const key=projects.find(p=>goal.has(p.tech));
   if(key&&funding[key.tech]>0)for(let level=2;level<=P.maxSteps;level++)fund(key);
+  // Owner, 10 December: once cash piles up, technology is its real use. Raise
+  // every open project, goal path first, a step at a time.
+  for(let level=2;level<=P.maxSteps;level++)for(const p of ordered)if(funding[p.tech]>0&&funding[p.tech]<level*fundingStep(p.tech))fund(p);
  }
  return {state,funding};
 }

@@ -54,7 +54,13 @@ import {TRADE_GOODS,INITIAL_PRICES,tradeOrders,nextOffer} from './trade.mjs';
 import {visible,prospected,neighbourIds} from './world.mjs';
 import {fleetMoves,shipSea,blockadeTarget} from './navy.mjs';
 import {createMap} from './map.mjs';
+import {setAiPolicyOverrides} from './ai-policy.mjs';
 const $=id=>document.getElementById(id), esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Local playtests only: per-power computer strategies kept in this browser.
+// Overrides stay in memory; they are never saved or sent to multiplayer.
+try{const policies=JSON.parse(localStorage.getItem('imperial-ambitions-ai-policies')??'null');if(policies&&typeof policies==='object')setAiPolicyOverrides(policies);}catch{}
+// A local recorder address (playtest analysis) receives a copy of each solo autosave.
+let turnRecorder=null;try{turnRecorder=localStorage.getItem('imperial-ambitions-turn-recorder');}catch{}
 let state=createGame({transportModel:'ports'}),selected=null,civilian=null,fleetSelection=[],armySelection=[],currentPanel=null,industryTab='production',researchView='available',researchCategory='Show all',researchQuery='',researchLeaf='catalogue',messageTimer;
 const storage=campaignStorage(localStorage,window.AndroidGame),storedCampaign=readStoredCampaign(storage,SAVE,loadGame);
 if(storedCampaign.state)state=storedCampaign.state;
@@ -63,7 +69,7 @@ const nation=()=>state.nations[state.player];
 const button=(label,action,args={},disabled=false,pressed=null)=>`<button data-action="${action}" data-args="${esc(JSON.stringify(args))}" ${disabled?'disabled':''} ${pressed===null?'':`aria-pressed="${pressed}"`}>${esc(label)}</button>`;
 const qty=(value,action,args={},maximum=Infinity)=>`<div class="numbers">${button('−',action,{...args,value:value-1},value===0)}<b>${value}</b>${button('+',action,{...args,value:value+1},value>=maximum)}</div>`;
 function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(messageTimer);messageTimer=setTimeout(()=>$('toast').hidden=true,5000);}
-function persist(){if(multiplayer?.active)return true;if(storedCampaign.failure||!campaignEntered)return false;try{storage.setItem(SAVE,saveGame(state));soloAvailable=true;return true;}catch(e){toast('Save failed: '+e.message);return false;}}
+function persist(){if(multiplayer?.active)return true;if(storedCampaign.failure||!campaignEntered)return false;try{const raw=saveGame(state);storage.setItem(SAVE,raw);if(turnRecorder)fetch(turnRecorder,{method:'POST',body:raw}).catch(()=>{});soloAvailable=true;return true;}catch(e){toast('Save failed: '+e.message);return false;}}
 function exportFile(json,name){if(window.AndroidGame?.exportSave){window.AndroidGame.exportSave(json,name);return;}const url=URL.createObjectURL(new Blob([json],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 let lastMapOrder=null;
 const attackConfirmation=createAttackConfirmation();

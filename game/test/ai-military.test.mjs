@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {createGame,command,resolveTurn,saveGame,loadGame} from '../engine.mjs';
 import {planMilitary,garrisonReserve,standingArmyDeficit} from '../ai-military.mjs';
 import {setAiPolicyOverrides} from '../ai-policy.mjs';
-import {ARMY} from '../rules.mjs';
+import {ARMY,goalPath} from '../rules.mjs';
+// Owner, 10 December: forts fall to three mobile guns (Horse Artillery, tech 59) and a firearm.
+const mobileGuns=s=>{const n=s.nations.france;n.known=[...new Set([...n.known,...goalPath('59')])];return s;};
 function fixture(){
  const s=createGame({simpleFood:true}),n=s.nations.france;
  s.armies=s.armies.filter(u=>u.owner!=='france');s.construction=[];
@@ -73,11 +75,11 @@ test('AI cannot attack nations at peace or initiate an unsupported siege',()=>{
 });
 test('fortified frontier triggers paid artillery recruitment and reserves its materials',()=>{
  const s=fixture();s.wars=[['france','spain']];
- // Culverins (range 5) cannot pass the fort check, so Siege Engineering supplies the guns.
- s.nations.france.known.push('53');
- assert.ok(garrisonReserve(s,'france').bronze>=ARMY.royalArtillery.cost.goods.bronze);
+ // Only mobile guns take forts: Horse Artillery supplies them.
+ mobileGuns(s);
+ assert.ok(garrisonReserve(s,'france').bronze>=ARMY.horseArtillery.cost.goods.bronze);
  const end=planMilitary(s,'france',command),orders=end.construction.filter(c=>c.owner==='france'&&c.kind==='army');
- assert.equal(orders.length,2);assert.ok(orders.every(c=>ARMY[c.type].category>=8));
+ assert.equal(orders.length,2);assert.ok(orders.every(c=>ARMY[c.type].category===8));
  assert.equal(end.nations.france.workers.length,8);
  assert.equal(end.nations.france.stock.bronze,s.nations.france.stock.bronze-orders.reduce((q,c)=>q+(ARMY[c.type].cost.goods.bronze??0),0));
 });
@@ -87,7 +89,7 @@ test('AI stages guns even behind an infantry-filled frontier and retains home de
  const staging=owned.filter(p=>adj[p.id].has(target.id)).sort((a,b)=>a.id.localeCompare(b.id))[0].id;
  const capital=s.tiles.find(t=>t.id===s.nations.france.capital).province;assert.notEqual(capital,staging);
  for(const p of owned)for(let i=0;i<(p.id===staging?8:2);i++)s.armies.push({id:p.id+'-'+i,owner:'france',province:p.id,type:'pikeman',hp:100,experience:0,order:null});
- s.nations.france.known.push('53');for(let i=0;i<2;i++)s.armies.push({id:'gun'+i,owner:'france',province:capital,type:'royalArtillery',hp:100,experience:0,order:null});
+ mobileGuns(s);for(let i=0;i<3;i++)s.armies.push({id:'gun'+i,owner:'france',province:capital,type:'horseArtillery',hp:100,experience:0,order:null});
  const end=planMilitary(s,'france',command);
  for(const u of end.armies.filter(u=>u.id.startsWith('gun')))assert.deepEqual(u.order,{job:'deploy',province:staging});
  assert.equal(end.armies.filter(u=>u.province===capital&&!u.order).length,2);
@@ -95,10 +97,10 @@ test('AI stages guns even behind an infantry-filled frontier and retains home de
 });
 test('prepared AI siege resolves through tactical actions rather than immediate ownership change',async(t)=>{
  const {startLandBattle,commandLandBattle,finishLandBattle}=await import('../campaign-battle.mjs');const {chooseBattleAction}=await import('../battle-ai.mjs');
- let s=fixture();s.wars=[['france','spain']];s.armies=[];
- for(const p of s.provinces.filter(p=>p.owner==='france'))for(let i=0;i<8;i++)s.armies.push({id:p.id+'-'+i,owner:'france',province:p.id,type:i<6?'musketeer':'royalArtillery',hp:100,experience:0,order:null});
+ let s=mobileGuns(fixture());s.wars=[['france','spain']];s.armies=[];
+ for(const p of s.provinces.filter(p=>p.owner==='france'))for(let i=0;i<9;i++)s.armies.push({id:p.id+'-'+i,owner:'france',province:p.id,type:i<6?'musketeer':'horseArtillery',hp:100,experience:0,order:null});
  s=planMilitary(s,'france',command);const attackers=s.armies.filter(u=>u.order?.job==='attack');assert.ok(attackers.length>=6);const target=attackers[0].order.province;
- assert.equal(s.provinces.find(p=>p.id===target).owner,'spain');assert.ok(attackers.filter(u=>ARMY[u.type].category>=8).length>=2);
+ assert.equal(s.provinces.find(p=>p.id===target).owner,'spain');assert.ok(attackers.filter(u=>ARMY[u.type].category===8).length>=3);
  s.market={complete:true,deals:[],inTransit:[],diplomacy:[]};s=startLandBattle(resolveTurn(loadGame(saveGame(s))));assert.ok(s.activeLandBattle);
  const attack=s.activeLandBattle.attack;for(const nation of [attack.attacker,attack.defender])while(!s.activeLandBattle.battle.ready[nation===attack.attacker?0:1])s=commandLandBattle(s,nation,chooseBattleAction(s.activeLandBattle.battle,nation));
  let steps=0;const trace=[];while(s.activeLandBattle.battle.phase!=='finished'&&steps++<1500){const b=s.activeLandBattle.battle,nation=b.activeSide===0?attack.attacker:attack.defender;const action=chooseBattleAction(b,nation);trace.push({nation,...action});s=commandLandBattle(s,nation,action);}
@@ -152,13 +154,13 @@ test('wooden fort preparation recruits three mobile guns with real horses and re
 
 test('siege garrison relief arrives before a held gun moves and does not recruit a duplicate army',async()=>{
  const {provinceAdjacency}=await import('../world.mjs');const {campaignObjective}=await import('../ai-campaign.mjs');const {resolveArmies}=await import('../army.mjs');
- let s=fixture();s.wars=[['france','spain']];s.armies=[];
+let s=mobileGuns(fixture());s.wars=[['france','spain']];s.armies=[];
  const adj=provinceAdjacency(s),objective=campaignObjective(s,'france'),capital=s.tiles.find(t=>t.id===s.nations.france.capital).province;
  const owned=s.provinces.filter(p=>p.owner==='france'),staging=owned.filter(p=>adj[p.id].has(objective.id)).sort((a,b)=>Number(b.id===capital)-Number(a.id===capital)||a.id.localeCompare(b.id))[0].id;
  const held=owned.find(p=>p.id!==staging).id;
- for(const p of owned)for(let i=0;i<(p.id===staging?8:2);i++)s.armies.push({id:`relief-${p.id}-${i}`,owner:'france',province:p.id,type:(p.id===staging&&i===7||p.id===held&&i===1)?'royalArtillery':'musketeer',hp:100,experience:0,order:null});
+ for(const p of owned)for(let i=0;i<(p.id===staging?9:2);i++)s.armies.push({id:`relief-${p.id}-${i}`,owner:'france',province:p.id,type:(p.id===staging&&i>=7||p.id===held&&i===1)?'horseArtillery':'musketeer',hp:100,experience:0,order:null});
  for(const u of s.armies)if(u.province!==staging&&u.province!==held)u.order={job:'done'};
- const gunId=s.armies.find(u=>u.province===held&&u.type==='royalArtillery').id;
+ const gunId=s.armies.find(u=>u.province===held&&u.type==='horseArtillery').id;
  s=planMilitary(s,'france',command);
  const guard=s.armies.find(u=>u.order?.job==='deploy'&&u.order.province===held);assert.ok(guard);assert.equal(guard.province,staging);
  assert.equal(s.armies.find(u=>u.id===gunId).order,null,'gun waits for physical relief');assert.equal(s.construction.length,0);
@@ -184,12 +186,12 @@ test('a standing army below its workforce share reserves the next regiment goods
 });
 
 test('surplus siege guns stand guard so the whole line can assault',()=>{
- let s=fixture();s.wars=[['france','spain']];s.armies=[];
- for(const p of s.provinces.filter(p=>p.owner==='france'))for(let i=0;i<8;i++)s.armies.push({id:p.id+'-'+i,owner:'france',province:p.id,type:i<4?'musketeer':'royalArtillery',hp:100,experience:0,order:null});
+ let s=mobileGuns(fixture());s.wars=[['france','spain']];s.armies=[];
+ for(const p of s.provinces.filter(p=>p.owner==='france'))for(let i=0;i<9;i++)s.armies.push({id:p.id+'-'+i,owner:'france',province:p.id,type:i<4?'musketeer':'horseArtillery',hp:100,experience:0,order:null});
  s=planMilitary(s,'france',command);
  const attackers=s.armies.filter(u=>u.order?.job==='attack');
  assert.equal(attackers.filter(u=>ARMY[u.type].category<8).length,4,'all four line regiments march');
- assert.equal(attackers.filter(u=>ARMY[u.type].category>=8).length,2,'two guns breach the fort');
+ assert.equal(attackers.filter(u=>ARMY[u.type].category>=8).length,3,'three guns breach the fort');
  const source=attackers[0].province;
  assert.equal(s.armies.filter(u=>u.province===source&&!u.order).length,2,'two spare guns stay as the guard');
 });

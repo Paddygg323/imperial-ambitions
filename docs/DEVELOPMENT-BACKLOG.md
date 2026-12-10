@@ -268,6 +268,22 @@ improvement to something already present, rather than a wholly missing feature.
     power won by turn 300. Not yet reviewed in play by Paddy. Policy and evidence:
     `docs/AI-TEMPERAMENTS.md`. Server rules change: needs a Sites backend deploy
     for multiplayer.
+    Paddy, 10 December (tournament review): surplus cash is usually a mistake;
+    spend it on trade before it piles up, and once large, on technology. 15
+    regiments is a mid-game army, not a maximum. Attacks on minor nations
+    should rarely fail: follow the AI rules and use 3 guns (the manual's three
+    mobile guns and a firearm regiment); cavalry with guns can be the firearm;
+    Old World minors have extra defenders, so bring slightly more. Implemented
+    on the branch: every fort siege needs 3 mobile guns plus a firearm regiment
+    (two Light Artillery or heavy guns no longer count); one more line regiment
+    against Old World minors; standing army 0.5 of the workforce (was 0.3);
+    purchase stock targets 8 instead of 4 while cash is at least $10,000;
+    plentiful-cash research funds every open project up to six steps. Earlier
+    evidence: tournament rounds 1–2 found attacks on Old World minors won 67%
+    and on Great Powers 39%; hoards of $37,000–$86,000 with 12–25 regiments.
+    Also fixed: a power with no timber income develops its own timber first
+    (Portugal starved and was eliminated in 5 of 10 round 1 games).
+    Verification pending: tournament rounds 3–5.
 
 ## Suggested sequence
 

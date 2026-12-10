@@ -6,7 +6,7 @@ import {startLandBattle,commandLandBattle,finishLandBattle} from '../campaign-ba
 function fixture(){const s=createGame(),n=s.nations.france;s.wars=[['france','england']];s.nations={england:s.nations.england,france:n};s.civilians=[];s.construction=[];
  s.provinces.find(p=>p.id===s.tiles.find(t=>t.id===s.nations.england.capital).province).fort=2;
  n.known=Object.keys(TECHS);n.cash=20000;n.seenSea=s.seas.zones.map(z=>z.id);n.revealed=s.tiles.filter(t=>s.provinces.find(p=>p.id===t.province)?.old).map(t=>t.id);for(const g of Object.keys(n.stock))n.stock[g]=100;
- const source=s.tiles.find(t=>t.id===n.capital).province;s.armies=Array.from({length:8},(_,i)=>({id:'a'+i,owner:'france',province:source,type:i<6?'musketeer':'royalArtillery',hp:100,experience:0,order:null}));
+ const source=s.tiles.find(t=>t.id===n.capital).province;s.armies=Array.from({length:9},(_,i)=>({id:'a'+i,owner:'france',province:source,type:i<6?'musketeer':'lightArtillery',hp:100,experience:0,order:null}));
  s.ships=Array.from({length:3},(_,i)=>({id:'transport'+i,owner:'france',type:'galleon',cargo:SHIPS.galleon.cargo,hp:SHIPS.galleon.hull,location:'home',order:null}));return s;}
 test('AI sails from home, establishes a beachhead, waits, and conquers through actual battle and saved turns',()=>{
  let s=fixture();const p=invasionObjective(s,'france');assert.ok(p);const owner=p.owner;let waited=false,sailed=false;

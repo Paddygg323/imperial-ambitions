@@ -96,3 +96,20 @@ test('wooden-fort diversion counts cavalry as line and requires a grenadier-line
  force[3]={type:'bowman'};
  assert.ok(!siegeReady(force,1));
 });
+
+test('a fort needs three mobile guns and a firearm, which cavalry with guns can provide',async()=>{
+ const {campaignLine,OLD_MINOR_LINE}=await import('../ai-siege.mjs');
+ const line=['lancer','lancer','lancer','grenadier'].map(type=>({type}));
+ // Owner: follow the AI rules and use 3 guns; two Light Artillery are not enough.
+ assert.ok(!siegeReady([...line,{type:'lightArtillery'},{type:'lightArtillery'}],1));
+ assert.ok(siegeReady([...line,{type:'lightArtillery'},{type:'lightArtillery'},{type:'horseArtillery'}],1));
+ // Heavy artillery defends; it does not count towards the siege guns.
+ assert.ok(!siegeReady([...line,{type:'royalArtillery'},{type:'royalArtillery'},{type:'royalArtillery'}],1));
+ const guns=Array(3).fill({type:'horseArtillery'}),lancers=Array(4).fill({type:'lancer'});
+ assert.ok(!siegeReady([...lancers,...guns],1));
+ assert.ok(siegeReady([...lancers.slice(1),{type:'cuirassier'},...guns],1));
+ // Old World minors have additional defenders: one more line regiment.
+ assert.equal(campaignLine({old:true,fort:1},false,true),OLD_MINOR_LINE);
+ assert.equal(campaignLine({old:true,fort:1},false,false),4);
+ assert.ok(!siegeReady([...lancers.slice(1),{type:'cuirassier'},...guns],1,OLD_MINOR_LINE));
+});

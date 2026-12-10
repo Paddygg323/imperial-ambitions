@@ -96,7 +96,8 @@ test('military-minded powers can declare at strength 12 and 1200 cash, mercantil
   const adj=provinceAdjacency(s),capital=s.tiles.find(t=>t.id===n.capital).province;
   for(const p of s.provinces)if(p.old)p.fort=0;
   s.armies=s.armies.filter(u=>u.owner!==id);
- for(let i=0;i<6;i++)s.armies.push({id:'regiment'+i,owner:id,province:capital,type:i===0?'horseArtillery':'pikeman',hp:100,experience:0,order:null});
+ // Five line regiments beyond the reserve: Old World minors have extra defenders.
+ for(let i=0;i<7;i++)s.armies.push({id:'regiment'+i,owner:id,province:capital,type:i===0?'horseArtillery':'pikeman',hp:100,experience:0,order:null});
   const target=campaignObjective(s,id);
   const source=s.provinces.find(p=>p.owner===id&&adj[p.id]?.has(target?.id));
   if(source)for(const u of s.armies.filter(u=>u.owner===id))u.province=source.id;

@@ -22,14 +22,15 @@ test('a new Old World campaign requires owned living mobile artillery, while tri
  n.known.push('45');n.cash=1200;
  n.workers=Array.from({length:6},(_,i)=>({id:'worker'+i,type:'peasant',fit:true,diet:'grain'}));
  for(const p of s.provinces)if(p.old)p.fort=0;
- s.armies=Array.from({length:6},(_,i)=>({id:'infantry'+i,owner:id,province:capital,type:'pikeman',hp:100,experience:0,order:null}));
+ // Old World minors have extra defenders: five line regiments beyond the two-regiment reserve.
+ s.armies=Array.from({length:7},(_,i)=>({id:'infantry'+i,owner:id,province:capital,type:'pikeman',hp:100,experience:0,order:null}));
  const gun={...s.armies[0],id:'mobile-gun',type:'horseArtillery'};
  assert.equal(campaignObjective(s,id),null);
  assert.equal(planCampaignDeclaration(s,id,command),s);
  s.construction.push({owner:id,kind:'army',type:gun.type});
  s.armies.push({...gun,hp:0},{...gun,id:'foreign-gun',owner:'england'});
  assert.equal(campaignObjective(s,id),null);
- s.construction.pop();s.armies.length=6;
+ s.construction.pop();s.armies.length=7;
  for(const type of ['horseArtillery','lightArtillery','fieldArtillery']){
   s.armies.push({...gun,type});
   const target=campaignObjective(s,id);assert.ok(target?.old,type);

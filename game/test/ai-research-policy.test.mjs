@@ -21,10 +21,15 @@ test('drive nudges the tight cash threshold',()=>{
  for(const drive of [0,1,2])assert.equal(aiResearchPlan(projects,{cash:2800,drive}).state,drive===2?'normal':'tight');
 });
 
-test('plentiful finances accelerate only the first goal project in input order',()=>{
+test('plentiful finances accelerate the first goal project, then every project',()=>{
  const opts={cash:12000,income:10000,established:true,goal:new Set(['56','66'])};
- assert.deepEqual(aiResearchPlan(projects,opts),{state:'plentiful',funding:{...minimum,66:3*minimum['66']}});
+ assert.deepEqual(aiResearchPlan(projects,opts),{state:'plentiful',funding:{45:3*minimum['45'],66:6*minimum['66'],56:3*minimum['56']}});
  assert.deepEqual(aiResearchFunding(projects,{...opts,income:0}),minimum);
+});
+
+test('a cash hoard goes into technology, up to six steps a project',()=>{
+ const funding=aiResearchFunding(projects,{cash:85000,income:10000,established:true,goal:new Set(['56','66'])});
+ assert.deepEqual(funding,{45:6*minimum['45'],66:6*minimum['66'],56:6*minimum['56']});
 });
 
 test('falling income makes 5000 cash tight at normal drive',()=>{

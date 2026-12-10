@@ -49,14 +49,15 @@ test('before income is established, every power funds goal-path projects at the 
  assert.deepEqual(aiResearchFunding(projects,{cash:-500,drive:2}),{'14':0,'16':0,'7':0});
 });
 
-test('plentiful established finances speed one goal technology; drive only nudges the threshold',()=>{
+test('plentiful established finances speed the goal technology first, then the rest; drive only nudges the threshold',()=>{
  const projects=[{tech:'14'},{tech:'16'},{tech:'7'}],goal=new Set(['16']);
  const opts={cash:10000,income:2000,established:true,goal};
  assert.equal(aiResearchPlan(projects,{...opts,drive:0}).state,'normal');
  assert.equal(aiResearchPlan(projects,{...opts,drive:2}).state,'plentiful');
  const high=aiResearchFunding(projects,{...opts,drive:2});
- assert.equal(high['16'],3*fundingStep('16'));
- for(const tech of ['14','7'])assert.equal(high[tech],fundingStep(tech),'non-goal projects take one step');
+ assert.equal(high['16'],6*fundingStep('16'),'the goal project is funded first, up to six steps');
+ // Owner, 10 December: surplus cash goes into technology.
+ for(const tech of ['14','7'])assert.ok(high[tech]>fundingStep(tech),'surplus cash then raises the other projects');
  assert.equal(aiResearchPlan(projects,{...opts,established:false,drive:2}).state,'normal','unestablished income never accelerates');
  const total=f=>Object.values(f).reduce((x,y)=>x+y,0);
  for(let cash=-1000;cash<=20000;cash+=731)for(const drive of [0,1,2]){

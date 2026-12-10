@@ -6,7 +6,7 @@ import {aiPolicy} from './ai-policy.mjs';
 import {newWorldHint} from './ai-new-world-trade.mjs';
 // Rebuild campaign policy, not a recovered original AI algorithm. Targets use
 // public borders/territory and own readiness; no hidden enemy regiments.
-import {siegePlan,siegeReady} from './ai-siege.mjs';
+import {campaignLine,siegePlan,siegeReady} from './ai-siege.mjs';
 import {provinceAdjacency} from './world.mjs';
 import {atWar} from './diplomacy.mjs';
 import {ARMY,SHIPS} from './rules.mjs';
@@ -100,13 +100,13 @@ export function planCampaignDeclaration(s,id,apply){
  const remote=!s.provinces.some(q=>militaryController(s,q)===id&&adj[q.id]?.has(p.id));
  // A declaration must leave the attacking provinces' wartime reserve intact.
  const force=s.provinces.filter(q=>militaryController(s,q)===id&&(remote?s.tiles.some(t=>t.province===q.id&&(t.port||t.id===n.capital)):adj[q.id]?.has(p.id))).flatMap(q=>available(q.id).sort((a,b)=>Number(ARMY[a.type].category>=8)-Number(ARMY[b.type].category>=8)).slice(2));
- const guns=siegePlan(s,id,p).count;
- if(force.length<4+guns||!siegeReady(force,p.fort??0))return s;
+ const guns=siegePlan(s,id,p).count,line=campaignLine(p,false,p.old&&!s.nations[militaryController(s,p)]);
+ if(force.length<line+guns||!siegeReady(force,p.fort??0,line))return s;
  if(remote){
   const holds=s.ships.filter(u=>u.owner===id&&u.hp>=SHIPS[u.type].hull*.75).reduce((q,u)=>q+u.cargo,0)-transport(s,id).cargoUsed-3;
   // Old World seas are charted from the start (seaKnowledge); seenSea records only discoveries.
   const charted=seaKnowledge(s,id).known,route=s.seas.zones.filter(z=>z.coast.some(tid=>n.revealed.includes(tid)&&s.tiles.some(t=>t.id===tid&&t.province===p.id))).some(z=>fleetRoute(s,id,'home',z.id)?.path.every(k=>charted.has(k)));
-  if(holds<4+guns||!route)return s;
+  if(holds<line+guns||!route)return s;
  }
  return apply(s,id,{type:'declareWar',target:militaryController(s,p)});
 }

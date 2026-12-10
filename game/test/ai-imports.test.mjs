@@ -39,3 +39,11 @@ test('missing siege horses are bought from a real seller and arrive after orders
  assert.ok(s.market.deals.some(d=>d.good==='horses'&&d.buyer==='france'&&d.total>0));
  s=resolveTurn(loadGame(saveGame(s)));assert.ok(s.nations.france.stock.horses>=purchase.quantity);
 });
+test('surplus cash buys imports before it piles up',()=>{
+ // Campaign (ports) rules: computer powers do not offer their construction stock here.
+ const s=createGame({transportModel:'ports'});s.humanPlayers=[];
+ for(const n of Object.values(s.nations)){for(const g of Object.keys(n.stock))n.stock[g]=20;n.orders.trade={bids:[],offers:{}};}
+ s.nations.france.stock.castIron=6;
+ s.nations.france.cash=5000;assert.ok(!planEconomy(s,'france',command).nations.france.orders.trade.bids.includes('castIron'));
+ s.nations.france.cash=20000;assert.ok(planEconomy(s,'france',command).nations.france.orders.trade.bids.includes('castIron'));
+});

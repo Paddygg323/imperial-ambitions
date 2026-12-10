@@ -8,7 +8,8 @@ function fixture(){const s=createGame(),n=s.nations.france;n.known=Object.keys(T
  const capital=s.tiles.find(t=>t.id===n.capital).province;
  s.armies.push({id:'mobile-gun',owner:'france',province:capital,type:'horseArtillery',hp:100,experience:0,order:null});
  const p=campaignObjective(s,'france');assert.ok(p);const adj=provinceAdjacency(s),source=s.provinces.find(q=>q.owner==='france'&&adj[q.id].has(p.id)).id;
- for(let i=0;i<8;i++)s.armies.push({id:'a'+i,owner:'france',province:source,type:i<6?'musketeer':'royalArtillery',hp:100,experience:0,order:null});
+ // Three mobile guns and a firearm; five line regiments beyond the reserve for an Old World minor.
+ for(let i=0;i<10;i++)s.armies.push({id:'a'+i,owner:'france',province:source,type:i<7?'musketeer':'horseArtillery',hp:100,experience:0,order:null});
  if(capital!==source)for(let i=0;i<2;i++)s.armies.push({id:'guard'+i,owner:'france',province:capital,type:'musketeer',hp:100,experience:0,order:null});
  return {s,p,source,capital};}
 test('prepared campaign queues a real declaration, persists it, and starts war only at diplomacy boundary',()=>{
@@ -22,7 +23,7 @@ test('prepared campaign queues a real declaration, persists it, and starts war o
 });
 test('campaign will not declare with weak guns, damaged force, empty treasury, or another unfinished war',()=>{
  for(const condition of ['guns','health','cash','war']){const {s}=fixture();
-  if(condition==='guns')for(const u of s.armies)if(u.type==='royalArtillery')u.type='culverin';
+  if(condition==='guns')for(const u of s.armies)if(u.type==='horseArtillery')u.type='royalArtillery';
   if(condition==='health')for(const u of s.armies)u.hp=30;
   if(condition==='cash')s.nations.france.cash=0;
   if(condition==='war')s.wars=[['france','england']];
@@ -43,8 +44,7 @@ test('sea-separated campaign requires a charted passage (Old World seas are char
  const {SHIPS}=await import('../rules.mjs');const s=createGame(),n=s.nations.sweden;n.known=Object.keys(TECHS);n.cash=10000;
  n.workers=Array.from({length:16},(_,i)=>({id:'sw'+i,type:'peasant',fit:true,diet:i%2?'grain':'meat'}));n.seenSea=s.seas.zones.map(z=>z.id);
  const capital=s.tiles.find(t=>t.id===n.capital).province;
- s.armies=Array.from({length:8},(_,i)=>({id:'sw-army'+i,owner:'sweden',province:capital,type:i<6?'musketeer':'royalArtillery',hp:100,experience:0,order:null}));
- s.armies.push({id:'sw-mobile-gun',owner:'sweden',province:capital,type:'horseArtillery',hp:100,experience:0,order:null});
+ s.armies=Array.from({length:10},(_,i)=>({id:'sw-army'+i,owner:'sweden',province:capital,type:i<7?'musketeer':'horseArtillery',hp:100,experience:0,order:null}));
  const p=campaignObjective(s,'sweden');assert.ok(p);const adj=provinceAdjacency(s);assert.ok(!s.provinces.some(q=>q.owner==='sweden'&&adj[q.id]?.has(p.id)));
  s.ships=Array.from({length:3},(_,i)=>({id:'sw-ship'+i,owner:'sweden',type:'indiaman',cargo:SHIPS.indiaman.cargo,hp:SHIPS.indiaman.hull,location:'home',order:null}));
  assert.deepEqual(planCampaignDeclaration(s,'sweden',command).declarations,[{nation:'sweden',target:p.owner}]);

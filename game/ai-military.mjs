@@ -70,7 +70,7 @@ export function planMilitary(original,id,apply){
  const stationGuard=province=>province===capital||fronts.has(province)?guard(province):0;
  // Concentrate on one public border target; do not inspect enemy rosters.
  const objective=objectiveFor(s,id),siege=siegePlan(s,id,objective),requiredGuns=siege.count;
- const tribal=objective&&!objective.old&&!s.nations[militaryController(s,objective)],line=objective?campaignLine(objective,tribal):4;
+ const tribal=objective&&!objective.old&&!s.nations[militaryController(s,objective)],line=objective?campaignLine(objective,tribal,objective.old&&!s.nations[militaryController(s,objective)]):4;
  const adjacent=objective?owned.filter(p=>adj[p.id]?.has(objective.id)):[];
  const remote=!!objective&&!adjacent.length;
  const staging=objective?(remote?owned.filter(p=>s.tiles.some(t=>t.province===p.id&&(t.port||t.id===s.nations[id].capital))):adjacent).sort((a,b)=>Number(b.id===capital)-Number(a.id===capital)||a.id.localeCompare(b.id))[0]?.id:null;

@@ -18,7 +18,7 @@ import {townProduction,provinceResources} from './town-production.mjs';
 import {RECIPES,RICHES,DEVELOPMENT_COST,availableTech,maxDevelopment,goalPath,researchSlots} from './rules.mjs';
 import {worldIndex,nearby,prospected} from './world.mjs';
 import {transport,population,productionBudget,foodNeeds} from './economy.mjs';
-import {researchBudget,aiResearchFunding} from './ai-research.mjs';
+import {researchBudget,aiResearchFunding,AI_RESEARCH_POLICY} from './ai-research.mjs';
 import {aiTemperament,conservativeIncome,incomeEstablished} from './ai-temperament.mjs';
 import {TRADE_GOODS,INITIAL_PRICES} from './trade.mjs';
 import {garrisonReserve} from './ai-military.mjs';
@@ -127,11 +127,13 @@ export function planEconomy(original,id,apply){
     if(b.stock.copper>0||incoming.copper>0)bids.push('tin');
    }
    if(nation().known.includes('66')&&b.stock.steel<Math.max(8,earmarked.steel??0)&&(b.stock.iron>0||incoming.iron>0))bids.push('coal');
+   // Owner, 10 December: surplus cash is used for trade before it piles up.
+   const stockTarget=computer&&nation().cash>=AI_RESEARCH_POLICY.plentiful?8:4;
    for(const good of bids){
     // Timber and lumber follow the power's timber strategy (ai-timber-strategy).
     const wood=timberPurchaseTarget(s,id,good);
     if(computer&&overpriced(s,good))continue;
-    if(wood!==null?b.stock[good]<wood:b.stock[good]<4||good==='iron'&&buyIron)act({type:'tradeOrder',good,bid:true});
+    if(wood!==null?b.stock[good]<wood:b.stock[good]<stockTarget||good==='iron'&&buyIron)act({type:'tradeOrder',good,bid:true});
    }
   }
  }
