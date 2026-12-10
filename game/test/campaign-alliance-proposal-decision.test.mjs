@@ -11,3 +11,12 @@ test('proposer war blocks alliance unless recipient already fights that power; m
  s.wars=[['england','scotland']];assert.equal(campaignAllianceProposalDecision(s,'france','england').blocked,false);
  assert.throws(()=>campaignAllianceProposalDecision(s,'france','england',{strengths:{}}),/Verified/);
 });
+test('an eliminated ally adds no strength and its lost capital does not stop the evaluation',()=>{
+ const s=createGame({transportModel:'ports'});s.alliances=[['france','spain']];
+ const spain=s.nations.spain;spain.alive=false;
+ const capital=s.tiles.find(t=>t.id===spain.capital).province;
+ for(const p of s.provinces.filter(p=>p.id===capital)){p.owner='portugal';}
+ for(const t of s.tiles.filter(t=>t.province===capital))t.owner='portugal';
+ const r=campaignAllianceProposalDecision(s,'france','england');
+ assert.deepEqual(r.allies,[]);assert.equal(r.active.length,5);
+});
