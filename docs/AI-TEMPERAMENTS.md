@@ -1,7 +1,8 @@
 # AI temperaments, research spending, expeditions and New World trade
 
-7 December 2026. `balance_policy_id: ai-temperaments`, revision 2. Also
-`ai-minor-partnerships` revision 3 (see `AI-TRADE-PARTNERS.md` for revision 2).
+10 December 2026. `balance_policy_id: ai-temperaments`, revision 3 (revision 2:
+7 December). Also `ai-minor-partnerships` revision 3 (see
+`AI-TRADE-PARTNERS.md` for revision 2).
 Scope: computer Great Powers in solo and multiplayer. Human orders and the
 research, trade, development, diplomacy and combat rules are unchanged. This is
 an authored rebuild policy, not recovered original AI.
@@ -127,6 +128,73 @@ players' multiplayer views.
   tenth of the unit price once iron and timber are flowing. After home mineral
   surveys, explorers survey revealed New World hills and mountains nearest
   first.
+
+## Revision 3: growth chain, ports, timber and Old World war
+
+### Owner direction (December 2026)
+
+- Iron first: about 4 iron a turn in the medium term, bought for the first
+  10–20 turns, with Italy or Switzerland as favoured iron partners; home iron
+  before the New World. Wool follows a couple of iron mines. Workers come from
+  food and fabric, and builders grow with the economy.
+- Military-minded powers get a riches hint. The AI recruits slightly faster
+  than a good player. Computer powers start with $12,000, as in the original
+  (`0x503585..0x5035c1`); no extra funds.
+- No ports until New World provinces are conquered: they are expensive, and
+  homeland resources connect to the capital by road. The one homeland use is
+  late-game fishing when livestock to develop runs short.
+- Powers should not be short of cash; they should export goods and take New
+  World provinces. Old tests written for the old economic rules were scrapped.
+- Every nation plays a different timber strategy. If all of them bid for
+  timber, the price rises and kills the strategy of buying timber, milling it
+  into lumber and selling it. A power with easy timber of its own should not
+  buy it.
+
+### What changed
+
+- **Ports**: computer powers build ports only in overseas provinces, plus one
+  homeland fishing port during a grain or meat emergency once no homeland farm
+  or ranch can be developed further (`ai-infrastructure.mjs`).
+- **Timber** (`ai-timber-strategy.mjs`): the two computer powers with the
+  fewest homeland timber tiles are lumber traders. They buy timber (stock 10)
+  only while lumber or paper sells for at least $40 over two timber, mill it
+  and export lumber. Others mill their own timber with idle labour, and bid
+  only when they have none left or as an emergency below 2.
+- **Research**: the lead goal project is funded first, keeping $1,000; other
+  projects at the minimum step when they are on the goal path, rival-known or
+  money is plentiful. Military powers take Road Construction right after Horse
+  Artillery.
+- **Army growth**: the next standing-army regiment's goods are kept in stock,
+  except fabric, which workers need. Tribal landings use five regiments
+  (traces showed three-regiment landings losing about half the time, each loss
+  costing a worker). Stale beachhead orders release their ships.
+- **Old World war**: a power with Road Construction, a Horse Artillery regiment
+  and its campaign strength turns to Europe after securing any missing
+  skilled-workforce crop, instead of taking tribal coasts indefinitely. It
+  prefers a European border or reachable European coast; a rival's colony only
+  when Europe offers no target.
+- **Siege goods**: every Old World province has a fort, so a campaign needs three
+  Horse Artillery (4 bronze, 3 horses) and a firearm regiment. Once Horse
+  Artillery is known and the army reserve wants bronze, copper and tin are bid
+  first. Upgrades leave one gun's goods while the objective lacks guns, and a
+  missing gun is not replaced by cheaper arquebusiers.
+- **Siege battles** (`battle-ai.mjs`, no rule changes): attacking infantry meets
+  defenders who sally outside an intact wall. The manual's bait diversion
+  applies whenever a live emplacement remains. Siege guns fire on a live
+  emplacement (native `LaFireOn`: a broken emplacement collapses the wall in
+  front of it) instead of bombarding a full 150-point section at 5 a shot.
+- **Campaign state**: a war counts as an Old World war only against a living
+  power or a minor that still holds Old World land; `s.wars` keeps pairs with
+  eliminated powers, which had kept every winner on a permanent war footing
+  (two guards in every province). Old World seas are charted from the start
+  (`seaKnowledge`); the declaration and invasion route checks no longer require
+  them in `seenSea`, which records only discoveries.
+- **Staging**: the siege line plus the declaration's two-regiment reserve is
+  counted apart from the guns, and line regiments are brought from Old World
+  provinces above their guard.
+- **Market prices**: computer powers do not bid for or buy a good priced above
+  three times its starting price, and every purchase keeps $2,000. By turn 200
+  iron had reached $3,917 and cast iron $1,285, and powers bought into debt.
 
 ## Evidence
 

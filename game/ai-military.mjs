@@ -100,8 +100,9 @@ export function planMilitary(original,id,apply){
  }
  // Count the siege line apart from the guns: surplus guns at the staging
  // province must not stand in for the line or the declaration's two-regiment
- // reserve (Spain held 5 guns and 3 line there for 100 turns without attacking).
- if(staging&&objective&&!tribal&&requiredGuns){
+ // reserve (Spain held 5 guns and 3 line there for 70 turns without attacking),
+ // whether or not the objective still has a fort.
+ if(staging&&objective&&!tribal){
   const want=line+2,lineAt=()=>stationed(staging).filter(u=>isCampaignLine(ARMY[u.type])).length;
   for(const unit of s.armies.filter(u=>u.owner===id&&u.hp>=75&&!u.order&&u.province!==staging&&isCampaignLine(ARMY[u.type])&&s.provinces.some(p=>p.id===u.province&&p.old&&militaryController(s,p)===id))){
    if(lineAt()>=want)break;
