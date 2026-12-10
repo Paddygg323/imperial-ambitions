@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createGame,saveGame,loadGame} from '../engine.mjs';
 import {provinceAdjacency} from '../world.mjs';
 import {stageLandAttacks} from '../land-attack.mjs';
-import {startLandBattle,commandLandBattle,finishLandBattle,playLandBattleInstantly,playLandBattleInstantlyInSlices,resolveLandBattleInstantly,landBattleStartHealth} from '../campaign-battle.mjs';
+import {startLandBattle,commandLandBattle,finishLandBattle,playLandBattleInstantly,playLandBattleInstantlyInSlices,resolveLandBattleInstantly,resolveNextLandBattle,landBattleStartHealth} from '../campaign-battle.mjs';
 import {chooseBattleAction,autoBattleCommand} from '../battle-ai.mjs';
 import {battleSideCanAct,battleCommand} from '../battle.mjs';
 import {deploymentTiles} from '../battlefield.mjs';
@@ -128,4 +128,13 @@ test('battle setting defaults to manual and survives unavailable storage',()=>{
  assert.throws(()=>setBattleMode('fast',storage),/manual or automatic/);
  const broken={getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}};
  assert.equal(battleMode(broken),'manual');assert.equal(setBattleMode('automatic',broken),false);
+});
+
+test('resolveNextLandBattle starts and settles the next pending battle from plain campaign state',()=>{
+ const s=fixture({seed:5}),pending=structuredClone(s);delete pending.activeLandBattle;
+ const fromPending=resolveNextLandBattle(pending,{seed:5}),fromActive=resolveNextLandBattle(s);
+ assert.equal(saveGame(fromPending),saveGame(fromActive),'starting the queued battle is the same as resolving the started one');
+ assert.equal(fromPending.activeLandBattle,undefined);assert.equal(fromPending.pendingLandAttacks.length,0);
+ assert.ok(fromPending.reports.some(r=>r.kind==='battle'));
+ assert.equal(saveGame(fromActive),saveGame(resolveLandBattleInstantly(s)));
 });

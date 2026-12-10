@@ -74,12 +74,14 @@ export function createMultiplayer({onView,onLeave,onBusy,onOrder,error:showError
    if(battleId!==j.id){
     destroyBattle();overlay.innerHTML='<section class="multiplayer-battle"></section><footer class="multiplayer-battle-footer"></footer>';
     battleId=j.id;battle=mountBattle(overlay.querySelector('section'),{battle:j.state,player:view.nation,provinceName:j.provinceName,startHealth:j.startHealth,scenery:j.scenery,nativeOwners:j.nativeOwners,nationColors:j.nationColors,
-     network:{getState:()=>view.battle?.state,command:async order=>{const v=await send({type:'battle',id:j.id,version:view.battle.version,order});return v.battle?.state??view.battle.state;},auto:enabled=>send({type:'battleAuto',id:j.id,enabled}),instant:enabled=>send({type:'battleInstant',id:j.id,enabled})},onFinish:()=>{}});
+     network:{getState:()=>view.battle?.state,command:async order=>{const v=await send({type:'battle',id:j.id,version:view.battle.version,order});return v.battle?.state??view.battle.state;},auto:enabled=>send({type:'battleAuto',id:j.id,enabled}),
+     // Offered only when the room server reports instant-result support.
+     ...(j.instant?{instant:enabled=>send({type:'battleInstant',id:j.id,enabled})}:{})},onFinish:()=>{}});
    }
    battle.update(j.state,{auto:j.auto,instant:j.instant});
    // Automatic battles setting: ask once per battle, when this seat is idle.
    // The other human must still agree before the server resolves it.
-   if(battleMode()==='automatic'&&!busy&&!j.applied&&!j.instant?.requested&&!j.instant?.resolved&&autoInstantBattle!==view.turn+':'+j.id){
+   if(battleMode()==='automatic'&&j.instant&&!busy&&!j.applied&&!j.instant.requested&&!j.instant.resolved&&autoInstantBattle!==view.turn+':'+j.id){
     autoInstantBattle=view.turn+':'+j.id;setTimeout(()=>send({type:'battleInstant',id:j.id,enabled:true}).catch(e=>{if(!e.rejected)autoInstantBattle=null;}),0);
    }
    overlay.querySelector('footer').innerHTML=`<span>Shared battle · ${nameOf(view.nation)} · ${busy?'Saving…':'Saved online'}</span>${j.applied?button('Continue','battleDone'):''}${button('Room','room')}`;return;

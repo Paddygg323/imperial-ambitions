@@ -233,15 +233,18 @@ improvement to something already present, rather than a wholly missing feature.
 22. [ ] **Instant battle results and a manual/automatic battles setting.** Like
     the original, let the computer settle a land battle and report the result,
     and let the player choose manual or automatic battles in a settings menu.
-    Implemented 10 December 2026 on branch `claude/busy-roentgen-584833` for
-    owner review (not on main). The battle screen offers **Instant result** from
+    Implemented 10 December 2026 (branch `claude/busy-roentgen-584833`) and
+    merged to main for browser publication at Paddy's request ("add it to the
+    main game"). The battle screen offers **Instant result** from
     deployment; Game menu → Land battles switches manual/automatic. Resolution
     reuses the tactical battle AI and rules headlessly (no new formula), so an
     instant result equals Auto battle from the same position; verified
     byte-identical in the real game and in unit tests. Online, every human in the
     battle must agree. Evidence: `outputs/visual-review/instant-battle/README.md`.
-    Owner review, a Sites backend deployment for the multiplayer rule and
-    physical Pixel timing remain open.
+    Headless callers can use `resolveNextLandBattle(state)` in
+    `game/campaign-battle.mjs`. Online instant results appear only after the
+    Sites backend is redeployed; until then the client hides the option. Owner
+    visual review, that backend deployment and physical Pixel timing remain open.
 
 ## Suggested sequence
 

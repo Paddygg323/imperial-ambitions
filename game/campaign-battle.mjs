@@ -67,6 +67,13 @@ export async function playLandBattleInstantlyInSlices(state,{slice=12,maxSteps=5
  return instantResult(state,active);
 }
 export function resolveLandBattleInstantly(state,options){return finishLandBattle(playLandBattleInstantly(state,options));}
+// Plain campaign-state entry point for headless callers (e.g. AI tournaments):
+// resolves the active land battle, or starts the next pending one and resolves
+// it. Unopposed occupations are applied exactly as startLandBattle does. No UI.
+export function resolveNextLandBattle(state,{seed,maxSteps}={}){
+ const started=state.activeLandBattle?state:startLandBattle(state,seed===undefined?{}:{seed});
+ return started.activeLandBattle?resolveLandBattleInstantly(started,{maxSteps}):started;
+}
 // Pre-battle regiment health per army, for the casualty summary.
 export function landBattleStartHealth({attack,roster}){
  const total=attacker=>roster.filter(u=>(u.owner===attack.attacker)===attacker).reduce((sum,u)=>sum+u.hp,0);

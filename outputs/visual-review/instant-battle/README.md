@@ -1,7 +1,7 @@
-# Instant battle results and the Land battles setting (review build)
+# Instant battle results and the Land battles setting
 
-Branch `claude/busy-roentgen-584833`, 10 December 2026. Not on main; awaiting
-owner review.
+Branch `claude/busy-roentgen-584833`, 10 December 2026, merged to main for
+browser publication at the owner's request. Owner visual review still open.
 
 ## What changed
 
@@ -21,8 +21,12 @@ owner review.
   battle with an instant result" and an **Agree to instant result** button; the
   requester can cancel until then. A human facing a computer army decides alone.
   With the automatic setting, the client asks once per battle; the other human
-  must still agree. Server rule changes need a Sites backend deployment before a
-  client using them is published.
+  must still agree. The client shows the online option only when the room
+  server reports support, so it stays hidden until the Sites backend with this
+  rule is deployed.
+- `resolveNextLandBattle(state)` in `game/campaign-battle.mjs` is a plain,
+  UI-free entry point: it starts the next pending land battle if needed and
+  returns the campaign state after it resolves.
 - Auto battle, Flee all and manual tactical play are unchanged; Auto battle and
   the AI-versus-AI spectator view now share the same "who acts next" helper
   (`autoBattleCommand` in `game/battle-ai.mjs`).
