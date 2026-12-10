@@ -23,7 +23,7 @@ import {aiTemperament,conservativeIncome,incomeEstablished} from './ai-temperame
 import {TRADE_GOODS,INITIAL_PRICES} from './trade.mjs';
 import {garrisonReserve} from './ai-military.mjs';
 import {aiPolicy} from './ai-policy.mjs';
-import {constructionTargets,wantsIron} from './ai-iron-economy.mjs';
+import {constructionTargets,wantsIron,overpriced} from './ai-iron-economy.mjs';
 import {timberPurchaseTarget,lumberTraders,ownTimberLeft,TIMBER_POLICY} from './ai-timber-strategy.mjs';
 
 function supplyReserve(s,id){const r=garrisonReserve(s,id);for(const [g,q] of Object.entries(workforceLuxuryTargets(s,id,transport(s,id))))r[g]=Math.max(r[g]??0,2*q);for(const extra of [merchantReserve(s,id),armyUpgradeReserve(s,id)])for(const [g,q] of Object.entries(extra))r[g]=Math.max(r[g]??0,q);return r;}
@@ -130,6 +130,7 @@ export function planEconomy(original,id,apply){
    for(const good of bids){
     // Timber and lumber follow the power's timber strategy (ai-timber-strategy).
     const wood=timberPurchaseTarget(s,id,good);
+    if(computer&&overpriced(s,good))continue;
     if(wood!==null?b.stock[good]<wood:b.stock[good]<4||good==='iron'&&buyIron)act({type:'tradeOrder',good,bid:true});
    }
   }

@@ -98,6 +98,16 @@ export function planMilitary(original,id,apply){
    if(!unit||!act({type:'army',units:[unit.id],job:'deploy',province:target.id}))break;
   }
  }
+ // Count the siege line apart from the guns: surplus guns at the staging
+ // province must not stand in for the line or the declaration's two-regiment
+ // reserve (Spain held 5 guns and 3 line there for 100 turns without attacking).
+ if(staging&&objective&&!tribal&&requiredGuns){
+  const want=line+2,lineAt=()=>stationed(staging).filter(u=>isCampaignLine(ARMY[u.type])).length;
+  for(const unit of s.armies.filter(u=>u.owner===id&&u.hp>=75&&!u.order&&u.province!==staging&&isCampaignLine(ARMY[u.type])&&s.provinces.some(p=>p.id===u.province&&p.old&&militaryController(s,p)===id))){
+   if(lineAt()>=want)break;
+   if(stationed(unit.province).length>stationGuard(unit.province)&&present(unit.province).length>stationGuard(unit.province))act({type:'army',units:[unit.id],job:'deploy',province:staging});
+  }
+ }
  if(objective&&(objective.anarchy||tribal||atWar(s,id,militaryController(s,objective)))){
   let attackers=[];
   for(const source of owned.filter(p=>remote?p.id===staging:adj[p.id]?.has(objective.id))){

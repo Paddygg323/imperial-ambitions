@@ -2,6 +2,16 @@ import {aiPolicy} from './ai-policy.mjs';
 import {transport} from './economy.mjs';
 import {spendableCash} from './finance.mjs';
 import {timberPurchaseTarget} from './ai-timber-strategy.mjs';
+import {INITIAL_PRICES} from './trade.mjs';
+
+// ai-temperaments revision 3: by turn 200 every power bid for iron at any
+// price; iron reached $3,917 (from $100) and cast iron $1,285, and Sweden
+// bought into debt every turn. Computer powers stop buying a good priced
+// above three times its starting price, and every purchase keeps $2,000.
+export const AI_PRICE_CEILING=3;
+export function overpriced(s,good){
+ const base=INITIAL_PRICES[good];return !!base&&(s.prices?.[good]??base)>AI_PRICE_CEILING*base;
+}
 
 export function wantsIron(s,id,incoming=transport(s,id).incoming,policy=aiPolicy(s,id)){
  // Enough iron in the warehouse for ten cast iron: let production catch up.
@@ -15,12 +25,12 @@ function ironQuantity(shipments,id){
 export function aiPurchaseQuantity(s,id,offer){
  if(offer.riches||s.minors?.[id])return offer.maximum;
  const n=s.nations[id];
- if(offer.good==='iron'&&wantsIron(s,id)){
-  return Math.min(offer.maximum,Math.max(0,Math.floor((spendableCash(n)-2000)/offer.price)));
- }
+ const base=INITIAL_PRICES[offer.good];if(base&&offer.price>AI_PRICE_CEILING*base)return 0;
+ const affordable=Math.max(0,Math.floor((spendableCash(n)-2000)/offer.price));
+ if(offer.good==='iron'&&wantsIron(s,id))return Math.min(offer.maximum,affordable);
  const desired=timberPurchaseTarget(s,id,offer.good)??(['lumber','castIron','fabric'].includes(offer.good)?10:6);
  const inTransit=(s.market.inTransit??[]).filter(c=>c.buyer===id&&c.good===offer.good).reduce((sum,c)=>sum+c.quantity,0);
- return Math.min(offer.maximum,Math.max(0,desired-n.stock[offer.good]-inTransit));
+ return Math.min(offer.maximum,affordable,Math.max(0,desired-n.stock[offer.good]-inTransit));
 }
 
 export function constructionTargets(s,id,incoming=transport(s,id).incoming,policy=aiPolicy(s,id)){

@@ -94,3 +94,16 @@ test('AI recruits at most one construction civilian per turn using cash and pape
  assert.deepEqual(recruits(preparing),[]);
  assert.ok(preparing.nations[id].orders.production.paper>0);
 });
+
+test('computer powers refuse runaway prices and keep $2,000 when buying',async()=>{
+ const {aiPurchaseQuantity,overpriced,AI_PRICE_CEILING}=await import('../ai-iron-economy.mjs');
+ const {INITIAL_PRICES}=await import('../trade.mjs');
+ const s=createGame(),id='sweden',n=s.nations[id];s.turn=200;n.cash=20000;n.stock.iron=0;n.stock.castIron=0;
+ s.market={inTransit:[]};
+ const offer=(good,price)=>({good,price,maximum:10});
+ assert.equal(aiPurchaseQuantity(s,id,offer('castIron',INITIAL_PRICES.castIron*AI_PRICE_CEILING+1)),0,'cast iron above the ceiling');
+ assert.equal(aiPurchaseQuantity(s,id,offer('iron',3917)),0,'iron at $3,917');
+ assert.ok(aiPurchaseQuantity(s,id,offer('castIron',INITIAL_PRICES.castIron))>0,'a normal price still buys');
+ n.cash=2600;assert.equal(aiPurchaseQuantity(s,id,offer('castIron',300)),2,'only cash above $2,000 is spent');
+ s.prices={...s.prices,iron:3917};assert.equal(overpriced(s,'iron'),true);
+});
