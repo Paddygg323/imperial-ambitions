@@ -139,7 +139,9 @@ const map=createMap($('map'),()=>state,(id,unit,regiments,ships)=>{
   if(fleetPlanning){const target=fleetMapTarget(state,fleetSelection,id);if(!target){pickFleetDestination(state.seas?.cellZones[id]);return;}if(!target.valid){toast(target.label);return;}if(target.action.job==='sail'){pickFleetDestination(target.action.zone);return;}issue(target.action);fleetPlanning=false;renderSelection();toast(target.label);return;}
   selected=id;if(civilian){const order=civilianMapOrder(state,civilian,id);if(order){issue(order);return;}}renderSelection();
  }catch(error){toast(error.message);}
-},{planningCivilian:()=>!!civilian,selectedCivilian:()=>civilian,planningFleet:()=>fleetPlanning,planningArmy:()=>armyPlanning,selectedArmies:()=>armySelection,selectedShips:()=>fleetPlanning?fleetSelection:[],reachableSeas:sailingReach,fleetTarget:id=>fleetPlanning?fleetMapTarget(state,fleetSelection,id):null,onArmyOrder:inspectArmyOrder,onSea:zone=>fleetPlanning?pickFleetDestination(zone):false,onBackground:()=>document.body.classList.toggle('map-only'),onMapTap:()=>{if(document.body.classList.contains('map-only')){document.body.classList.remove('map-only');return true;}return false;}});
+},{planningCivilian:()=>!!civilian,selectedCivilian:()=>civilian,planningFleet:()=>fleetPlanning,planningArmy:()=>armyPlanning,selectedArmies:()=>armySelection,selectedShips:()=>fleetPlanning?fleetSelection:[],reachableSeas:sailingReach,fleetTarget:id=>fleetPlanning?fleetMapTarget(state,fleetSelection,id):null,onArmyOrder:inspectArmyOrder,onSea:zone=>fleetPlanning?pickFleetDestination(zone):false,onBackground:()=>document.body.classList.toggle('map-only'),onMapTap:({unit}={})=>{
+ // Map-only view: a tap on a unit, or while a unit awaits a destination, is an order, not a request for the controls.
+ if(!document.body.classList.contains('map-only')||unit||civilian||armyPlanning||fleetPlanning)return false;document.body.classList.remove('map-only');return true;}});
 $('mapOnly').onclick=()=>document.body.classList.toggle('map-only');
 function home(){map.focus(nation().capital);selected=nation().capital;map.select(selected);renderSelection();}
 let battleView=null;
@@ -213,6 +215,7 @@ function render(){
 function renderSelection(){
  $('unitQueue').textContent=`${availableUnits(state).length} units / groups awaiting orders`;
  renderCabinet(state,{civilian,armySelection,fleetSelection,selected,fleetPlanning,armyPlanning});
+ document.body.classList.toggle('unit-orders',!!civilian||armyPlanning||fleetPlanning||armyOrderSelected);
  orderReceipt();
  if(armyOrderSelected){const units=state.armies.filter(u=>armySelection.includes(u.id)&&u.order),target=state.provinces.find(p=>p.id===units[0]?.order?.province);$('selection').innerHTML=`<b>${units[0]?.order?.job==='deploy'?'Redeploy':'Attack'} · ${esc(target?.name??'Army orders')}</b><p>${units.length} ${units.length===1?'regiment':'regiments'}: ${[...new Set(units.map(u=>nameOf(u.type)))].map(esc).join(', ')}<br>From ${[...new Set(units.map(u=>state.provinces.find(p=>p.id===u.province)?.name??''))].map(esc).join(', ')}. Arrives when the turn resolves.</p>${button('Rescind orders','rescindArmyOrders')}${button('Choose regiments','armyDetails')}`;return;}
  if(armyPlanning){$('selection').innerHTML=`<b>${armySelection.length} regiments selected</b><p>Click a foreign province to attack, or your own province to redeploy.</p>${button('Choose regiments','armyDetails')}${button('Deselect army','deselectArmy')}`;return;}
@@ -304,6 +307,12 @@ function reportHtml(r){
  return '';
 }
 function stockPanel(){const n=nation(),b=productionBudget(n);return `<h3>Warehouse · unallocated stock</h3><div class="stock">${Object.entries(n.stock).filter(([g,q])=>q).map(([g,q])=>`<span>${goodsPortrait(g)}${nameOf(g)} <b>${b.stock[g]}</b>${b.stock[g]!==q?` / ${q}`:''}</span>`).join('')}</div>`;}
+// Base resources: workshop inputs that no workshop makes (timber, wool, iron…), counting this turn's connected deliveries.
+const BASE_RESOURCES=[...new Set(Object.values(RECIPES).flatMap(r=>Object.keys(r.input)))].filter(g=>!Object.values(RECIPES).some(r=>r.output===g));
+function baseResourcesPanel(n,incoming,plan){
+ const rows=BASE_RESOURCES.map(g=>({g,store:n.stock[g]??0,arriving:incoming[g]??0,left:plan.stock[g]??0})).filter(r=>r.store||r.arriving);
+ return `<section class="base-resources"><h3>Base resources available</h3>${rows.length?`<div class="stock">${rows.map(r=>`<span>${goodsPortrait(r.g)}${nameOf(r.g)} <b>${r.store+r.arriving}</b><small>${r.store} in store${r.arriving?' + '+r.arriving+' arriving':''} · ${r.left} left after orders</small></span>`).join('')}</div>`:'<p class="muted">No base resources in store or arriving this turn.</p>'}</section>`;
+}
 function researchFundingPanel(){
  const n=nation(),planned=n.projects.reduce((q,p)=>q+p.funding,0),available=spendableCash(n),gap=Math.max(0,planned-available);
  return `<section class="research-funding"><p>Research planned: $${planned.toLocaleString()} per turn. Available now, including credit: $${available.toLocaleString()}.</p>${gap?`<p class="notice">$${gap.toLocaleString()} short before trading. Planned funding is not guaranteed.</p>`:''}<p>Export offers are not guaranteed sales. Purchases and other spending can leave less money for research.</p></section>`;
@@ -388,8 +397,8 @@ function renderPanel(){
    html+='</div>';
   }
  }else if(currentPanel==='industry'){
-  const plan=productionPlan(n,{incoming:transport(state,state.player).incoming}),automatic=Object.values(plan.extra).reduce((a,b)=>a+b,0)*2;
-  html=`<div class="tabs">${['production','labour','construction'].map(tab=>button(({production:'Workshops',labour:'Workers',construction:'Recruitment'})[tab],'industryTab',{tab},false,industryTab===tab)).join('')}</div><section class="industry-summary"><b>${labour(n)-plan.remaining} / ${labour(n)} labour working</b><span>${automatic} automatically assigned · ${plan.remaining} idle</span></section><p class="muted">Last turn’s orders continue by default. Forecast includes connected domestic deliveries.</p>${button(n.autoProduction?'Spare labour: automatic':'Spare labour: manual','autoProduction')}<details class="warehouse-ledger"><summary>Warehouse · available materials</summary>${stockPanel()}</details>`;
+  const incoming=transport(state,state.player).incoming,plan=productionPlan(n,{incoming}),automatic=Object.values(plan.extra).reduce((a,b)=>a+b,0)*2;
+  html=`<div class="tabs">${['production','labour','construction'].map(tab=>button(({production:'Workshops',labour:'Workers',construction:'Recruitment'})[tab],'industryTab',{tab},false,industryTab===tab)).join('')}</div><section class="industry-summary"><b>${labour(n)-plan.remaining} / ${labour(n)} labour working</b><span>${automatic} automatically assigned · ${plan.remaining} idle</span></section>${baseResourcesPanel(n,incoming,plan)}<p class="muted">Last turn’s orders continue by default. Forecast includes connected domestic deliveries.</p>${button(n.autoProduction?'Spare labour: automatic':'Spare labour: manual','autoProduction')}<details class="warehouse-ledger"><summary>Warehouse · available materials</summary>${stockPanel()}</details>`;
   if(industryTab==='production')for(const [key,r] of Object.entries(RECIPES)){
    const locked=r.tech&&!n.known.includes(r.tech);
    html+=`<article class="workshop ${locked?'locked':''}">${goodsPortrait(r.output)}<div class="workshop-info"><b>${nameOf(r.output)}</b><small>${Object.entries(r.input).map(([g,q])=>q+' '+nameOf(g)).join(' + ')} → 1 ${nameOf(r.output)}</small><span>In store: ${n.stock[r.output]} · Planned: ${plan.orders[key]}${plan.extra[key]?' ('+plan.extra[key]+' auto)':''}</span>${locked?'<small>Requires '+esc(TECHS[r.tech].name)+'</small>':`<small>${plan.orders[key]*2} labour · Standing order</small>${qty(n.orders.production[key]??0,'produce',{recipe:key})}`}</div></article>`;

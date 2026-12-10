@@ -299,6 +299,25 @@ improvement to something already present, rather than a wholly missing feature.
     `game/campaign-battle.mjs`. Online instant results appear only after the
     Sites backend is redeployed; until then the client hides the option. Owner
     visual review, that backend deployment and physical Pixel timing remain open.
+24. [ ] **Order units from the map without the menus; see base resources in
+    Industry.** Paddy, 10 December 2026, while playing Portugal: "I want to be
+    able to order my engeneer without the menus filling the screen", "When I
+    click the screen to order my civilians it opens the menu but that's not
+    intended", and "On the industry page I need to be able to see my base
+    resources available". Implemented 10 December 2026: in the map-only view, a
+    tap on a unit, or a tile while a civilian, army or fleet awaits a destination,
+    now gives the order instead of restoring the controls. A slim strip under the
+    map keeps the selected unit's order buttons, and **Show controls** brings the
+    rest back. The Industry page opens with **Base resources available**: each
+    workshop input that no workshop makes, as store plus this turn's connected
+    deliveries and the amount left after planned orders. Checked in a separate
+    browser copy at 770×1004 (engineer road order by one tap with menus hidden;
+    ledger figures). Paddy also asked: "When a boat makes a beachhead we need
+    the boat to move to a new position next to the proviince to show the order
+    has been given". A fleet with a beachhead order is now drawn at the sea cell
+    of its zone nearest the target coast (wrapping east–west), with the dashed
+    order ring; the saved ship location is unchanged (`map-markers.test.mjs`).
+    Owner review in play remains open.
 
 ## Suggested sequence
 

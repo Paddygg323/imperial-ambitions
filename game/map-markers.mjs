@@ -2,14 +2,24 @@ import seaWords from './data/sea-name-words.mjs';
 import {portExit} from './river-routes.mjs';
 
 // Presentation only: never relocate a ship or change its mission in the simulation.
-export function fleetDisplayLocation(ship){return ship.order?.job==='sail'?ship.order.destination:ship.location;}
+// A beachhead order shows the ships off the target coast at once, so the order is visible on the map.
+export function fleetDisplayLocation(ship){return ship.order?.job==='sail'?ship.order.destination:ship.order?.job==='beachhead'&&ship.order.province&&ship.location.startsWith('sea')?'beachhead:'+ship.order.province+':'+ship.location:ship.location;}
 export function fleetAnchor(state, location, owner=state.player){
  const index=new Map(state.tiles.map(t=>[t.id,t]));
  if(location==='home'||location.startsWith('port:')){
   const port=index.get(location==='home'?state.nations[owner].capital:location.slice(5));
   return port?portExit(state,port,{index})?.id??null:null;
  }
+ if(location.startsWith('beachhead:')){const [,province,zone]=location.split(':');return beachheadAnchor(state,province,zone)??state.seas?.zones.find(z=>z.id===zone)?.center??null;}
  return state.seas?.zones.find(z=>z.id===location)?.center??null;
+}
+// The sea cell of the fleet's zone nearest the target province's coast.
+export function beachheadAnchor(state,province,zone){
+ const coast=state.tiles.filter(t=>t.province===province&&state.seas?.zones.find(z=>z.id===zone)?.coast?.includes(t.id));if(!coast.length)return null;
+ const cells=Object.entries(state.seas?.cellZones??{}),width=1+Math.max(...state.tiles.map(t=>t.x),...cells.map(([id])=>Number(id.split(',')[0])));
+ // The world wraps east to west, so measure the shorter way round.
+ let best=null,distance=Infinity;for(const [id,z] of cells){if(z!==zone)continue;const [x,y]=id.split(',').map(Number);for(const t of coast){const dx=Math.abs(x-t.x),d=Math.hypot(Math.min(dx,width-dx),y-t.y);if(d<distance){distance=d;best=id;}}}
+ return best;
 }
 export function seaName(state,zone){
  if(zone.name)return zone.name;

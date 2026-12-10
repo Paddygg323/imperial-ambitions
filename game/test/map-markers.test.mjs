@@ -22,3 +22,13 @@ test('sea labels are distinct and fleet sea anchors stay inside their region',()
  for(const z of s.seas.zones)assert.ok(z.cells.includes(fleetAnchor(s,z.id)));
  assert.equal(fleetAnchor(s,'port:missing'),null);
 });
+test('a beachhead order shows the fleet off the target coast at once, without moving the ship',()=>{
+ const s=createGame({transportModel:'ports'}),width=108;
+ for(const zone of s.seas.zones.filter(z=>z.coast?.length).slice(0,6)){
+  const coastTile=s.tiles.find(t=>t.id===zone.coast[0]),ship={location:zone.id,order:{job:'beachhead',province:coastTile.province}};
+  const location=fleetDisplayLocation(ship),anchor=fleetAnchor(s,location);
+  assert.equal(ship.location,zone.id);assert.equal(s.seas.cellZones[anchor],zone.id);
+  const [x,y]=anchor.split(',').map(Number),near=s.tiles.filter(t=>t.province===coastTile.province&&zone.coast.includes(t.id)).some(t=>{const dx=Math.abs(x-t.x);return Math.hypot(Math.min(dx,width-dx),y-t.y)<=1.5;});
+  assert.ok(near,zone.id+' anchor '+anchor+' should touch the target coast');
+ }
+});
