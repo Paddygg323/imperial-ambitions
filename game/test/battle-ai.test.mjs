@@ -130,3 +130,16 @@ test('manual light-artillery assault draws fort fire with infantry before three 
   assert.ok(b.log.some(e=>e.kind==='attack'&&['manual1','manual2','manual3'].includes(e.attacker??e.unit)),'light artillery fires through normal commands');
  }
 });
+
+test('a fort whose defenders sally still falls to the bait diversion and guns on the emplacement',()=>{
+ // ai-temperaments revision 3 trace: Spain's 3 Horse Artillery and 4 line regiments
+ // lost at Lisbon while a lancer and musketeer sallied and the infantry stood idle.
+ for(const activeWidth of [17,29]){
+  const attackers=['musketeer','musketeer','musketeer','arquebusier','horseArtillery','horseArtillery','horseArtillery'];
+  let b=createBattle({province:'sally',attacker:'england',defender:'france',forces:{england:attackers.map((type,i)=>({id:'s'+i,owner:'england',type,hp:100,experience:0})),france:['lancer','musketeer'].map((type,i)=>({id:'d'+i,owner:'france',type,hp:100,experience:0}))},nations:{england:{known:[]},france:{known:[]}},activeWidth,seed:1,fortLevel:1,cells:Array.from({length:464},()=>({terrain:0}))});
+  b=deploy(b);let steps=0;
+  while(b.phase!=='finished'&&steps++<800){b=JSON.parse(JSON.stringify(b));b=stepBattleAI(b,b.activeSide===0?'england':'france');}
+  assert.equal(b.phase,'finished');assert.equal(b.winner,'england');
+  assert.ok(b.units.filter(u=>u.side===0&&u.type==='horseArtillery').every(u=>u.hp>0),'the guns survive the sally');
+ }
+});
