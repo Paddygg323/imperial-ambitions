@@ -38,10 +38,9 @@ test('an invasion cargo shortage recruits a paid ship even without trade demand'
  for(const [g,q] of Object.entries(SHIPS[key].cost.goods))assert.equal(next.nations.france.stock[g],n.stock[g]-q);
  assert.ok(next.nations.france.workers.length<n.workers.length);
 });
-test('uncharted invasion route does not disable exploration needed to reach it',async()=>{
- const {planExploration}=await import('../ai-exploration.mjs');const s=fixture();s.nations.france.seenSea=[];Object.assign(s.ships[0],{type:'indiaman',cargo:SHIPS.indiaman.cargo,hp:SHIPS.indiaman.hull});
- const waiting=planInvasionFleets(s,'france',command);assert.ok(!waiting.ships.some(u=>u.order));
- const scouting=planExploration(waiting,'france',command);assert.ok(scouting.ships.some(u=>u.order?.job==='sail'));
+test('an Old World invasion sails through seas charted from the start, without recorded discoveries',()=>{
+ const s=fixture();s.nations.france.seenSea=[];
+ const next=planInvasionFleets(s,'france',command);assert.ok(next.ships.some(u=>u.order),'European seas need no discovery before a landing');
 });
 
 test('a beachhead held for an abandoned objective is released so the fleet can serve the new one',()=>{

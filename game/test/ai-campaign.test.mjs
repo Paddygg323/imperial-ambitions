@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createGame,command,saveGame,loadGame,beginTurn} from '../engine.mjs';
-import {campaignObjective,planCampaignDeclaration} from '../ai-campaign.mjs';
+import {campaignObjective,planCampaignDeclaration,oldWorldWar} from '../ai-campaign.mjs';
 import {planExploration} from '../ai-exploration.mjs';
 import {newWorldHint} from '../ai-new-world-trade.mjs';
 import {planMilitary} from '../ai-military.mjs';import {provinceAdjacency} from '../world.mjs';import {TECHS} from '../rules.mjs';import {atWar} from '../diplomacy.mjs';
@@ -39,7 +39,7 @@ test('peacetime target gathers a force through ordinary paid military recruitmen
  assert.equal(end.provinces.find(q=>q.id===p.id).owner,p.owner);
 });
 
-test('sea-separated campaign requires charted passage and spare healthy transport before declaring',async()=>{
+test('sea-separated campaign requires a charted passage (Old World seas are charted) and spare healthy transport before declaring',async()=>{
  const {SHIPS}=await import('../rules.mjs');const s=createGame(),n=s.nations.sweden;n.known=Object.keys(TECHS);n.cash=10000;
  n.workers=Array.from({length:16},(_,i)=>({id:'sw'+i,type:'peasant',fit:true,diet:i%2?'grain':'meat'}));n.seenSea=s.seas.zones.map(z=>z.id);
  const capital=s.tiles.find(t=>t.id===n.capital).province;
@@ -48,7 +48,8 @@ test('sea-separated campaign requires charted passage and spare healthy transpor
  const p=campaignObjective(s,'sweden');assert.ok(p);const adj=provinceAdjacency(s);assert.ok(!s.provinces.some(q=>q.owner==='sweden'&&adj[q.id]?.has(p.id)));
  s.ships=Array.from({length:3},(_,i)=>({id:'sw-ship'+i,owner:'sweden',type:'indiaman',cargo:SHIPS.indiaman.cargo,hp:SHIPS.indiaman.hull,location:'home',order:null}));
  assert.deepEqual(planCampaignDeclaration(s,'sweden',command).declarations,[{nation:'sweden',target:p.owner}]);
- const uncharted=structuredClone(s);uncharted.nations.sweden.seenSea=[];assert.equal(planCampaignDeclaration(uncharted,'sweden',command),uncharted);
+ // Old World seas are charted from the start (seaKnowledge), not only discovered seas.
+ const discovered=structuredClone(s);discovered.nations.sweden.seenSea=[];assert.deepEqual(planCampaignDeclaration(discovered,'sweden',command).declarations,[{nation:'sweden',target:p.owner}]);
  const short=structuredClone(s);short.ships=short.ships.slice(0,1);assert.equal(planCampaignDeclaration(short,'sweden',command),short);
  const damaged=structuredClone(s);for(const u of damaged.ships)u.hp=1;assert.equal(planCampaignDeclaration(damaged,'sweden',command),damaged);
 });
@@ -92,4 +93,11 @@ test('a power ready for an Old World war turns to Europe while tribal coasts rem
  s.armies.push(regiment('horseArtillery',9));
  const after=campaignObjective(s,id);
  assert.ok(after?.old,'with roads, strength and Horse Artillery the target is in the Old World');
+});
+
+test('a war with an eliminated Great Power is not an Old World war',()=>{
+ const s=createGame();s.wars=[['spain','portugal']];
+ assert.equal(oldWorldWar(s,'spain'),true);
+ s.nations.portugal.alive=false;for(const p of s.provinces.filter(p=>p.owner==='portugal'))p.owner='spain';
+ assert.equal(oldWorldWar(s,'spain'),false,'a dead enemy must not pin garrisons in every province');
 });

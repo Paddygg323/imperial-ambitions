@@ -6,6 +6,7 @@ import {campaignObjective} from './ai-campaign.mjs';
 import {provinceAdjacency} from './world.mjs';
 import {transport} from './economy.mjs';
 import {fleetRoute,shipSea} from './navy.mjs';
+import {seaKnowledge} from './sea-knowledge.mjs';
 import {SHIPS} from './rules.mjs';
 export function invasionObjective(s,id){
  const p=campaignObjective(s,id);if(!p)return null;const adj=provinceAdjacency(s);
@@ -23,7 +24,7 @@ export function planInvasionFleets(original,id,apply){
   !s.armies.some(a=>a.owner===id&&a.hp>0&&a.order?.job==='attack'&&a.order.province===u.order.province)))act({type:'fleet',ships:[u.id],job:'cancel'});
  if(!p)return s;
  const zones=s.seas.zones.filter(z=>z.coast.some(tid=>s.tiles.some(t=>t.id===tid&&t.province===p.id)&&s.nations[id].revealed.includes(tid)));
- const known=new Set(s.nations[id].seenSea??[]),groups=new Map();
+ const known=seaKnowledge(s,id).known,groups=new Map();
  for(const u of s.ships.filter(u=>u.owner===id&&u.hp>=SHIPS[u.type].hull*.75&&!u.order)){
   if(!groups.has(u.location))groups.set(u.location,[]);groups.get(u.location).push(u);
  }

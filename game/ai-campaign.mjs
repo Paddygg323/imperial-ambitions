@@ -12,8 +12,9 @@ import {atWar} from './diplomacy.mjs';
 import {ARMY,SHIPS} from './rules.mjs';
 import {transport} from './economy.mjs';
 import {fleetRoute} from './navy.mjs';
+import {seaKnowledge} from './sea-knowledge.mjs';
 export function oldWorldWar(s,id){
- return (s.wars??[]).some(pair=>pair.includes(id)&&pair.some(enemy=>enemy!==id&&(s.nations[enemy]||s.provinces.some(p=>p.old&&p.owner===enemy))));
+ return (s.wars??[]).some(pair=>pair.includes(id)&&pair.some(enemy=>enemy!==id&&(s.nations[enemy]?.alive||s.provinces.some(p=>p.old&&p.owner===enemy))));
 }
 export function capitalThreatened(s,id,capital,adj){
  return s.armies.some(u=>u.owner!==id&&u.hp>0&&adj[capital]?.has(u.province)&&s.provinces.some(p=>p.id===u.province&&p.old&&militaryController(s,p)===u.owner));
@@ -97,7 +98,8 @@ export function planCampaignDeclaration(s,id,apply){
  if(force.length<4+guns||!siegeReady(force,p.fort??0))return s;
  if(remote){
   const holds=s.ships.filter(u=>u.owner===id&&u.hp>=SHIPS[u.type].hull*.75).reduce((q,u)=>q+u.cargo,0)-transport(s,id).cargoUsed-3;
-  const charted=new Set(n.seenSea??[]),route=s.seas.zones.filter(z=>z.coast.some(tid=>n.revealed.includes(tid)&&s.tiles.some(t=>t.id===tid&&t.province===p.id))).some(z=>fleetRoute(s,id,'home',z.id)?.path.every(k=>charted.has(k)));
+  // Old World seas are charted from the start (seaKnowledge); seenSea records only discoveries.
+  const charted=seaKnowledge(s,id).known,route=s.seas.zones.filter(z=>z.coast.some(tid=>n.revealed.includes(tid)&&s.tiles.some(t=>t.id===tid&&t.province===p.id))).some(z=>fleetRoute(s,id,'home',z.id)?.path.every(k=>charted.has(k)));
   if(holds<4+guns||!route)return s;
  }
  return apply(s,id,{type:'declareWar',target:militaryController(s,p)});
