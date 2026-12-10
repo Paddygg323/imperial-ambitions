@@ -3,7 +3,7 @@ import {createGame,command,saveGame,loadGame,beginTurn} from '../engine.mjs';
 import {campaignObjective,planCampaignDeclaration,oldWorldWar} from '../ai-campaign.mjs';
 import {planExploration} from '../ai-exploration.mjs';
 import {newWorldHint} from '../ai-new-world-trade.mjs';
-import {planMilitary} from '../ai-military.mjs';import {provinceAdjacency} from '../world.mjs';import {TECHS} from '../rules.mjs';import {atWar} from '../diplomacy.mjs';
+import {planMilitary} from '../ai-military.mjs';import {militaryController} from '../province-control.mjs';import {provinceAdjacency} from '../world.mjs';import {TECHS} from '../rules.mjs';import {atWar} from '../diplomacy.mjs';
 function fixture(){const s=createGame(),n=s.nations.france;n.known=Object.keys(TECHS);n.cash=10000;n.workers=Array.from({length:16},(_,i)=>({id:'w'+i,type:'peasant',fit:true,diet:'grain'}));s.armies=[];
  const capital=s.tiles.find(t=>t.id===n.capital).province;
  s.armies.push({id:'mobile-gun',owner:'france',province:capital,type:'horseArtillery',hp:100,experience:0,order:null});
@@ -100,4 +100,16 @@ test('a war with an eliminated Great Power is not an Old World war',()=>{
  assert.equal(oldWorldWar(s,'spain'),true);
  s.nations.portugal.alive=false;for(const p of s.provinces.filter(p=>p.owner==='portugal'))p.owner='spain';
  assert.equal(oldWorldWar(s,'spain'),false,'a dead enemy must not pin garrisons in every province');
+});
+
+test('at war, a European land front comes before the enemy colony beside one of ours',()=>{
+ const s=createGame(),id='spain',enemy='portugal',adj=provinceAdjacency(s);
+ s.wars=[[id,enemy]];s.nations[id].known=['45'];
+ // Give each power a New World colony on a shared border.
+ const colony=s.provinces.find(p=>!p.old&&[...adj[p.id]??[]].some(q=>!s.provinces.find(r=>r.id===q)?.old));
+ const neighbour=s.provinces.find(p=>p.id===[...adj[colony.id]].find(q=>!s.provinces.find(r=>r.id===q)?.old));
+ colony.owner=id;neighbour.owner=enemy;neighbour.fort=0;
+ const p=campaignObjective(s,id);
+ assert.ok(p?.old,'the war is fought in Europe, not over the colony');
+ assert.equal(militaryController(s,p),enemy);
 });

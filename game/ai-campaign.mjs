@@ -28,7 +28,13 @@ export function campaignObjective(s,id){
  const tileIndex=new Map(s.tiles.map(t=>[t.id,t])),revealed=new Set(n.revealed??[]),knownCoasts=new Set((s.seas?.zones??[]).flatMap(z=>z.coast.filter(tid=>revealed.has(tid)).map(tid=>tileIndex.get(tid)?.province)));
  const border=s.provinces.filter(p=>militaryController(s,p)!==id&&owned.some(q=>adj[q.id]?.has(p.id)));
  const ranked=ps=>ps.sort((a,b)=>(a.fort??0)-(b.fort??0)||Number(b.capital)-Number(a.capital)||a.id.localeCompare(b.id));
+ // In a war, a European land front comes first: Spain declared on Portugal for
+ // Lisbon, then turned to an unfortified Portuguese colony beside its own and
+ // never attacked. Land fronts still come before sea invasions.
+ const atWarWith=p=>eligible(p)&&militaryController(s,p)!==id&&atWar(s,id,militaryController(s,p));
+ const hostileEurope=ranked(border.filter(p=>p.old&&atWarWith(p)))[0];if(hostileEurope)return hostileEurope;
  const hostile=ranked(border.filter(p=>eligible(p)&&atWar(s,id,militaryController(s,p))))[0];if(hostile)return hostile;
+ const coastalEurope=ranked(s.provinces.filter(p=>p.old&&atWarWith(p)&&knownCoasts.has(p.id)))[0];if(coastalEurope)return coastalEurope;
  const coastal=ranked(s.provinces.filter(p=>eligible(p)&&militaryController(s,p)!==id&&atWar(s,id,militaryController(s,p))&&knownCoasts.has(p.id)))[0];if(coastal)return coastal;
  // Do not start another war while an existing enemy still holds territory,
  // including an overseas front requiring a naval campaign.
