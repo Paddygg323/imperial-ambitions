@@ -39,6 +39,15 @@ test('sheep take priority over ordinary farms after two iron deliveries while fo
  assert.equal(tile(s,planned(s)).resource,'grain');
 });
 
+test('a power with no timber arriving develops its own timber before sheep',()=>{
+ const s=fixture();
+ s.nations[id].known=s.nations[id].known.filter(id=>!TECHS[id].effects.some(e=>e.kind==='development'&&e.resource==='iron'&&e.level>2));
+ resource(s,'2,2','iron',2);resource(s,'3,1','wool');resource(s,'4,2','timber');
+ resource(s,'3,2','grain',4);resource(s,'3,3','meat',4);
+ assert.equal(transport(s,id).incoming.timber,0);
+ assert.equal(civilian(planEconomy(s,id,command),'builder').order?.tile,'4,2');
+});
+
 function ironMarket(s){
  s.nations.england.stock.iron=12;
  s.market={offers:[{seller:'england',good:'iron',quantity:6,price:100,buyers:[id],buyerIndex:0}],index:0,cargo:{[id]:6},deals:[],inTransit:[],stopped:{}};

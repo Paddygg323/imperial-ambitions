@@ -168,6 +168,10 @@ export function planEconomy(original,id,apply){
   if(good==='iron'&&homeIronLeft&&overseas.has(t.province))return 0;
   if(foodEmergency(good))return 5;
   if(good==='iron'&&iron<2)return 4;
+  // Every development costs lumber: a power with no timber arriving develops
+  // its own before anything but food and the first iron (Portugal, with all its
+  // timber unconnected, spent each purchased lumber on farms and starved).
+  if(good==='timber'&&network.incoming.timber<1)return 4;
   if(good==='wool'&&iron>=2&&network.incoming.wool<p.woolTarget)return 3;
   if(good==='iron'&&iron<p.ironTarget)return 2;
   // Horse Artillery needs 4 bronze (copper + tin): mine both when the army
