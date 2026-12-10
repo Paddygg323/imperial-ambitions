@@ -86,6 +86,7 @@ export function planMilitary(original,id,apply){
  const stagingSize=line+requiredGuns+(tribal?guard(staging):2);
  const desired=p=>p.id===staging?stagingSize-relief.size:stationGuard(p.id)+Number(relief.has(p.id));
  const stationed=province=>s.armies.filter(u=>u.owner===id&&u.hp>0&&u.order?.job!=='attack'&&(u.order?.job==='deploy'?u.order.province:u.province)===province);
+ const lineWanted=tribal?line+guard(staging):line+2;
  // Bring guns to the staging province even when infantry already fills it.
  if(staging&&requiredGuns)for(const unit of s.armies.filter(u=>u.owner===id&&u.hp>=75&&!u.order&&siege.accepts(u)&&u.province!==staging)){
   if(stationed(staging).filter(u=>siege.accepts(u)).length>=requiredGuns)break;
@@ -103,7 +104,7 @@ export function planMilitary(original,id,apply){
  // reserve (Spain held 5 guns and 3 line there for 70 turns without attacking),
  // whether or not the objective still has a fort.
  if(staging&&objective&&!tribal){
-  const want=line+2,lineAt=()=>stationed(staging).filter(u=>isCampaignLine(ARMY[u.type])).length;
+  const want=lineWanted,lineAt=()=>stationed(staging).filter(u=>isCampaignLine(ARMY[u.type])).length;
   for(const unit of s.armies.filter(u=>u.owner===id&&u.hp>=75&&!u.order&&u.province!==staging&&isCampaignLine(ARMY[u.type])&&s.provinces.some(p=>p.id===u.province&&p.old&&militaryController(s,p)===id))){
    if(lineAt()>=want)break;
    if(stationed(unit.province).length>stationGuard(unit.province)&&present(unit.province).length>stationGuard(unit.province))act({type:'army',units:[unit.id],job:'deploy',province:staging});
@@ -114,7 +115,9 @@ export function planMilitary(original,id,apply){
   for(const source of owned.filter(p=>remote?p.id===staging:adj[p.id]?.has(objective.id))){
    const available=s.armies.filter(u=>u.owner===id&&u.province===source.id&&u.hp>=75&&!u.order);
    available.sort((a,b)=>Number(artillery(ARMY[a.type]))-Number(artillery(ARMY[b.type])));
-   attackers.push(...available.slice(guard(source.id)));
+   // Guns beyond the siege's need stand guard first, so the line marches.
+   const spare=available.filter(u=>siege.accepts(u)).slice(requiredGuns);
+   attackers.push(...[...spare,...available.filter(u=>!spare.includes(u))].slice(guard(source.id)));
   }
   if(remote)attackers=attackers.sort((a,b)=>(tribal&&!requiredGuns?1:-1)*(Number(artillery(ARMY[a.type]))-Number(artillery(ARMY[b.type])))).slice(0,invasionCapacity(s,id,objective.id));
   if(attackers.length>=line+requiredGuns&&siegeReady(attackers,objective.fort??0,line))act({type:'army',units:attackers.map(u=>u.id),job:'attack',province:objective.id});
@@ -126,7 +129,9 @@ export function planMilitary(original,id,apply){
  const queuedCount=s.construction.filter(c=>c.owner===id&&c.kind==='army').length;
  const existingDeficit=gunDeficit+targets.reduce((sum,p)=>{
   const stationedHere=stationed(p.id),outgoing=committed(p.id);
-  const missingLine=tribal&&p.id===staging?line+guard(staging)-stationedHere.filter(u=>isCampaignLine(ARMY[u.type])).length-outgoing:0;
+  // Surplus guns at the staging province do not stand in for the line (Sweden
+  // held 4 guns and 4 line beside an empty English province for 95 turns).
+  const missingLine=p.id===staging?lineWanted-stationedHere.filter(u=>isCampaignLine(ARMY[u.type])).length-outgoing:0;
   return sum+Math.max(0,desired(p)-stationedHere.length-outgoing,missingLine);
  },0)-queuedCount;
  // Standing army grows with the workforce (owner: computer powers recruit slightly
@@ -157,6 +162,8 @@ export function planMilitary(original,id,apply){
    // (otherwise cheaper arquebusiers spend the gun's bronze and a worker each turn).
    candidates=needGun?siegeRecruitChoices(s,id,siege).filter(([type,d])=>siege.accepts({type})||needFirearm&&isSiegeFirearm(d)):recruitChoices(s,id,needFirearm?'attack-fort':purpose);
    if(!needGun&&needFirearm)candidates.sort(([,a],[,b])=>Number(isSiegeFirearm(b))-Number(isSiegeFirearm(a)));
+   const lineShort=staging&&objective&&stationed(staging).filter(u=>isCampaignLine(ARMY[u.type])).length+queued.filter(c=>isCampaignLine(ARMY[c.type])).length<lineWanted;
+   if(!needGun&&lineShort)candidates=candidates.filter(([,d])=>isCampaignLine(d));
   }
   if(count===0&&readinessGun)candidates.unshift(readinessGun);
   let recruited=false;

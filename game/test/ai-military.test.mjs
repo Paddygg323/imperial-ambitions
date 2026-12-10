@@ -182,3 +182,14 @@ test('a standing army below its workforce share reserves the next regiment goods
  assert.equal(standingArmyDeficit(s,'france'),0);
  assert.deepEqual(garrisonReserve(s,'france'),{});
 });
+
+test('surplus siege guns stand guard so the whole line can assault',()=>{
+ let s=fixture();s.wars=[['france','spain']];s.armies=[];
+ for(const p of s.provinces.filter(p=>p.owner==='france'))for(let i=0;i<8;i++)s.armies.push({id:p.id+'-'+i,owner:'france',province:p.id,type:i<4?'musketeer':'royalArtillery',hp:100,experience:0,order:null});
+ s=planMilitary(s,'france',command);
+ const attackers=s.armies.filter(u=>u.order?.job==='attack');
+ assert.equal(attackers.filter(u=>ARMY[u.type].category<8).length,4,'all four line regiments march');
+ assert.equal(attackers.filter(u=>ARMY[u.type].category>=8).length,2,'two guns breach the fort');
+ const source=attackers[0].province;
+ assert.equal(s.armies.filter(u=>u.province===source&&!u.order).length,2,'two spare guns stay as the guard');
+});
