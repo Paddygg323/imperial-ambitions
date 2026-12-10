@@ -24,7 +24,7 @@ import {TRADE_GOODS,INITIAL_PRICES} from './trade.mjs';
 import {garrisonReserve} from './ai-military.mjs';
 import {aiPolicy} from './ai-policy.mjs';
 import {constructionTargets,wantsIron} from './ai-iron-economy.mjs';
-import {timberPurchaseTarget,lumberTraders,TIMBER_POLICY} from './ai-timber-strategy.mjs';
+import {timberPurchaseTarget,lumberTraders,ownTimberLeft,TIMBER_POLICY} from './ai-timber-strategy.mjs';
 
 function supplyReserve(s,id){const r=garrisonReserve(s,id);for(const [g,q] of Object.entries(workforceLuxuryTargets(s,id,transport(s,id))))r[g]=Math.max(r[g]??0,2*q);for(const extra of [merchantReserve(s,id),armyUpgradeReserve(s,id)])for(const [g,q] of Object.entries(extra))r[g]=Math.max(r[g]??0,q);return r;}
 export function planEconomy(original,id,apply){
@@ -140,6 +140,9 @@ export function planEconomy(original,id,apply){
  // a coal supply for trade before domestic Steel Making is available. Food/construction retain
  // their higher urgency through score(). These are AI targets, not yield rules.
  const target={grain:diet.grain+p.foodSurplus,meat:diet.protein+p.foodSurplus,timber:p.timberTarget,iron:p.ironTarget,wool:p.woolTarget,horses:1,copper:2,tin:2,coal:n.known.includes('29')?2:0};
+ // Owner: export goods. A timber-rich power develops extra timber for its idle
+ // labour to mill into lumber for sale (2 labour and 2 timber per lumber).
+ if(computer&&!lumberTraders(s).has(id)&&ownTimberLeft(s,id))target.timber+=Math.min(TIMBER_POLICY.idleExtra,Math.max(0,productionBudget(nation()).remaining));
  const skilled=workforceDemand(s,id);
  for(const [type,[good,raw]] of Object.entries(WORKFORCE_LUXURIES)){const tech={apprentice:'23',journeyman:'42',master:'62'}[type];target[raw]=nation().known.includes(tech)?2*(skilled[good]+1):0;}
  const overseas=new Set(s.provinces.filter(p=>!p.old).map(p=>p.id));
@@ -161,7 +164,7 @@ export function planEconomy(original,id,apply){
   if(good==='iron'&&iron<2)return 4;
   if(good==='wool'&&iron>=2&&network.incoming.wool<p.woolTarget)return 3;
   if(good==='iron'&&iron<p.ironTarget)return 2;
-  if(good==='timber'&&network.incoming.timber<p.timberTarget)return 1;
+  if(good==='timber'&&network.incoming.timber<target.timber)return 1;
   return 0;
  };
  // Until a couple of iron arrive, keep enough construction metal for the iron

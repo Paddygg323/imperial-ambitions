@@ -16,7 +16,12 @@ export function planInvasionFleets(original,id,apply){
  if(original.outcome||original.winner||isHuman(original,id)||!original.nations[id]?.alive)return original;
  let s=original;const act=a=>{try{s=apply(s,id,a);return true;}catch{return false;}};
  for(const u of s.ships.filter(u=>u.owner===id&&u.order?.job==='beachhead'&&militaryController(s,s.provinces.find(p=>p.id===u.order.province))===id))act({type:'fleet',ships:[u.id],job:'cancel'});
- const p=invasionObjective(s,id);if(!p)return s;
+ const p=invasionObjective(s,id);
+ // A beachhead for an abandoned objective would hold the fleet forever: release
+ // it unless regiments are already landing there.
+ for(const u of s.ships.filter(u=>u.owner===id&&u.order?.job==='beachhead'&&u.order.province!==p?.id&&
+  !s.armies.some(a=>a.owner===id&&a.hp>0&&a.order?.job==='attack'&&a.order.province===u.order.province)))act({type:'fleet',ships:[u.id],job:'cancel'});
+ if(!p)return s;
  const zones=s.seas.zones.filter(z=>z.coast.some(tid=>s.tiles.some(t=>t.id===tid&&t.province===p.id)&&s.nations[id].revealed.includes(tid)));
  const known=new Set(s.nations[id].seenSea??[]),groups=new Map();
  for(const u of s.ships.filter(u=>u.owner===id&&u.hp>=SHIPS[u.type].hull*.75&&!u.order)){

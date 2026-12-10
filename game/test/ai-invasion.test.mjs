@@ -43,3 +43,14 @@ test('uncharted invasion route does not disable exploration needed to reach it',
  const waiting=planInvasionFleets(s,'france',command);assert.ok(!waiting.ships.some(u=>u.order));
  const scouting=planExploration(waiting,'france',command);assert.ok(scouting.ships.some(u=>u.order?.job==='sail'));
 });
+
+test('a beachhead held for an abandoned objective is released so the fleet can serve the new one',()=>{
+ const s=fixture(),p=invasionObjective(s,'france');assert.ok(p);
+ const stale=s.provinces.find(q=>q.id!==p.id&&!q.old)??s.provinces.find(q=>q.id!==p.id);
+ s.ships[0].location=s.seas.zones[0].id;s.ships[0].order={job:'beachhead',province:stale.id,readyTurn:0};
+ const next=planInvasionFleets(s,'france',command);
+ assert.ok(!next.ships.some(u=>u.order?.job==='beachhead'&&u.order.province===stale.id));
+ // Regiments already landing keep their transport.
+ s.armies[0].order={job:'attack',province:stale.id};
+ assert.ok(planInvasionFleets(s,'france',command).ships.some(u=>u.order?.job==='beachhead'&&u.order.province===stale.id));
+});

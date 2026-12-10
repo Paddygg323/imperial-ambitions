@@ -8,7 +8,7 @@ import {INITIAL_PRICES} from './trade.mjs';
 // sell lumber is one strategy for the powers poorest in homeland timber, not
 // something every power does: when all of them bid, the price rises and the
 // strategy no longer pays. Rebuild policy, not recovered original AI.
-export const TIMBER_POLICY=Object.freeze({traders:2,margin:40,emergency:2,traderStock:10,traderReserve:2});
+export const TIMBER_POLICY=Object.freeze({traders:2,margin:40,emergency:2,traderStock:10,traderReserve:2,idleExtra:6});
 
 const homeland=s=>new Set(s.provinces.filter(p=>p.old).map(p=>p.id));
 const homeTimber=(s,id,old=homeland(s))=>s.tiles.filter(t=>t.owner===id&&t.resource==='timber'&&old.has(t.province));
