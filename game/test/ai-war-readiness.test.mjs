@@ -1,3 +1,4 @@
+import {setAiPolicyOverrides} from '../ai-policy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame,command} from '../engine.mjs';
@@ -98,7 +99,9 @@ test('a ready power reserves supplies and recruits one horse artillery regiment 
  assert.deepEqual(garrisonReserve(next,id),{});
 });
 
-test('an owned or queued mobile gun covers readiness and an unresearched gun cannot be recruited',()=>{
+test('an owned or queued mobile gun covers readiness and an unresearched gun cannot be recruited',t=>{
+ // Isolate the artillery readiness reserve from standing-army growth.
+ setAiPolicyOverrides({[id]:{armyShare:0}});t.after(()=>setAiPolicyOverrides({}));
  for(const condition of ['owned','queued','unresearched']){
   const s=artilleryRecruitment();
   if(condition==='owned')s.armies[0].type='horseArtillery';

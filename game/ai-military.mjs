@@ -30,13 +30,23 @@ function campaignGun(s,id){
 function siegeRecruitChoices(s,id,plan,opts){
  return recruitChoices(s,id,'attack-fort',opts).filter(([type,d])=>plan.accepts({type})||isSiegeFirearm(d));
 }
+// Standing army below its workforce share (owner: computer powers recruit
+// slightly faster than a good player). armyShare is the tunable ratio.
+export function standingArmyDeficit(s,id,p=aiPolicy(s,id)){
+ if(!(p.armyPerTenTurns>0||p.armyShare>0))return 0;
+ const target=Math.min(p.armyCap,STARTING_REGIMENTS+Math.max(Math.floor(p.armyPerTenTurns*(s.turn??0)/10),Math.floor(p.armyShare*s.nations[id].workers.length)));
+ return Math.max(0,target-s.armies.filter(u=>u.owner===id&&u.hp>0).length-s.construction.filter(c=>c.owner===id&&c.kind==='army').length);
+}
 export function garrisonReserve(s,id){
  if(isHuman(s,id))return {};
  const capital=s.tiles.find(t=>t.id===s.nations[id]?.capital)?.province;
  const count=s.armies.filter(u=>u.owner===id&&u.hp>0&&u.order?.job!=='attack'&&(u.order?.job==='deploy'?u.order.province:u.province)===capital).length+s.construction.filter(c=>c.owner===id&&c.kind==='army').length;
  const reserve=count<2&&(oldWorldWar(s,id)||capitalThreatened(s,id,capital,provinceAdjacency(s)))?{fabric:6,castIron:6,lumber:6}:{};
  const plan=siegePlan(s,id,objectiveFor(s,id)),needed=plan.count,guns=s.armies.filter(u=>u.owner===id&&u.hp>0&&plan.accepts(u)).length+s.construction.filter(c=>c.owner===id&&c.kind==='army'&&plan.accepts(c)).length;
- for(const choice of [guns<needed?siegeRecruitChoices(s,id,plan,{ignoreHorses:true})[0]:undefined,campaignGun(s,id)]){
+ // A regiment needs fabric, cast iron or bronze and often horses: stock the next
+ // standing-army regiment's goods so production and bids supply them.
+ const growth=standingArmyDeficit(s,id)>0&&aiPolicy(s,id).war!=='never'?recruitChoices(s,id,'field',{ignoreHorses:true})[0]:undefined;
+ for(const choice of [guns<needed?siegeRecruitChoices(s,id,plan,{ignoreHorses:true})[0]:undefined,campaignGun(s,id),growth]){
   if(choice)for(const [g,q] of Object.entries(choice[1].cost.goods))reserve[g]=Math.max(reserve[g]??0,q+(['fabric','lumber','castIron'].includes(g)?4:0));
  }
  return reserve;
@@ -108,8 +118,7 @@ export function planMilitary(original,id,apply){
  },0)-queuedCount;
  // Standing army grows with the workforce (owner: computer powers recruit slightly
  // faster than a good player, so wars find them ready). armyShare is the tunable ratio.
- const growthTarget=Math.min(p.armyCap,STARTING_REGIMENTS+Math.max(Math.floor(p.armyPerTenTurns*(s.turn??0)/10),Math.floor(p.armyShare*s.nations[id].workers.length)));
- const growthDeficit=p.armyPerTenTurns>0||p.armyShare>0?Math.max(0,growthTarget-s.armies.filter(u=>u.owner===id&&u.hp>0).length-queuedCount):0;
+ const growthDeficit=standingArmyDeficit(s,id,p);
  const deficit=growthDeficit>0?Math.max(0,existingDeficit)+growthDeficit:existingDeficit;
  const readinessGun=campaignGun(s,id);
  if((deficit<=0&&!readinessGun)||p.recruitsPerTurn<=0)return s;

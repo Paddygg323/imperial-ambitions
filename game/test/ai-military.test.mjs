@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame,command,resolveTurn,saveGame,loadGame} from '../engine.mjs';
-import {planMilitary,garrisonReserve} from '../ai-military.mjs';
+import {planMilitary,garrisonReserve,standingArmyDeficit} from '../ai-military.mjs';
+import {setAiPolicyOverrides} from '../ai-policy.mjs';
 import {ARMY} from '../rules.mjs';
 function fixture(){
  const s=createGame({simpleFood:true}),n=s.nations.france;
@@ -12,7 +13,8 @@ function fixture(){
  return s;
 }
 
-test('zero-cash nation can recruit material-funded heavy artillery and protects missing garrison supplies',()=>{
+test('zero-cash nation can recruit material-funded heavy artillery and protects missing garrison supplies',t=>{
+ setAiPolicyOverrides({france:{armyShare:0}});t.after(()=>setAiPolicyOverrides({}));
  const s=fixture();s.nations.france.cash=0;s.nations.france.finance.credit=0;
  s.wars=[['france','england']];s.nations.france.revealed=[];
  assert.deepEqual(garrisonReserve(s,'france'),{fabric:6,castIron:6,lumber:6});
@@ -167,4 +169,16 @@ test('siege garrison relief arrives before a held gun moves and does not recruit
  s=loadGame(saveGame(s));resolveArmies(s);s=planMilitary(s,'france',command);
  assert.ok(s.armies.some(u=>u.id===gunId&&u.order?.job==='attack'));
  assert.equal(s.armies.filter(u=>u.province===held&&!u.order).length,2);
+});
+
+test('a standing army below its workforce share reserves the next regiment goods',t=>{
+ t.after(()=>setAiPolicyOverrides({}));
+ const s=fixture();s.nations.france.revealed=[];
+ assert.ok(standingArmyDeficit(s,'france')>0);
+ const reserve=garrisonReserve(s,'france');
+ assert.ok(['bronze','castIron'].some(g=>reserve[g]>0),'a regiment needs bronze or cast iron');
+ assert.ok(reserve.fabric>=5,'fabric for the regiment plus the construction buffer');
+ setAiPolicyOverrides({france:{armyShare:0}});
+ assert.equal(standingArmyDeficit(s,'france'),0);
+ assert.deepEqual(garrisonReserve(s,'france'),{});
 });
