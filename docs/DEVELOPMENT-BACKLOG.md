@@ -256,7 +256,16 @@ improvement to something already present, rather than a wholly missing feature.
     turns 2–4. Embassies and first purchases come at turns 21–24 (one at turn
     48). Overseas profits start at turns 36 and 46 (seed 123 only). Open:
     conquered riches are not yet mined within 48 turns; France and Sweden run
-    short of cash; no Old World wars occur. Not yet reviewed in play by Paddy. Policy and evidence:
+    short of cash; no Old World wars occur.
+    Paddy, 8–10 December (revision 3 direction): iron first and bought early;
+    wool after iron; no homeland ports until New World provinces are held;
+    powers export goods and take New World land rather than run short of cash;
+    powers must not all bid timber; keep iterating until Old World wars and
+    victory happen. Revision 3 is on the branch with 1,109 passing tests.
+    300–400-turn all-AI games on two seeds, battles resolved: Sweden won at
+    turn 370 (seed 777) and Holland at turn 379 (seed 5091), after three and
+    four powers lost their capitals; 88 and 111 battles. Before revision 3 no
+    power won by turn 300. Not yet reviewed in play by Paddy. Policy and evidence:
     `docs/AI-TEMPERAMENTS.md`. Server rules change: needs a Sites backend deploy
     for multiplayer.
 

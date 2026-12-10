@@ -230,3 +230,23 @@ Revision 1 runs stopped at the first pending battle, but none occurred within
 - The audit harness converts England to computer control and assigns its
   historical ministers. The results diagnose AI behaviour and do not certify
   competent play.
+
+Revision 3 full games (10 December): all six powers computer-controlled,
+`ports` transport, seeds 777 and 5091, every campaign battle resolved by the
+battle AI, branch at `818a344`.
+
+| Measure | Seed 777 | Seed 5091 |
+| --- | --- | --- |
+| Winner (42 of 83 Old World provinces) | Sweden, turn 370 | Holland, turn 379 |
+| Powers eliminated by capital loss | Portugal, Holland, England | England, Portugal, Spain, France |
+| Battles (captures), turns 1–100 | 3 (3) | 5 (1) |
+| Battles (captures), turns 101–200 | 19 (15) | 23 (8) |
+| Battles (captures), turns 201–300 | 38 (27) | 40 (25) |
+| Battles (captures), whole game | 88 (56) | 111 (63) |
+
+- First Old World declarations come at turns 81–88 (Spain on Portugal on both
+  seeds). Before revision 3, no power won by turn 300, and the leader held
+  20 provinces with $70,000 unspent.
+- Two engine crashes after turn 270 (alliance and call-to-war ratings
+  forecasting an eliminated ally) were fixed on the branch.
+- Victory needs about 370–380 turns; 300 turns is not enough on either seed.
