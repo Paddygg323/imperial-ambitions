@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createGame,command,beginTurn,resolveTurn,saveGame,loadGame} from '../engine.mjs';
-import {planEconomy} from '../ai.mjs';
+import {planEconomy,marketSupplies} from '../ai.mjs';import {knowsMinor} from '../trade-parties.mjs';
 function fixture(){const s=createGame();s.ships=s.ships.filter((ship,i,all)=>all.findIndex(u=>u.owner===ship.owner)===i);s.civilians=[];s.minors={};for(const n of Object.values(s.nations)){for(const g of Object.keys(n.stock))n.stock[g]=20;n.orders.trade={bids:[],offers:{}};n.cash=10000;}const n=s.nations.france;n.stock.copper=0;n.stock.bronze=0;n.stock.coal=0;n.stock.steel=0;return s;}
 test('AI adds paired industrial inputs only when usable and leaves construction bids first',()=>{
  let s=fixture();let next=planEconomy(s,'france',command);assert.ok(next.nations.france.orders.trade.bids.includes('copper'));assert.ok(!next.nations.france.orders.trade.bids.includes('coal'));
@@ -46,4 +46,19 @@ test('surplus cash buys imports before it piles up',()=>{
  s.nations.france.stock.castIron=6;
  s.nations.france.cash=5000;assert.ok(!planEconomy(s,'france',command).nations.france.orders.trade.bids.includes('castIron'));
  s.nations.france.cash=20000;assert.ok(planEconomy(s,'france',command).nations.france.orders.trade.bids.includes('castIron'));
+});
+test('computer powers bid only for goods on sale, and keep bidding for scarce raw materials',()=>{
+ // Paddy's game, 10 December: no one sold cast iron or fabric, so those bids wasted
+ // two of three slots while Italy's iron went to the only bidder.
+ const s=createGame({transportModel:'ports'});s.humanPlayers=[];
+ for(const n of Object.values(s.nations)){for(const g of Object.keys(n.stock))n.stock[g]=20;n.orders.trade={bids:[],offers:{}};}
+ const n=s.nations.france;n.cash=10600;for(const g of ['castIron','fabric','wool'])n.stock[g]=4;
+ const known=Object.keys(s.minors).find(id=>knowsMinor(s,'france',id));assert.ok(known);
+ for(const m of Object.values(s.minors))m.exportProduction={};
+ s.minors[known].exportProduction={iron:1,wool:1};
+ const bids=planEconomy(s,'france',command).nations.france.orders.trade.bids;
+ assert.ok(!bids.includes('castIron')&&!bids.includes('fabric'),'nothing on sale: '+bids);
+ assert.ok(bids.includes('iron'),'20 iron is below three times the target of 8: '+bids);assert.ok(bids.includes('wool'));
+ assert.equal(marketSupplies(s,'france','castIron'),false);
+ s.nations.england.orders.trade.offers.castIron=2;assert.equal(marketSupplies(s,'france','castIron'),true);
 });

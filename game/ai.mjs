@@ -16,6 +16,7 @@ import {townProduction,provinceResources} from './town-production.mjs';
 // Opponents use validated commands; original material advances are explicitly
 // restricted to AI training and repaid from later production/deliveries.
 import {RECIPES,RICHES,DEVELOPMENT_COST,availableTech,maxDevelopment,goalPath,researchSlots} from './rules.mjs';
+import {knowsMinor} from './trade-parties.mjs';import {RAW_MARKET_GOODS} from './market-prices.mjs';
 import {worldIndex,nearby,prospected} from './world.mjs';
 import {transport,population,productionBudget,foodNeeds} from './economy.mjs';
 import {researchBudget,aiResearchFunding,AI_RESEARCH_POLICY} from './ai-research.mjs';
@@ -130,10 +131,15 @@ export function planEconomy(original,id,apply){
    // Owner, 10 December: surplus cash is used for trade before it piles up.
    const stockTarget=computer&&nation().cash>=AI_RESEARCH_POLICY.plentiful?8:4;
    for(const good of bids){
+    // Paddy's game, 10 December: no one sells manufactured goods early, so a bid
+    // with no seller wastes one of the three slots. Raw materials on sale are
+    // scarce; a computer power keeps bidding for them up to three times the target.
+    if(computer&&!marketSupplies(s,id,good))continue;
+    const target=computer&&RAW_MARKET_GOODS.includes(good)?stockTarget*3:stockTarget;
     // Timber and lumber follow the power's timber strategy (ai-timber-strategy).
     const wood=timberPurchaseTarget(s,id,good);
     if(computer&&overpriced(s,good))continue;
-    if(wood!==null?b.stock[good]<wood:b.stock[good]<stockTarget||good==='iron'&&buyIron)act({type:'tradeOrder',good,bid:true});
+    if(wood!==null?b.stock[good]<wood:b.stock[good]<target||good==='iron'&&buyIron)act({type:'tradeOrder',good,bid:true});
    }
   }
  }
@@ -257,4 +263,14 @@ export function planEconomy(original,id,apply){
   }
  }
  return s;
+}
+
+// A good is on sale when a known minor country exported it at the last market,
+// or another Great Power has a standing sale order. Before the first market
+// there is no record, so every good counts as possibly on sale.
+export function marketSupplies(s,id,good){
+ const minors=Object.entries(s.minors??{});
+ if(!minors.some(([,m])=>m.exportProduction))return true;
+ if(minors.some(([minor,m])=>(m.exportProduction?.[good]??0)>0&&knowsMinor(s,id,minor)))return true;
+ return Object.values(s.nations).some(n=>n.id!==id&&n.alive&&(n.orders?.trade?.offers?.[good]??0)>0);
 }
