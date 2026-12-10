@@ -16,6 +16,9 @@ const countries=NATIONS.map(([id])=>id);
 const livePlayers=r=>r.players.filter(p=>r.game?.nations[p.nation]?.alive!==false);
 const battleKey=a=>`${a.attacker}:${a.province}`;
 const parties=a=>[a.attacker,a.defender,a.provinceOwner].filter(Boolean);
+// Instant battles advance in bounded chunks per request, like ordinary battle
+// steps, so a long siege cannot monopolise one server request.
+const instantBattleSteps=400;
 export function seat(name,nation,hash){
  assert(typeof name==='string'&&name.trim().length>=1&&name.trim().length<=24&&!/[\x00-\x1f<>]/.test(name),'Use a player name of 1–24 characters');
  assert(countries.includes(nation),'Choose a Great Power');
@@ -50,7 +53,7 @@ function launchBattles(r){
   const rest=s.pendingLandAttacks.filter(a=>a!==attack);
   const started=startLandBattle({...s,pendingLandAttacks:[attack]},{seed:(s.seed+attack.initiative)>>>0});
   if(started.activeLandBattle){
-   r.battles.push({id:battleKey(attack),active:started.activeLandBattle,version:0,auto:[],ack:[],applied:false});
+   r.battles.push({id:battleKey(attack),active:started.activeLandBattle,version:0,auto:[],instant:[],ack:[],applied:false});
    nations.forEach(n=>locked.add(n));
   }else{s=started;s.pendingLandAttacks=rest;r.game=s;}
  }
@@ -62,17 +65,24 @@ function applyBattle(r,j){
  r.game=finishLandBattle({...s,activeLandBattle:j.active,pendingLandAttacks:[queued,...s.pendingLandAttacks.filter(a=>a!==queued)]});
  j.applied=true;
 }
+// Instant result commands both armies, so every human participant must ask
+// for it. Until then each human keeps their own army (or their Auto battle).
+export function instantAgreed(r,j){
+ const humans=[j.active.attack.attacker,j.active.attack.defender].filter(n=>isHuman(r.game,n));
+ return humans.length>0&&humans.every(n=>(j.instant??[]).includes(n));
+}
 function stepBattles(r,budget){
  launchBattles(r);
  for(const j of r.battles){
-  for(let steps=0;steps<budget;steps++){
+  const instant=!j.applied&&instantAgreed(r,j);if(instant)j.instantResolved=true;
+  for(let steps=0;steps<(instant?Math.max(budget,instantBattleSteps):budget);steps++){
    const b=j.active.battle;
    if(b.phase==='finished'){applyBattle(r,j);break;}
-   const nation=b.phase==='deployment'?[b.attacker,b.defender].find((n,i)=>!b.ready[i]&&(!isHuman(r.game,n)||j.auto.includes(n))):[b.attacker,b.defender][b.activeSide];
+   const nation=b.phase==='deployment'?[b.attacker,b.defender].find((n,i)=>!b.ready[i]&&(instant||!isHuman(r.game,n)||j.auto.includes(n))):[b.attacker,b.defender][b.activeSide];
    if(!nation)break;
    let action;
    if(b.phase==='combat'&&!battleSideCanAct(b))action={type:'endTurn'};
-   else if(!isHuman(r.game,nation)||j.auto.includes(nation)||b.retreating?.[b.activeSide])action=chooseBattleAction(b,nation);
+   else if(instant||!isHuman(r.game,nation)||j.auto.includes(nation)||b.retreating?.[b.activeSide])action=chooseBattleAction(b,nation);
    else break;
    if(!action)break;
    j.active.battle=battleCommand(b,nation,action);j.version++;
@@ -129,18 +139,23 @@ export function roomCommand(room,nation,envelope){
   }else if(action.type==='diplomacy'){
    assert(r.phase==='diplomacy'&&['respondPeace','respondAlliance','respondWarCall'].includes(action.order?.type),'No diplomatic decision is pending');
    r.game=command(r.game,nation,action.order);
-  }else if(['battle','battleAuto','battleDone'].includes(action.type)){
+  }else if(['battle','battleAuto','battleInstant','battleDone'].includes(action.type)){
    assert(r.phase==='battles','No battle is in progress');
    const j=r.battles.find(j=>j.id===action.id);
    assert(j&&[j.active.attack.attacker,j.active.attack.defender].includes(nation),'This is another nation’s battle');
    if(action.type==='battleDone'){
     assert(j.applied,'Finish the battle before continuing');if(!j.ack.includes(nation))j.ack.push(nation);
+   }else if(action.type==='battleInstant'){
+    assert(!j.applied&&typeof action.enabled==='boolean','The battle is finished');
+    assert(!j.instantResolved||action.enabled,'The battle is already being resolved');
+    j.instant=(j.instant??[]).filter(n=>n!==nation);if(action.enabled)j.instant.push(nation);
    }else if(action.type==='battleAuto'){
     assert(!j.applied&&typeof action.enabled==='boolean','The battle is finished');j.auto=j.auto.filter(n=>n!==nation);if(action.enabled)j.auto.push(nation);
    }else{
     // Deployment happens simultaneously in disjoint deployment areas. Validate
     // each placement against the latest board instead of rejecting the other
     // player's otherwise valid placement whenever one side readies first.
+    assert(!j.instantResolved,'The battle is being resolved instantly');
     assert(!j.applied&&(action.version===j.version||j.active.battle.phase==='deployment'),'The battlefield changed; check the latest position');
     j.active.battle=battleCommand(j.active.battle,nation,action.order);j.version++;
    }

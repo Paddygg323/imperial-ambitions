@@ -9,6 +9,7 @@ import {createGame,command,saveGame,loadGame} from '../engine.mjs';
 import {stageLandAttacks} from '../land-attack.mjs';
 import {provinceAdjacency} from '../world.mjs';
 import {chooseBattleAction} from '../battle-ai.mjs';
+import {playLandBattleInstantly} from '../campaign-battle.mjs';
 import {transferTransportRoots} from '../transport-network-state.mjs';
 import {NATIONS,SHIPS} from '../rules.mjs';
 import {resolveFleets} from '../navy.mjs';
@@ -135,4 +136,32 @@ test('API authorizes seats, rejects forged state, retries concurrent joins and p
  assert.equal((await request('POST',tokens[1],{sequence:1,requestId:'forged-test-command',turn:0,action:{type:'replaceGame',game:{cash:999}}})).status,400);
  assert.equal((await request('GET',tokens[1])).data.nation,'portugal');
  assert.equal((await store.read(code)).players[0].hash,await tokenHash(tokens[0]));
+});
+test('instant battle result needs every human participant and matches headless resolution',()=>{
+ let r=pvpRoom(),j=r.battles[0];assert.equal(j.active.battle.phase,'deployment');
+ const expected=playLandBattleInstantly({activeLandBattle:j.active}).activeLandBattle.battle;
+ r=act(r,'england',{type:'battleInstant',id:j.id,enabled:true});j=r.battles[0];
+ assert.equal(j.applied,false);assert.equal(j.active.battle.phase,'deployment','one player cannot command the other army');
+ assert.deepEqual(roomView(r,'england').battle.instant,{requested:true,askedBy:[],waitingFor:['portugal'],resolved:false});
+ assert.deepEqual(roomView(r,'portugal').battle.instant,{requested:false,askedBy:['england'],waitingFor:[],resolved:false});
+ r=act(r,'england',{type:'battleInstant',id:j.id,enabled:false});assert.deepEqual(r.battles[0].instant,[]);
+ r=act(r,'portugal',{type:'battleInstant',id:j.id,enabled:true});assert.equal(r.battles[0].applied,false);
+ r=act(r,'england',{type:'battleInstant',id:j.id,enabled:true});j=r.battles[0];
+ for(let ticks=0;ticks<20&&!j.applied;ticks++){advanceRoom(r,{battleSteps:32});j=r.battles[0];}
+ assert.equal(j.applied,true);assert.deepEqual(j.active.battle,expected,'server result equals the headless resolver');
+ assert.equal(roomView(r,'portugal').battle.instant.resolved,true);
+ assert.throws(()=>act(r,'england',{type:'battleInstant',id:j.id,enabled:false}),/finished/);
+ assert.equal(r.game.turn,0);
+ r=act(r,'england',{type:'battleDone',id:j.id});r=act(r,'portugal',{type:'battleDone',id:j.id});assert.equal(r.game.turn,1);
+});
+test('a human facing a computer army can take the instant result alone',()=>{
+ let r=pvpRoom(),j=r.battles[0];r.game.humanPlayers=['england'];
+ const expected=playLandBattleInstantly({activeLandBattle:j.active}).activeLandBattle.battle;
+ r=act(r,'england',{type:'battleInstant',id:j.id,enabled:true});
+ assert.equal(r.battles[0].applied,true);assert.deepEqual(r.battles[0].active.battle,expected);
+});
+test('instant resolution, once agreed, blocks manual battle orders',()=>{
+ let r=pvpRoom(),j=r.battles[0];
+ j.instant=['england','portugal'];j.instantResolved=true;
+ assert.throws(()=>act(r,'england',{type:'battle',id:j.id,version:j.version,order:{type:'ready'}}),/resolved instantly|finished/);
 });

@@ -9,6 +9,8 @@ import {publicDiplomacy} from '../game/news-priority.mjs';
 import {campaignExternalResources} from '../game/campaign-external-resources.mjs';
 import {countryFavoriteTradePartner} from '../game/trade-favorite.mjs';
 import {countryIndex} from '../game/trade-relations.mjs';
+import {isHuman} from '../game/human-players.mjs';
+import {landBattleStartHealth} from '../game/campaign-battle.mjs';
 
 // A room code permits joining a lobby, never impersonating an existing seat.
 // Tokens, other players' submitted orders, treasuries and unexplored deposits
@@ -31,7 +33,7 @@ export function roomView(room,nation){
  const call=s.pendingWarCalls?.[0];
  if(call?.recipient===nation)view.decisions.push({type:'respondWarCall',title:`${s.nations[call.ally].name} calls you to war`,text:`Join the war against ${s.nations[call.enemy].name}, or refuse and break the alliance.`});
  const j=r.battles.find(j=>[j.active.attack.attacker,j.active.attack.defender].includes(nation)&&!j.ack.includes(nation));
- if(j)view.battle={id:j.id,version:j.version,state:j.active.battle,auto:j.auto.includes(nation),applied:j.applied,scenery:provinceBattleScenery(s,j.active.attack.province),nativeOwners:tribalCountries(s),nationColors:Object.fromEntries(Object.entries({...s.minors,...s.nations}).map(([id,n])=>[id,n.color]))};
+ if(j)view.battle={id:j.id,version:j.version,state:j.active.battle,auto:j.auto.includes(nation),instant:{requested:(j.instant??[]).includes(nation),askedBy:(j.instant??[]).filter(n=>n!==nation),waitingFor:[j.active.attack.attacker,j.active.attack.defender].filter(n=>n!==nation&&isHuman(s,n)&&!(j.instant??[]).includes(n)),resolved:!!j.instantResolved},provinceName:s.provinces.find(p=>p.id===j.active.attack.province)?.name,startHealth:landBattleStartHealth(j.active),applied:j.applied,scenery:provinceBattleScenery(s,j.active.attack.province),nativeOwners:tribalCountries(s),nationColors:Object.fromEntries(Object.entries({...s.minors,...s.nations}).map(([id,n])=>[id,n.color]))};
  if(r.phase==='trade')view.offers=marketFrontier(s).filter(o=>o.buyer===nation);
  const known=new Set(s.tiles.filter(t=>visible(s,nation,t)).map(t=>t.id)),seas=seaKnowledge(s,nation).known;
  const provinces=new Set(s.tiles.filter(t=>known.has(t.id)).map(t=>t.province));

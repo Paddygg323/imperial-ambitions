@@ -13,8 +13,14 @@ is ready, the server resolves these stages in order:
 1. Each recipient answers their diplomatic offers.
 2. Independent battles run concurrently. Human opponents share one battlefield
    with simultaneous deployment and alternating combat turns. Auto battle only
-   takes over the army whose player enabled it. Both participants acknowledge the
-   result. Battles sharing a nation retain their initiative order.
+   takes over the army whose player enabled it. **Instant result** commands both
+   armies, so it needs every human in that battle to ask for it; the requester
+   can cancel until the other agrees, and a human facing a computer army decides
+   alone. The **Battles: automatic** setting asks automatically once per battle.
+   The client offers this only when the room server reports support, so it stays
+   hidden until a compatible Sites backend is deployed.
+   Both participants acknowledge the result. Battles sharing a nation retain
+   their initiative order.
 3. Players handle their own trade offers. Competing buyers retain the existing
    priority and stock limits; independent offers can be answered concurrently.
 4. Production, deliveries, consumption and research resolve once, then everybody
