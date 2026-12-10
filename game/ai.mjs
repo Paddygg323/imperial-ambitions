@@ -157,6 +157,7 @@ export function planEconomy(original,id,apply){
   :false;
  // Owner: develop the homeland's iron first, then conquer the New World for more.
  const homeIronLeft=s.tiles.some(t=>t.owner===id&&t.resource==='iron'&&!overseas.has(t.province)&&prospected(s,id,t)&&t.level<maxDevelopment(n,t));
+ const bronzeShort=computer&&(supplyReserve(s,id).bronze??0)>nation().stock.bronze;
  const rank=t=>{
   if(!computer||!t.resource)return 0;const good=t.resource,iron=network.incoming.iron;
   if(good==='iron'&&homeIronLeft&&overseas.has(t.province))return 0;
@@ -164,6 +165,9 @@ export function planEconomy(original,id,apply){
   if(good==='iron'&&iron<2)return 4;
   if(good==='wool'&&iron>=2&&network.incoming.wool<p.woolTarget)return 3;
   if(good==='iron'&&iron<p.ironTarget)return 2;
+  // Horse Artillery needs 4 bronze (copper + tin): mine both when the army
+  // reserve wants more bronze than the warehouse holds.
+  if((good==='copper'||good==='tin')&&bronzeShort&&network.incoming[good]<2)return 2;
   if(good==='timber'&&network.incoming.timber<target.timber)return 1;
   return 0;
  };

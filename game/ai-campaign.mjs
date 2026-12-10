@@ -49,7 +49,12 @@ export function campaignObjective(s,id){
    const controller=militaryController(s,p);
    return oldWorld(p)&&s.nations[controller]?.alive!==false&&s.nations[p.owner]?.alive!==false;
   };
-  let options=border.filter(oldWorldTarget);
+  // Europe itself first (victory is decided there); a rival's colony only when
+  // no European border or reachable European coast offers a target.
+  const europeTarget=p=>p.old&&oldWorldTarget(p);
+  let options=border.filter(europeTarget);
+  if(!options.length)options=s.provinces.filter(p=>europeTarget(p)&&militaryController(s,p)!==id&&knownCoasts.has(p.id));
+  if(!options.length)options=border.filter(oldWorldTarget);
   if(!options.length)options=s.provinces.filter(p=>oldWorldTarget(p)&&militaryController(s,p)!==id&&knownCoasts.has(p.id));
   // Prefer a compact neighbouring minor before opening a Great Power war.
   const counts=Object.fromEntries([...new Set(options.map(p=>p.owner))].map(owner=>[owner,s.provinces.filter(p=>p.owner===owner).length]));

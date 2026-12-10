@@ -91,5 +91,5 @@ test('a power ready for an Old World war turns to Europe while tribal coasts rem
  assert.ok(before&&!before.old,'without Horse Artillery the target is a tribal coast');
  s.armies.push(regiment('horseArtillery',9));
  const after=campaignObjective(s,id);
- assert.ok(after&&(after.old||!!s.nations[after.owner]),'with roads, strength and Horse Artillery the target is in the Old World');
+ assert.ok(after?.old,'with roads, strength and Horse Artillery the target is in the Old World');
 });
