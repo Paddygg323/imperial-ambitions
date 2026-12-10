@@ -142,7 +142,9 @@ export function planMilitary(original,id,apply){
   if(growthDeficit>0&&existingDeficit<=0){
    candidates=recruitChoices(s,id,purpose);
   }else if(deficit>0){
-   candidates=needGun?siegeRecruitChoices(s,id,siege):recruitChoices(s,id,needFirearm?'attack-fort':purpose);
+   // A missing gun recruits a gun; a firearm only when the siege still lacks one
+   // (otherwise cheaper arquebusiers spend the gun's bronze and a worker each turn).
+   candidates=needGun?siegeRecruitChoices(s,id,siege).filter(([type,d])=>siege.accepts({type})||needFirearm&&isSiegeFirearm(d)):recruitChoices(s,id,needFirearm?'attack-fort':purpose);
    if(!needGun&&needFirearm)candidates.sort(([,a],[,b])=>Number(isSiegeFirearm(b))-Number(isSiegeFirearm(a)));
   }
   if(count===0&&readinessGun)candidates.unshift(readinessGun);

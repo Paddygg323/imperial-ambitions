@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createGame,command,saveGame,loadGame} from '../engine.mjs';
 import {planMilitary} from '../ai-military.mjs';import {planEconomy} from '../ai.mjs';
-import {armyUpgradeReserve,planArmyUpgrades} from '../ai-army-upgrades.mjs';import {ARMY,TECHS} from '../rules.mjs';
+import {armyUpgradeReserve,planArmyUpgrades,siegeGunHold} from '../ai-army-upgrades.mjs';import {armyUpgrade} from '../army-upgrade.mjs';import {ARMY,TECHS} from '../rules.mjs';
 function fixture(){const s=createGame(),n=s.nations.france;n.known=Object.keys(TECHS);for(const g of Object.keys(n.stock))n.stock[g]=100;
  const province=s.tiles.find(t=>t.id===n.capital).province;s.armies=[];
  for(let i=0;i<3;i++)s.armies.push({id:'veteran'+i,owner:'france',province,type:'levy',hp:100,experience:i,order:null});return s;}
@@ -50,4 +50,25 @@ test('colonial veterans upgrade through real commands while their province stays
  assert.deepEqual(end.nations.france.workers,workers);
  for(const [good,cost] of Object.entries(ARMY.sharpshooter.cost.goods))assert.equal(end.nations.france.stock[good],before[good]-2*cost);
  s.minors[colony.owner].colonyOf='spain';assert.deepEqual(armyUpgradeReserve(s,'france'),{});
+});
+
+test('a power short of siege guns for a fortified European target keeps the gun bronze instead of upgrading',()=>{
+ const s=createGame(),id='spain',n=s.nations[id];
+ s.armies=s.armies.filter(u=>u.owner!==id);s.wars=[];s.construction=[];
+ n.known=['45','48','59'];n.cash=10000;
+ n.workers=Array.from({length:12},(_,i)=>({id:'w'+i,type:'peasant',fit:true,diet:'grain'}));
+ n.seenSea=s.seas.zones.map(z=>z.id);
+ n.revealed=s.tiles.filter(t=>s.provinces.find(p=>p.id===t.province)?.old).map(t=>t.id);
+ for(const g of Object.keys(n.stock))n.stock[g]=20;
+ const capital=s.tiles.find(t=>t.id===n.capital).province;
+ const regiment=(type,i)=>({id:'r'+i,owner:id,province:capital,type,hp:100,experience:0,order:null});
+ s.armies.push(regiment('horseArtillery',0),...['arquebusier','arquebusier','arquebusier'].map((t,i)=>regiment(t,i+1)));
+ assert.ok(armyUpgrade(n,s.armies.find(u=>u.type==='arquebusier')).goods.bronze>0,'fixture upgrade costs bronze');
+ assert.ok(siegeGunHold(s,id).bronze>0,'the fortified objective lacks siege guns');
+ n.stock.bronze=4;n.stock.horses=3;
+ const kept=planArmyUpgrades(loadGame(saveGame(s)),id,command);
+ assert.equal(kept.armies.filter(u=>u.owner===id&&u.type==='arquebusier').length,3,'no bronze upgrade while a siege gun is missing');
+ n.stock.bronze=20;n.stock.horses=20;
+ const spent=planArmyUpgrades(loadGame(saveGame(s)),id,command);
+ assert.ok(spent.armies.filter(u=>u.owner===id&&u.type==='arquebusier').length<3,'surplus bronze still upgrades');
 });

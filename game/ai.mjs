@@ -118,7 +118,11 @@ export function planEconomy(original,id,apply){
    // buying one half of a recipe with no path to the other half.
    const bids=['castIron','lumber','iron','timber','fabric','wool'];
    if((earmarked.horses??0)>b.stock.horses)bids.push('horses');
-   if(b.stock.bronze<Math.max(8,earmarked.bronze??0)){
+   // Once Horse Artillery is known, an army reserve wanting bronze buys both ores ahead of
+   // the construction inputs: with three bid slots, last place never fills, and
+   // waiting for one ore before bidding for the other deadlocks at zero.
+   if(computer&&nation().known.includes('59')&&(earmarked.bronze??0)>b.stock.bronze){for(const ore of ['tin','copper'])if(b.stock[ore]<(earmarked.bronze??0))bids.unshift(ore);}
+   else if(b.stock.bronze<Math.max(8,earmarked.bronze??0)){
     if(b.stock.tin>0||incoming.tin>0)bids.push('copper');
     if(b.stock.copper>0||incoming.copper>0)bids.push('tin');
    }
