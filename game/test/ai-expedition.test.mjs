@@ -1,3 +1,4 @@
+import {TRIBAL_LINE} from '../ai-siege.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createGame,command,beginTurn,resolveTurn} from '../engine.mjs';
 import {campaignObjective,planCampaignDeclaration} from '../ai-campaign.mjs';
@@ -40,11 +41,16 @@ function coastFixture(){
 test('starting workforce and technology can target a charted unfortified tribal coast',()=>{
  const {s,n,p}=coastFixture();
  assert.equal(s.turn,0);assert.equal(n.workers.length,4);assert.ok(!n.known.includes('45'));
- assert.equal(campaignObjective(s,id)?.id,p.id);assert.equal(invasionHolds(p,s,id),3);
+ assert.equal(campaignObjective(s,id)?.id,p.id);assert.equal(invasionHolds(p,s,id),TRIBAL_LINE);
 });
-test('three starting regiments launch an expedition with three established holds',()=>{
+test('an expedition waits for five regiments and enough established holds, then lands them all',()=>{
  const {s,p,zone}=coastFixture(),ship=s.ships.find(u=>u.owner===id);
- ship.location=zone.id;
+ ship.location=zone.id;ship.cargo=TRIBAL_LINE;
+ const source=s.armies.find(u=>u.owner===id);
+ s.armies.push(...Array.from({length:TRIBAL_LINE-s.armies.filter(u=>u.owner===id).length},(_,i)=>({...structuredClone(source),id:'extra'+i,order:null})));
+ const three=structuredClone(s);three.armies=three.armies.filter(u=>u.owner!==id||!u.id.startsWith('extra'));
+ const shortHanded=command(three,id,{type:'fleet',ships:[ship.id],job:'beachhead',province:p.id});shortHanded.turn++;
+ assert.ok(!planMilitary(shortHanded,id,command).armies.some(u=>u.owner===id&&u.order?.job==='attack'),'three regiments do not land');
  const ordered=command(s,id,{type:'fleet',ships:[ship.id],job:'beachhead',province:p.id});
  assert.ok(!planMilitary(ordered,id,command).armies.some(u=>u.owner===id&&u.order?.job==='attack'));
  ordered.turn++;

@@ -7,7 +7,11 @@ export const isCampaignLine=d=>d.category<=7;
 export const isSiegeFirearm=d=>d.category===2;
 // ai-temperaments revision 2 rebuild policy: three line regiments can raid an open
 // tribal province. Old World campaigns and sieges retain their force minimum.
-export const campaignLine=(p,tribal)=>tribal&&!p.fort?3:4;
+// Tribal garrisons are hidden and range from 2 to 8 regiments (most 2-4). Traces
+// showed three-regiment landings losing about half the time, each loss costing a
+// worker; bring five so expeditions win instead of bleeding the workforce.
+export const TRIBAL_LINE=5;
+export const campaignLine=(p,tribal)=>tribal&&!p.fort?TRIBAL_LINE:4;
 export function siegeReady(units,fort=0,line=4){
  const ds=units.map(u=>ARMY[u.type]);
  if(ds.filter(isCampaignLine).length<line)return false;

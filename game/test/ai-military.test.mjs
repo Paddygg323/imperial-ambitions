@@ -177,7 +177,7 @@ test('a standing army below its workforce share reserves the next regiment goods
  assert.ok(standingArmyDeficit(s,'france')>0);
  const reserve=garrisonReserve(s,'france');
  assert.ok(['bronze','castIron'].some(g=>reserve[g]>0),'a regiment needs bronze or cast iron');
- assert.ok(reserve.fabric>=5,'fabric for the regiment plus the construction buffer');
+ assert.equal(reserve.fabric,undefined,'peacetime growth leaves fabric to worker recruitment');
  setAiPolicyOverrides({france:{armyShare:0}});
  assert.equal(standingArmyDeficit(s,'france'),0);
  assert.deepEqual(garrisonReserve(s,'france'),{});

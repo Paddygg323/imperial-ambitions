@@ -47,7 +47,9 @@ export function garrisonReserve(s,id){
  // standing-army regiment's goods so production and bids supply them.
  const growth=standingArmyDeficit(s,id)>0&&aiPolicy(s,id).war!=='never'?recruitChoices(s,id,'field',{ignoreHorses:true})[0]:undefined;
  for(const choice of [guns<needed?siegeRecruitChoices(s,id,plan,{ignoreHorses:true})[0]:undefined,campaignGun(s,id),growth]){
-  if(choice)for(const [g,q] of Object.entries(choice[1].cost.goods))reserve[g]=Math.max(reserve[g]??0,q+(['fabric','lumber','castIron'].includes(g)?4:0));
+  // Owner: workers come from food and fabric and come first; peacetime army
+  // growth must not hold back the fabric that recruits them.
+  if(choice)for(const [g,q] of Object.entries(choice[1].cost.goods))if(choice!==growth||g!=='fabric')reserve[g]=Math.max(reserve[g]??0,q+(['fabric','lumber','castIron'].includes(g)?4:0));
  }
  return reserve;
 }
