@@ -74,3 +74,14 @@ test('a computer power weaves the profitable fabric before lumber, and does not 
  s.nations.france.stock.fabric=11;const covered=planEconomy(s,'france',command).nations.france;
  assert.ok(covered.orders.production.woolFabric>0&&!covered.orders.trade.bids.includes('fabric'),'weaving covers the target, so no fabric bid: '+JSON.stringify(covered.orders.trade.bids));
 });
+test('a computer power stops bidding for iron once smelting it loses money',async()=>{
+ // Paddy's game, 11 December 2026: iron 212 against cast iron 391 (two iron make one).
+ const {processingPays}=await import('../ai-iron-economy.mjs');
+ const s=createGame({transportModel:'ports'});s.humanPlayers=[];
+ for(const n of Object.values(s.nations)){n.orders.trade={bids:[],offers:{}};n.stock.iron=2;n.stock.castIron=3;}
+ s.minors.italy.exportProduction={iron:1};s.nations.sweden.orders.trade.offers={castIron:1};
+ s.prices={...s.prices,iron:120,castIron:391};assert.ok(processingPays(s,'france','iron'));
+ assert.ok(planEconomy(structuredClone(s),'france',command).nations.france.orders.trade.bids.includes('iron'),'profitable: bids for iron');
+ s.prices={...s.prices,iron:212};assert.ok(!processingPays(s,'france','iron'));
+ assert.ok(!planEconomy(structuredClone(s),'france',command).nations.france.orders.trade.bids.includes('iron'),'smelting loses money and cast iron is on sale: no iron bid');
+});

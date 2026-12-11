@@ -443,6 +443,17 @@ improvement to something already present, rather than a wholly missing feature.
     generated valid worlds (about 80 ms each). Across 40 maps, 5.7% of New World
     provinces have diamonds, and two neighbouring provinces both have them about
     1 time in 200.
+37. [ ] **Computer powers buy raw materials only when processing pays.** Paddy, 11
+    December 2026: "Iron now costs 212 which is more than half the cost of cast
+    iron that seems highly ineficient". Two iron make one cast iron (391), so
+    smelting lost money, yet all five powers bid for iron every turn against two
+    units on sale (Holland with 17 in store): the iron-first rule bid below 20
+    iron, and item 22's scarce-material rule allowed three times the target. A
+    raw material is now bid for (and bought under the iron-first rule) only if a
+    product the power can make from it sells for more than its inputs; when none
+    does, only a real shortage of a product nobody sells justifies a bid.
+    Replaying turn 26: no iron bids; France and Spain bid for cast iron instead.
+    Test: `ai-imports.test.mjs`.
 
 ## Suggested sequence
 

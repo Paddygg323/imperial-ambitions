@@ -24,7 +24,7 @@ import {aiTemperament,conservativeIncome,incomeEstablished} from './ai-temperame
 import {TRADE_GOODS,INITIAL_PRICES} from './trade.mjs';
 import {garrisonReserve} from './ai-military.mjs';
 import {aiPolicy} from './ai-policy.mjs';
-import {constructionTargets,wantsIron,overpriced} from './ai-iron-economy.mjs';
+import {constructionTargets,wantsIron,overpriced,processingPays,rawOutputs} from './ai-iron-economy.mjs';
 import {timberPurchaseTarget,lumberTraders,ownTimberLeft,TIMBER_POLICY} from './ai-timber-strategy.mjs';
 
 function supplyReserve(s,id){const r=garrisonReserve(s,id);for(const [g,q] of Object.entries(workforceLuxuryTargets(s,id,transport(s,id))))r[g]=Math.max(r[g]??0,2*q);for(const extra of [merchantReserve(s,id),armyUpgradeReserve(s,id)])for(const [g,q] of Object.entries(extra))r[g]=Math.max(r[g]??0,q);return r;}
@@ -147,14 +147,18 @@ export function planEconomy(original,id,apply){
     // with no seller wastes one of the three slots. Raw materials on sale are
     // scarce; a computer power keeps bidding for them up to three times the target.
     if(computer&&!marketSupplies(s,id,good))continue;
-    const target=computer&&RAW_MARKET_GOODS.includes(good)?stockTarget*3:stockTarget;
+    // A raw material whose products lose money at current prices is bought only for a
+    // real need: the power is short of a product and nobody sells that product.
+    const pays=!computer||!RAW_MARKET_GOODS.includes(good)||processingPays(s,id,good);
+    if(!pays&&!rawOutputs(s,id,good).some(o=>nation().stock[o]<stockTarget&&!marketSupplies(s,id,o)))continue;
+    const target=computer&&RAW_MARKET_GOODS.includes(good)&&pays?stockTarget*3:stockTarget;
     // What it makes this turn counts towards the target: no phantom demand for goods it weaves or smelts.
     const making=computer?Object.entries(RECIPES).filter(([,r])=>r.output===good).reduce((sum,[key])=>sum+(nation().orders.production[key]??0),0):0;
     if(making&&nation().stock[good]+making>=target)continue;
     // Timber and lumber follow the power's timber strategy (ai-timber-strategy).
     const wood=timberPurchaseTarget(s,id,good);
     if(computer&&overpriced(s,good))continue;
-    if(wood!==null?b.stock[good]<wood:b.stock[good]<target||good==='iron'&&buyIron)act({type:'tradeOrder',good,bid:true});
+    if(wood!==null?b.stock[good]<wood:b.stock[good]<target||good==='iron'&&buyIron&&pays)act({type:'tradeOrder',good,bid:true});
    }
   }
  }
