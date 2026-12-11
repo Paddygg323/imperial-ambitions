@@ -473,6 +473,33 @@ improvement to something already present, rather than a wholly missing feature.
     recruitment count room per food type (`game/ai-food.mjs`). Replaying turns
     4–21 all-AI: France had no unfit or starving workers and kept about 19 grain
     in store. Test: `ai-food.test.mjs`.
+39. [ ] **AI keeps developing while its iron route is built.** Paddy, 11 December
+    2026: "once the builder has developed iron he should certainly develop other
+    things ... some resources do need to be saved for the engineer to connect the
+    iron ... if road going to the iron has naturally connected some food it seems
+    a no brainer for it to be developed"; and "Why would france want bronze over
+    iron in their current predicament?" France, with one production slot and no
+    cast iron, made bronze (121% markup) while every development needs lumber
+    and cast iron. Now: below 2 lumber or cast iron, making it comes before
+    profitable goods (item 28); and while no iron arrives, a computer builder
+    develops other connected resources from construction goods above the
+    3 lumber / 3 cast iron reserve kept for the iron route, iron first. Replay of
+    turn 32: France orders cast iron, not bronze.
+40. [ ] **Battle screen: compact bottom bar.** Paddy, 11 December 2026: "The battle
+    screen is dominated by the buttons so I can barely see the battlefield. The
+    buttons should be small and all down the very bottom with the troop details
+    in line with the buttons". Below 800px wide, one bar at the bottom holds the
+    regiment details, the regiment list and 28px buttons, with the view buttons
+    beneath (`game/battle-compact.css`); wide screens keep the side cabinet. On
+    the owner's 669×669 window the battlefield grew from about 90px to 442px;
+    checked at 390×800 too. `royal-battle-browser.mjs` now accepts the roster
+    beside the details (not run: its Playwright runtime is missing here).
+41. [ ] **War targets weigh New World borders and weak armies, with units weighted
+    by strength.** Paddy, 11 December 2026: "Adjacency in the new world should be
+    a war influencer - so should weak army"; "1 unit is not equal to one unit -
+    more advanced units need to count more. to deduce the exact counting run
+    sims of various combats". In progress: 3-v-3 battle simulations of every
+    regiment pair.
 
 ## Suggested sequence
 

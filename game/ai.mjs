@@ -88,7 +88,12 @@ export function planEconomy(original,id,apply){
  const markup=key=>marketPrices[RECIPES[key].output]/Math.max(1,inputCost(key))-1;
  const lucrative=key=>computer&&markup(key)>=AI_PROFIT_PRIORITY_MARKUP&&(!RECIPES[key].tech||nation().known.includes(RECIPES[key].tech));
  for(const key of Object.keys(RECIPES))if(lucrative(key))needs[key]=Math.max(needs[key]??0,1);
- const neededRecipes=Object.entries(needs).sort((a,b)=>Number(lucrative(b[0]))-Number(lucrative(a[0]))||(lucrative(a[0])?markup(b[0])-markup(a[0]):0));
+ // Paddy, 11 December 2026: "Why would france want bronze over iron in their current
+ // predicament?" France, with one production slot, made bronze (121% markup) while
+ // it had no cast iron for any development. Every development and road needs lumber
+ // and cast iron: below two of either, making it comes before profit.
+ const critical=key=>computer&&(key==='lumber'||key==='castIron')&&nation().stock[key]<2;
+ const neededRecipes=Object.entries(needs).sort((a,b)=>Number(critical(b[0]))-Number(critical(a[0]))||Number(lucrative(b[0]))-Number(lucrative(a[0]))||(lucrative(a[0])?markup(b[0])-markup(a[0]):0));
  for(let pass=0;pass<8;pass++)for(const [recipe,need] of neededRecipes)if(nation().orders.production[recipe]<need){const b=productionBudget(nation());if(b.remaining>=2&&Object.entries(RECIPES[recipe].input).every(([g,q])=>b.stock[g]>=q))act({type:'production',recipe,quantity:nation().orders.production[recipe]+1});}
  if(!isHuman(s,id)){
   const exportStock=exportReserve(nation(),supplyReserve(s,id));
@@ -228,7 +233,11 @@ export function planEconomy(original,id,apply){
   // Food comes before the iron-first rule: France, with no iron yet connected,
   // left its builder idle for 16 turns beside 30 undeveloped grain farms and starved.
   if(computer&&(good==='grain'||good==='meat')&&foodEmergency(good))return 1+Math.max(0,target[good]-incomingFood[good])*5*p.foodWeight;
-  if(network.incoming.iron<1&&t.owner===id&&!(computer&&precious&&overseas.has(t.province)))return good==='iron'?100:good==='timber'&&network.incoming.timber<2?20:0;
+  // Paddy, 11 December 2026: "once the builder has developed iron he should certainly
+  // develop other things". Until iron arrives a computer power still develops other
+  // connected resources, but only from construction goods above the reserve kept for
+  // the iron route (the ironCritical filter below); iron itself still comes first.
+  if(network.incoming.iron<1&&t.owner===id&&!(computer&&precious&&overseas.has(t.province))&&(!computer||good==='iron'))return good==='iron'?100:good==='timber'&&network.incoming.timber<2?20:0;
   if(network.incoming.timber<2&&good==='timber')return 60;
   if(precious)return 30+RICHES[good]/10;
   if(good==='grain'||good==='meat')return Math.max(0,target[good]-incomingFood[good])*5*p.foodWeight+(rank(t)?1:0);
@@ -254,7 +263,7 @@ export function planEconomy(original,id,apply){
     .map(t=>{
      const value=score(t)/(1+t.level*2)/(1+(foreign(t)?0:distance(t))*2);
      return {t,priority:rank(t),score:value};
-    }).filter(v=>v.score>0&&(!ironCritical||v.priority>=4||spare(DEVELOPMENT_COST[v.t.level+1])))
+    }).filter(v=>v.score>0&&(!(ironCritical||computer&&network.incoming.iron<1)||v.priority>=4||v.t.resource==='iron'||spare(DEVELOPMENT_COST[v.t.level+1])))
     .sort((a,b)=>b.priority-a.priority||b.score-a.score);
    for(const {t} of candidates){
     if(portReserve&&Object.entries(portReserve).some(([good,cost])=>nation().stock[good]<cost+DEVELOPMENT_COST[t.level+1]))continue;
