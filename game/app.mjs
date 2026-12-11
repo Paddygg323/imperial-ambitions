@@ -63,7 +63,10 @@ const $=id=>document.getElementById(id), esc=v=>String(v).replace(/[&<>"']/g,c=>
 try{const policies=JSON.parse(localStorage.getItem('imperial-ambitions-ai-policies')??'null');if(policies&&typeof policies==='object')setAiPolicyOverrides(policies);}catch{}
 // A local recorder address (playtest analysis) receives a copy of each solo autosave.
 let turnRecorder=null;try{turnRecorder=localStorage.getItem('imperial-ambitions-turn-recorder');}catch{}
-let state=createGame({transportModel:'ports'}),selected=null,civilian=null,fleetSelection=[],armySelection=[],currentPanel=null,industryTab='production',researchView='available',researchCategory='Show all',researchQuery='',researchLeaf='catalogue',messageTimer;
+// Owner, 11 December 2026: the original generates a new New World for every game (the
+// Old World stays historical). Solo campaigns had always used seed 1500.
+const newMapSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
+let state=createGame({transportModel:'ports',seed:newMapSeed()}),selected=null,civilian=null,fleetSelection=[],armySelection=[],currentPanel=null,industryTab='production',researchView='available',researchCategory='Show all',researchQuery='',researchLeaf='catalogue',messageTimer;
 const storage=campaignStorage(localStorage,window.AndroidGame),storedCampaign=readStoredCampaign(storage,SAVE,loadGame);
 if(storedCampaign.state)state=storedCampaign.state;
 let multiplayer=null,soloState=null,mainMenu=null,campaignEntered=false,soloAvailable=!!storedCampaign.state;
@@ -154,6 +157,16 @@ function syncCampaignBattle(){if(!campaignEntered||multiplayer?.active)return;
   if(!state.activeLandBattle){state=startLandBattle(state);persist();}
   if(!state.activeLandBattle){$('campaignBattle').hidden=true;$('app').inert=false;render();return;}
   const b=state.activeLandBattle.battle,automated=![b.attacker,b.defender].includes(state.player);
+  // Owner, 11 December 2026: "in the real game the AI battles should auto resolve".
+  // A battle without the player is fought out of sight; its result reaches the news.
+  if(automated){
+   $('campaignBattle').hidden=true;battleView={destroy(){}};const battle=b;
+   playLandBattleInstantlyInSlices(state).then(next=>{
+    if(!campaignEntered||state.activeLandBattle?.battle!==battle)throw Error('The campaign changed while a battle was being resolved');
+    state=next;persist();completeCampaignBattle();
+   }).catch(error=>{battleView=null;$('campaignBattle').hidden=false;$('campaignBattleError').textContent=error.message;});
+   return;
+  }
   $('campaignBattleError').textContent='';$('continueCampaign').hidden=b.phase!=='finished';
   battleView=mountBattle($('battleSurface'),{battle:b,player:automated?b.attacker:state.player,automated,scenery:provinceBattleScenery(state,b.province),nativeOwners:tribalCountries(state),nationColors:Object.fromEntries(Object.entries({...state.minors,...state.nations}).map(([id,n])=>[id,n.color])),
    provinceName:state.provinces.find(p=>p.id===b.province)?.name,instantOnOpen:battleMode()==='automatic',startHealth:landBattleStartHealth(state.activeLandBattle),
@@ -588,7 +601,7 @@ function replaceSoloCampaign(next){
 mainMenu=createMainMenu({
  context:()=>({saved:soloAvailable,nation:nation().name,year:state.year,room:!!localStorage.getItem('imperial-ambitions-online-v1')}),
  onContinue:enterSoloCampaign,
- onNew:player=>replaceSoloCampaign(createGame({player,transportModel:'ports'})),
+ onNew:player=>replaceSoloCampaign(createGame({player,transportModel:'ports',seed:newMapSeed()})),
  onImport:async file=>{if(file.size>MAX_SAVE_BYTES)throw Error('Save file is too large.');replaceSoloCampaign(loadGame(await file.text()));},
  onMultiplayer:()=>multiplayer.open()
 });
@@ -611,7 +624,7 @@ multiplayer=createMultiplayer({
  error:toast
 });
 home();render();selectNextAvailable(false);
-if(storedCampaign.failure)mountSaveRecovery({failure:storedCampaign.failure,storage,key:SAVE,load:loadGame,serialize:saveGame,create:()=>createGame({transportModel:'ports'}),exportFile});
+if(storedCampaign.failure)mountSaveRecovery({failure:storedCampaign.failure,storage,key:SAVE,load:loadGame,serialize:saveGame,create:()=>createGame({transportModel:'ports',seed:newMapSeed()}),exportFile});
 if('serviceWorker'in navigator&&!new URLSearchParams(location.search).has('native'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
 

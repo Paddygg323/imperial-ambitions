@@ -426,6 +426,23 @@ improvement to something already present, rather than a wholly missing feature.
     amount that will be made, and a note gives the order and the missing input
     ("2 ordered · only 1 possible: short of Timber"). The standing order itself
     is kept and resumes when supplies allow. Checked on Paddy's turn 22 save.
+35. [ ] **Battles without the player resolve out of sight.** Paddy, 11 December
+    2026: "It's making my watch the AI battle! ... in the real game the AI battles
+    should auto resolve". A battle with no human side was mounted and played on
+    screen. It is now resolved in the background with the instant resolver and
+    its result goes to the news. Checked on Paddy's turn 24 save (England
+    against the Taino at Ciboney): no battle screen, turn 25 opens with
+    "england won the battle for Ciboney."
+36. [ ] **Each solo campaign gets a new New World.** Paddy, 11 December 2026, on
+    finding diamonds in both of their first two provinces: owner chose "Yes,
+    random maps". Every solo campaign had used map seed 1500, so the New World was
+    identical in every game. The original generates a new New World per game and
+    keeps the historical Old World. New, recovery and first-run campaigns now use
+    a random 32-bit seed (multiplayer rooms already did). Checked: the Old World
+    is identical across seeds while the New World differs; 30 random seeds all
+    generated valid worlds (about 80 ms each). Across 40 maps, 5.7% of New World
+    provinces have diamonds, and two neighbouring provinces both have them about
+    1 time in 200.
 
 ## Suggested sequence
 
