@@ -51,7 +51,7 @@ test('an idle Merchant buys prospected gold at the quoted price with an embassy'
   return result;
  });
  assert.equal(paid,landPurchaseQuote(s,id,t));
- assert.deepEqual(planned.civilians.find(c=>c.id===unit.id).order,{job:'purchase',tile:t.id,remaining:1});
+ {const o=planned.civilians.find(c=>c.id===unit.id).order;assert.deepEqual({job:o.job,tile:o.tile,remaining:o.remaining},{job:'purchase',tile:t.id,remaining:1});}
 });
 
 test('a builder develops purchased gold',()=>{

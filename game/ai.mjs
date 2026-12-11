@@ -65,7 +65,9 @@ export function planEconomy(original,id,apply){
  }
  const fabricReserve=supplyReserve(s,id).fabric??0;
  const fabricRoom=Math.max(7-n.workers.length,Math.floor((n.stock.fabric-fabricReserve)/2));
- const quantity=Math.floor(Math.min(p.workersPerTurn,foodRoom,fabricRoom,(n.stock.fabric-2)/2,productionBudget(n).stock.fabric/2,100));
+ // Owner, 11 December 2026: "a reserve thats aimless is pointless - they should instantly
+ // be using their 4 to make 2 workers". Only planned needs (fabricReserve) hold fabric back.
+ const quantity=Math.floor(Math.min(p.workersPerTurn,foodRoom,fabricRoom,productionBudget(n).stock.fabric/2,100));
  if(quantity>0)act({type:'recruitWorker',quantity});
  const needs={lumber:Math.max(0,8-n.stock.lumber),castIron:Math.max(0,8-n.stock.castIron),woolFabric:Math.max(0,8-n.stock.fabric),paper:Math.max(0,(computer?6:3)-n.stock.paper),bronze:Math.max(0,4-n.stock.bronze),steel:n.known.includes('66')?Math.max(0,4-n.stock.steel):0};
  const manufacturingReserve=supplyReserve(s,id);
@@ -76,7 +78,17 @@ export function planEconomy(original,id,apply){
  if(food>=population(s,id)&&n.stock.fabric<Math.max(4,fabricReserve)){const b=productionBudget(nation());
   if(b.remaining>=2&&Object.entries(RECIPES.woolFabric.input).every(([g,q])=>b.stock[g]>=q))act({type:'production',recipe:'woolFabric',quantity:1});
  }
- for(let pass=0;pass<8;pass++)for(const [recipe,need] of Object.entries(needs))if(nation().orders.production[recipe]<need){const b=productionBudget(nation());if(b.remaining>=2&&Object.entries(RECIPES[recipe].input).every(([g,q])=>b.stock[g]>=q))act({type:'production',recipe,quantity:nation().orders.production[recipe]+1});}
+ // Paddy's game, 10 December 2026: "If fabric is 436 and wool 100 its a no brainer to
+ // start producing it" — but "priority is still what they lack, but when the profit
+ // is over a certain threshold". A recipe whose output sells for at least 60% over
+ // its inputs at current prices (normal is about 30%) goes first and makes at
+ // least one unit; the rest keep the order of what the power lacks.
+ const marketPrices={...INITIAL_PRICES,...s.prices},inputCost=key=>Object.entries(RECIPES[key].input).reduce((sum,[g,q])=>sum+q*marketPrices[g],0);
+ const markup=key=>marketPrices[RECIPES[key].output]/Math.max(1,inputCost(key))-1;
+ const lucrative=key=>computer&&markup(key)>=AI_PROFIT_PRIORITY_MARKUP&&(!RECIPES[key].tech||nation().known.includes(RECIPES[key].tech));
+ for(const key of Object.keys(RECIPES))if(lucrative(key))needs[key]=Math.max(needs[key]??0,1);
+ const neededRecipes=Object.entries(needs).sort((a,b)=>Number(lucrative(b[0]))-Number(lucrative(a[0]))||(lucrative(a[0])?markup(b[0])-markup(a[0]):0));
+ for(let pass=0;pass<8;pass++)for(const [recipe,need] of neededRecipes)if(nation().orders.production[recipe]<need){const b=productionBudget(nation());if(b.remaining>=2&&Object.entries(RECIPES[recipe].input).every(([g,q])=>b.stock[g]>=q))act({type:'production',recipe,quantity:nation().orders.production[recipe]+1});}
  if(!isHuman(s,id)){
   const exportStock=exportReserve(nation(),supplyReserve(s,id));
   // Lumber traders mill the timber they buy rather than warehousing it.
@@ -136,6 +148,9 @@ export function planEconomy(original,id,apply){
     // scarce; a computer power keeps bidding for them up to three times the target.
     if(computer&&!marketSupplies(s,id,good))continue;
     const target=computer&&RAW_MARKET_GOODS.includes(good)?stockTarget*3:stockTarget;
+    // What it makes this turn counts towards the target: no phantom demand for goods it weaves or smelts.
+    const making=computer?Object.entries(RECIPES).filter(([,r])=>r.output===good).reduce((sum,[key])=>sum+(nation().orders.production[key]??0),0):0;
+    if(making&&nation().stock[good]+making>=target)continue;
     // Timber and lumber follow the power's timber strategy (ai-timber-strategy).
     const wood=timberPurchaseTarget(s,id,good);
     if(computer&&overpriced(s,good))continue;
@@ -268,6 +283,8 @@ export function planEconomy(original,id,apply){
 // A good is on sale when a known minor country exported it at the last market,
 // or another Great Power has a standing sale order. Before the first market
 // there is no record, so every good counts as possibly on sale.
+// Owner-approved threshold (10 December 2026): unusually profitable manufacturing.
+export const AI_PROFIT_PRIORITY_MARKUP=0.6;
 export function marketSupplies(s,id,good){
  const minors=Object.entries(s.minors??{});
  if(!minors.some(([,m])=>m.exportProduction))return true;

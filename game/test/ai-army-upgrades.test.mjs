@@ -14,9 +14,10 @@ test('military AI upgrades veterans with real materials, preserves workforce and
  assert.deepEqual(end.nations.france.workers,workers);assert.equal(end.armies.find(u=>u.id==='veteran2').experience,2);
 });
 test('AI retains construction seed supplies and leaves injured, ordered and human armies alone',()=>{
- const s=fixture(),n=s.nations.france;assert.ok(armyUpgradeReserve(s,'france').fabric>=ARMY.sharpshooter.cost.goods.fabric+4);
+ const s=fixture(),n=s.nations.france;assert.equal(armyUpgradeReserve(s,'france').fabric,ARMY.sharpshooter.cost.goods.fabric);// exact cost, no buffer (owner, 11 December 2026)
  for(const g of Object.keys(n.stock))n.stock[g]=0;for(const [g,q] of Object.entries(ARMY.sharpshooter.cost.goods))n.stock[g]=q;
- assert.equal(planArmyUpgrades(s,'france',command),s);
+ n.stock.fabric--;assert.equal(planArmyUpgrades(s,'france',command),s,'one fabric short: no upgrade');
+ n.stock.fabric++;assert.notEqual(planArmyUpgrades(s,'france',command),s,'exact cost upgrades');
  for(const g of Object.keys(n.stock))n.stock[g]=100;
  s.armies[0].hp=20;s.armies[1].order={job:'deploy',province:s.armies[1].province};s.armies[2].owner='england';
  assert.equal(planArmyUpgrades(s,'france',command),s);assert.equal(planArmyUpgrades(s,'england',command),s);

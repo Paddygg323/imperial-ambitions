@@ -27,7 +27,16 @@ export function diplomaticBudget(n,drive=1){
  const reserve=T.reserveBase[drive]+T.reserveTurns[drive]*Math.max(0,research-income);
  return {research,income,reserve,surplus:Math.max(0,n.cash-reserve)};
 }
-export function minorPartnerships(s,id){
+// Paddy's game, 10 December 2026: every power courted Italy and Switzerland after
+// Holland and Portugal had clearly won them. A minor whose favoured partner is a
+// rival at least this far ahead in relations is conceded: no subsidy, and its
+// office no longer fills a partner slot, so the power courts other minors.
+export const CONCEDED_LEAD=5;
+export function concededMinor(s,id,target){
+ const rival=campaignFavouredPartner(s,target);
+ return !!rival&&rival!==id&&!!s.nations[rival]&&tradeRelation(s,rival,target)-tradeRelation(s,id,target)>=CONCEDED_LEAD;
+}
+export function minorPartnerships(s,id,{limit=2}={}){
  const n=s.nations[id],network=transport(s,id),requires={coal:'66',cotton:'20',sugarCane:'13',tobacco:'15',furs:'17'},goods=['iron','timber','wool','copper','tin','coal','cotton','sugarCane','tobacco','furs','horses'].filter(g=>!requires[g]||n.known.includes(requires[g]));
  const need=Object.fromEntries(goods.map(g=>[g,Math.max(0,(g==='iron'||g==='timber'?4:2)-(network.incoming[g]??0))*(1+Math.max(0,6-(n.stock[g]??0))/6)]));
  const seekIron=wantsIron(s,id,network.incoming);
@@ -37,30 +46,34 @@ export function minorPartnerships(s,id){
    &&s.provinces.some(p=>p.owner===target&&p.old)&&!(s.declarations??[]).some(o=>o.nation===id&&o.target===target);
  }).map(target=>{
   const supply=transport(s,target).incoming;
-  const ironPriority=seekIron&&Math.max(supply.iron??0,s.minors[target].exportStock?.iron??0)>0;
+  const conceded=concededMinor(s,id,target);
+  const ironPriority=!conceded&&seekIron&&Math.max(supply.iron??0,s.minors[target].exportStock?.iron??0)>0;
   const established=(n.consulates??[]).includes(target)||(n.embassies??[]).includes(target);
   const pending=(s.diplomaticOffices??[]).some(o=>o.nation===id&&o.target===target);
-  return {target,supply,established,pending,ironPriority,score:goods.reduce((sum,g)=>sum+Math.min(supply[g]??0,4)*need[g],0)};
- }).sort((a,b)=>Number(b.ironPriority)-Number(a.ironPriority)||Number(b.established||b.pending)-Number(a.established||a.pending)||b.score-a.score||tradeRelation(s,id,b.target)-tradeRelation(s,id,a.target)||a.target.localeCompare(b.target));
+  // Each rival office (or office on its way) there divides the attraction, so powers spread out.
+  const crowd=Object.keys(s.nations).filter(r=>r!==id&&s.nations[r].alive&&((s.nations[r].consulates??[]).includes(target)||(s.nations[r].embassies??[]).includes(target)||(s.diplomaticOffices??[]).some(o=>o.nation===r&&o.target===target))).length;
+  return {target,supply,established,pending,ironPriority,conceded,crowd,score:goods.reduce((sum,g)=>sum+Math.min(supply[g]??0,4)*need[g],0)/(1+crowd)};
+ }).sort((a,b)=>Number(a.conceded)-Number(b.conceded)||Number(b.ironPriority)-Number(a.ironPriority)||Number(b.established||b.pending)-Number(a.established||a.pending)||b.score-a.score||tradeRelation(s,id,b.target)-tradeRelation(s,id,a.target)||a.target.localeCompare(b.target));
  // Existing offices occupy the two slots: no opening a new consulate every time
  // shortages change. Older saves may contain more offices; don't destroy them.
- let slots=Math.max(0,2-rows.filter(r=>r.established||r.pending).length);
+ let slots=Math.max(0,limit-rows.filter(r=>!r.conceded&&(r.established||r.pending)).length);
  const partners=[];
  for(const row of rows){
-  if(!row.ironPriority&&row.score<=0)continue;
+  if(row.conceded||!row.ironPriority&&row.score<=0)continue;
   if(!row.established&&!row.pending){
    if(!slots)continue;
    slots--;
   }
   partners.push(row);
-  if(partners.length===2)break;
+  if(partners.length===limit)break;
  }
  return {partners,network};
 }
 export function planMinorDiplomacy(original,id,apply,{temperament=aiTemperament(original,id)}={}){
  const n=original.nations[id];if(!n?.alive||isHuman(original,id))return original;
  const drive=temperament.trade,T=TRADE_DRIVE,steady=incomeEstablished(n);
- const budget=diplomaticBudget(n,drive),found=minorPartnerships(original,id),network=found.network;
+ // Owner, 10 December 2026: diplomacy-focused (mercantile) powers court a third minor.
+ const budget=diplomaticBudget(n,drive),found=minorPartnerships(original,id,{limit:drive===2?3:2}),network=found.network;
  // A cautious power courts one partner until its income is established.
  const partners=drive===0&&!steady?found.partners.slice(0,1):found.partners,selected=new Set(partners.map(p=>p.target));
  let s=original;

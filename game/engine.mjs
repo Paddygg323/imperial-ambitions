@@ -229,6 +229,7 @@ export function command(state,id,action){
  }else if(action.type==='civilian'){
   const u=s.civilians.find(c=>c.id===action.unit&&c.owner===id);requireRule(u,'Civilian not found');
   requireRule(!u.order,'Civilian is already occupied');const ix=worldIndex(s),t=ix.get(action.tile??u.tile);
+  const before={cash:n.cash,stock:{...n.stock}},origin=u.tile;
   requireRule(t,'Choose a terrain tile');requireRule(visible(s,id,t),'Reveal this terrain before deploying a civilian');
   const job=action.job;
   if(['move','prospect','spy'].includes(job))requireRule(canDeployCivilian(s,id,u,t),'This civilian cannot enter this country');
@@ -275,9 +276,19 @@ export function command(state,id,action){
    // Native construction type21: five lumber and five cast iron.
    pay(n,CONSTRUCTION[21].goods);u.order={job,tile:t.id,remaining:2};
   }else throw Error('Unknown civilian order');
+  // Record what the order cost and where the civilian stood, so a change of mind
+  // the same turn gives both back (Paddy's game, 11 December 2026).
+  const goods=Object.fromEntries(Object.keys(before.stock).map(g=>[g,before.stock[g]-n.stock[g]]).filter(([,q])=>q>0));
+  u.order.issued=s.turn;u.order.origin=origin;u.order.paid={goods,cash:before.cash-n.cash};
  }else if(action.type==='cancelCivilian'){
   const u=s.civilians.find(c=>c.id===action.unit&&c.owner===id);requireRule(u?.order,'No civilian order to cancel');
   if(['move','explore'].includes(u.order.job)&&u.order.from&&s.tiles.some(t=>t.id===u.order.from))u.tile=u.order.from;
+  // Cancelled before the turn ends: the work never started, so its materials and
+  // cash return and the civilian goes back. Work under way from earlier turns is spent.
+  if(u.order.issued===s.turn){
+   for(const [g,q] of Object.entries(u.order.paid?.goods??{}))n.stock[g]+=q;n.cash+=u.order.paid?.cash??0;
+   if(u.order.origin&&s.tiles.some(t=>t.id===u.order.origin))u.tile=u.order.origin;
+  }
   u.order=null;
  }else throw Error('Unknown command');
  return s;

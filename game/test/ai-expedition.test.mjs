@@ -1,4 +1,4 @@
-import {TRIBAL_LINE} from '../ai-siege.mjs';
+import {TRIBAL_LINE,TRIBAL_CAPITAL_LINE} from '../ai-siege.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createGame,command,beginTurn,resolveTurn} from '../engine.mjs';
 import {campaignObjective,planCampaignDeclaration} from '../ai-campaign.mjs';
@@ -32,7 +32,7 @@ function coastFixture(){
  const s=campaign(7),n=s.nations[id];
  const tile=s.tiles.find(t=>s.provinces.some(p=>p.id===t.province&&!p.old&&s.minors[p.owner])&&s.seas.zones.some(z=>z.coast.includes(t.id)));
  const p=s.provinces.find(p=>p.id===tile.province),zone=s.seas.zones.find(z=>z.coast.includes(tile.id));
- p.fort=0;n.seenSea=s.seas.zones.map(z=>z.id);revealCoast(s,id,zone.id);
+ p.fort=0;p.capital=false;n.seenSea=s.seas.zones.map(z=>z.id);revealCoast(s,id,zone.id);
  n.revealed=n.revealed.filter(tid=>tid===tile.id||s.provinces.some(q=>q.old&&q.id===s.tiles.find(t=>t.id===tid)?.province));
  // Force the public fallback, even on a coast with potential mineral terrain.
  Object.assign(tile,{terrain:8,resource:'diamonds',prospected:false});n.prospected=n.prospected.filter(tid=>tid!==tile.id);
@@ -42,15 +42,17 @@ test('starting workforce and technology can target a charted unfortified tribal 
  const {s,n,p}=coastFixture();
  assert.equal(s.turn,0);assert.equal(n.workers.length,4);assert.ok(!n.known.includes('45'));
  assert.equal(campaignObjective(s,id)?.id,p.id);assert.equal(invasionHolds(p,s,id),TRIBAL_LINE);
+ // Owner, 11 December 2026: three take an ordinary native province; a native capital needs five.
+ assert.equal(TRIBAL_LINE,3);assert.equal(invasionHolds({...p,capital:true},s,id),TRIBAL_CAPITAL_LINE);
 });
-test('an expedition waits for five regiments and enough established holds, then lands them all',()=>{
+test('an expedition waits for its regiments and enough established holds, then lands them all',()=>{
  const {s,p,zone}=coastFixture(),ship=s.ships.find(u=>u.owner===id);
  ship.location=zone.id;ship.cargo=TRIBAL_LINE;
  const source=s.armies.find(u=>u.owner===id);
  s.armies.push(...Array.from({length:TRIBAL_LINE-s.armies.filter(u=>u.owner===id).length},(_,i)=>({...structuredClone(source),id:'extra'+i,order:null})));
- const three=structuredClone(s);three.armies=three.armies.filter(u=>u.owner!==id||!u.id.startsWith('extra'));
- const shortHanded=command(three,id,{type:'fleet',ships:[ship.id],job:'beachhead',province:p.id});shortHanded.turn++;
- assert.ok(!planMilitary(shortHanded,id,command).armies.some(u=>u.owner===id&&u.order?.job==='attack'),'three regiments do not land');
+ const short=structuredClone(s);short.armies.splice(short.armies.findIndex(u=>u.owner===id),1);
+ const shortHanded=command(short,id,{type:'fleet',ships:[ship.id],job:'beachhead',province:p.id});shortHanded.turn++;
+ assert.ok(!planMilitary(shortHanded,id,command).armies.some(u=>u.owner===id&&u.order?.job==='attack'),'one regiment short does not land');
  const ordered=command(s,id,{type:'fleet',ships:[ship.id],job:'beachhead',province:p.id});
  assert.ok(!planMilitary(ordered,id,command).armies.some(u=>u.owner===id&&u.order?.job==='attack'));
  ordered.turn++;

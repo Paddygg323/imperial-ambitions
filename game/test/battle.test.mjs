@@ -212,3 +212,44 @@ test('voluntary retreat moves to the edge without healing, teleporting or disabl
  }
  assert.equal(peaceful.phase,'finished');assert.equal(peaceful.winner,'france');assert.equal(peaceful.units[0].escaped,true);assert.equal(peaceful.units[0].hp,hp);
 });
+test('reserved fire meets an enemy threatening any allied troop, and lands before its attack',()=>{
+ // Owner, 10 December 2026: fire as soon as the enemy is in range to damage an allied
+ // troop; the attack does not wait for the enemy to complete theirs.
+ let b=combatFixture({type:'pikeman',targetType:'musketeer',distance:4});b.units[0].moveLeft=1;const near=(a,c)=>tacticalDistance(a,c,b.width,b.height);
+ // The pikeman steps to 101: one step from an allied pikeman, three from the musket.
+ const ally=[...Array(b.cells.length).keys()].find(t=>t!==101&&t!==104&&near(101,t)===1&&near(100,t)>1&&near(104,t)>1&&!b.cells[t].unit);
+ b.units.push({id:'france1',owner:'france',type:'pikeman',side:1,tile:ally,hp:80,effective:80,state:0,medals:0,fireReady:false});b.cells[ally].unit='france1';
+ const moved=battleCommand(b,'england',{type:'move',unit:'england0',tile:101});
+ assert.ok(moved.log.some(e=>e.kind==='opportunity'&&e.unit==='france0'&&e.target==='england0'),'threat to an ally draws fire');
+ assert.ok(moved.units[0].hp<80);
+ // An attack from a standing position meets reserved fire first.
+ let a=combatFixture({type:'musketeer',targetType:'musketeer',distance:3});
+ const before=a.log.length,r=battleCommand(a,'england',{type:'attack',unit:'england0',target:'france0'});
+ const entries=r.log.slice(before),shot=entries.findIndex(e=>e.kind==='opportunity'),attack=entries.findIndex(e=>e.unit==='england0'&&e.kind!=='opportunity');
+ assert.ok(shot>=0,'reserved shot fired');assert.ok(attack<0||entries.findIndex(e=>e.unit==='france0')<attack,'the defender fires before the attack lands');
+});
+test('an enemy directly east does not pin a regiment: it can step away, flee and go round',()=>{
+ // Paddy's game, 10 December 2026 (Nyack): a broken pikeman at 270 with the enemy at 271
+ // and a friendly knight at 241 could not move, so it surrendered.
+ const b=combatFixture({type:'pikeman',targetType:'pikeman',distance:1});
+ const [u,e]=b.units;b.cells[u.tile].unit=null;b.cells[e.tile].unit=null;u.tile=270;e.tile=271;b.cells[270].unit=u.id;b.cells[271].unit=e.id;
+ b.units.push({id:'england1',owner:'england',type:'knight',side:0,tile:241,hp:80,effective:80,state:0,medals:0,fireReady:true});b.cells[241].unit='england1';
+ u.moveLeft=6;const paths=openFieldPaths(b,u.id);
+ const near=t=>tacticalDistance(t,271,b.width,b.height);
+ assert.ok([...paths.keys()].some(t=>t%b.width<270%b.width),'can step west, away from the enemy');
+ assert.ok([...paths.keys()].some(t=>t!==270&&near(t)===1&&t%b.width>271%b.width),'can reach a tile behind the enemy');
+ u.state=1;u.effective=0;assert.ok(openFieldPaths(b,u.id,{fleeing:true}).size>1,'a broken regiment has a retreat route');
+});
+test('a regiment walks round a single enemy to flank it, but cannot squeeze between two',()=>{
+ // Owner, 10 December 2026: option 1 — only a gap between two enemies blocks a step.
+ const b=combatFixture({type:'pikeman',targetType:'pikeman',distance:1});
+ const [u,e]=b.units;for(const x of [u,e])b.cells[x.tile].unit=null;u.tile=270;e.tile=271;b.cells[270].unit=u.id;b.cells[271].unit=e.id;u.moveLeft=3;
+ const behind=[...openFieldPaths(b,u.id).keys()].filter(t=>t!==270&&tacticalDistance(t,271,b.width,b.height)===1&&t%b.width>271%b.width);
+ assert.ok(behind.length,'three moves reach the far side of a single enemy');
+ // A second enemy closes the gap: the step between them is blocked.
+ const gapStep=[...openFieldPaths(b,u.id).keys()].find(t=>tacticalDistance(t,270,b.width,b.height)===1&&tacticalDistance(t,271,b.width,b.height)===1);
+ assert.ok(gapStep!==undefined);
+ const second=[...Array(b.cells.length).keys()].find(t=>t!==270&&t!==271&&t!==gapStep&&!b.cells[t].unit&&tacticalDistance(t,270,b.width,b.height)===1&&tacticalDistance(t,gapStep,b.width,b.height)===1);
+ b.units.push({id:'france9',owner:'france',type:'pikeman',side:1,tile:second,hp:80,effective:80,state:0,medals:0,fireReady:false});b.cells[second].unit='france9';
+ const after=openFieldPaths(b,u.id);assert.ok(!after.has(gapStep)||after.get(gapStep).length>2,'cannot step straight through the gap');
+});

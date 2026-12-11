@@ -74,3 +74,21 @@ test('normal turn creates real AI offices once across save/resume',()=>{
  const saved=saveGame(s);assert.equal(saveGame(beginTurn(loadGame(saved))),saved);
  assert.equal(s.nations.england.consulates,undefined);
 });
+test('powers concede a minor a rival has clearly won and spread out instead of crowding',async()=>{
+ // Paddy's game, 10 December 2026: all five powers courted Italy and Switzerland
+ // after Holland and Portugal had won them.
+ const {createGame}=await import('../engine.mjs');const {minorPartnerships,concededMinor}=await import('../ai-diplomacy.mjs');
+ const s=createGame({transportModel:'ports',preferenceSeed:123});
+ for(const id of Object.keys(s.nations))s.nations[id].consulates=[];
+ const contested=minorPartnerships(s,'france').partners[0]?.target;assert.ok(contested,'france has a first choice');
+ // Holland wins it: an office, a subsidy and a clear relation lead.
+ s.nations.holland.consulates=[contested];s.nations.holland.tradePolicies={[contested]:90};
+ (s.relations??={}).holland??={};s.relations.holland[contested]=120;(s.relations[contested]??={}).holland=120;
+ assert.equal(concededMinor(s,'france',contested),true);assert.equal(concededMinor(s,'holland',contested),false);
+ s.nations.france.consulates=[contested];
+ const after=minorPartnerships(s,'france').partners.map(p=>p.target);
+ assert.ok(!after.includes(contested),'the conceded minor is dropped: '+after);
+ assert.ok(after.length>0,'france courts someone else');
+ // A rival office elsewhere makes that minor less attractive than an uncontested one of equal value.
+ const rows=minorPartnerships(s,'france',{limit:3}).partners;assert.ok(rows.every(r=>r.crowd!==undefined));
+});

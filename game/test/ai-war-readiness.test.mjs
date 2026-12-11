@@ -93,7 +93,7 @@ test('a ready power reserves supplies and recruits one horse artillery regiment 
  const s=artilleryRecruitment();
  const reserve=garrisonReserve(s,id);
  for(const [good,q] of Object.entries(ARMY.horseArtillery.cost.goods)){
-  assert.equal(reserve[good],q+(['fabric','lumber','castIron'].includes(good)?4:0),good);
+  assert.equal(reserve[good],q,good);// exact cost, no buffer (owner, 11 December 2026)
  }
  const next=planMilitary(s,id,command);
  assert.equal(queuedHorseArtillery(next).length,1);

@@ -11,7 +11,8 @@ export function upgradeCandidates(s,id){
   .map(unit=>({unit,quote:armyUpgrade(n,unit)})).filter(c=>c.quote)
   .sort((a,b)=>(ARMY[b.quote.type].era-ARMY[b.unit.type].era)-(ARMY[a.quote.type].era-ARMY[a.unit.type].era)||(b.unit.experience??0)-(a.unit.experience??0)||a.unit.id.localeCompare(b.unit.id));
 }
-function reserve(quote){return Object.fromEntries(Object.entries(quote.goods).map(([g,q])=>[g,q+(['fabric','lumber','castIron'].includes(g)?4:0)]));}
+// A planned upgrade holds exactly its cost; no aimless extra (owner, 11 December 2026).
+function reserve(quote){return {...quote.goods};}
 export function armyUpgradeReserve(s,id){const c=upgradeCandidates(s,id)[0];return c?reserve(c.quote):{};}
 // ai-temperaments revision 3: every Old World province has a fort, so a
 // European campaign waits on its siege guns. While the objective still lacks

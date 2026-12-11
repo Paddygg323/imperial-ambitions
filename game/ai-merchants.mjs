@@ -14,7 +14,8 @@ export function merchantTarget(s,id){
 }
 export function merchantReserve(s,id){
  const key=merchantTarget(s,id);if(!key)return {};
- return Object.fromEntries(Object.entries(SHIPS[key].cost.goods).map(([g,q])=>[g,q+(['lumber','fabric','castIron'].includes(g)?4:6)]));
+ // A planned ship holds exactly its cost; no aimless extra (owner, 11 December 2026).
+ return {...SHIPS[key].cost.goods};
 }
 export function planMerchants(original,id,apply){
  const key=merchantTarget(original,id);if(!key)return original;

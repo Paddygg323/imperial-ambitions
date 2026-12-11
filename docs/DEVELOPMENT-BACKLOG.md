@@ -318,6 +318,94 @@ improvement to something already present, rather than a wholly missing feature.
     of its zone nearest the target coast (wrapping east–west), with the dashed
     order ring; the saved ship location is unchanged (`map-markers.test.mjs`).
     Owner review in play remains open.
+25. [ ] **Native capitals carry their nation's name.** Paddy, 10 December 2026:
+    "I thought the capital of cherokee was cherokee the province" and "I can tell
+    you the first names on the list are the capitals". Before this change, names
+    were dealt in province-record order and capitals chosen separately, so no
+    tribe's capital had its own name (Cherokee → Bronco, Aztecs → Texcoco, Incas
+    → Pachacamac). New campaigns now give the established capital the first name
+    from the original str#enu list (Cherokee, Tenochitlan, Cuzco, Iroquois…), the
+    other provinces the rest in record order. Saved campaigns keep their names.
+    Test: `map-province-names.test.mjs` (seeds 1500 and 1501).
+26. [ ] **Reserved fire before the enemy's attack lands.** Paddy, 10 December 2026:
+    "When ranged troops attack because they didnt attack last turn that should
+    happen as soon as the enemy enters the range they can damage an allied troop.
+    the attack should not wait for the enemy to complete their attack". The manual
+    (p.61) rule fired only at a mover threatening the shooter itself, otherwise at
+    the end of the enemy's turn. Now a regiment with an unused shot fires when a
+    moving enemy is within reach of any allied troop, and before an enemy attack
+    (moving or not) resolves; a routed or destroyed attacker does not attack.
+    Test: `battle.test.mjs` (fails on the previous rule).
+27. [ ] **Regiments are not pinned by an enemy to their east.** Paddy, 10
+    December 2026, after a broken pikeman surrendered at Nyack with a clear
+    route ("its not as the origional had it", "if it was I'd be ready for it")
+    and units could not move round to attack from behind. The step rule tested
+    neighbour 1 as one flank of every move, so an enemy directly east pinned a
+    regiment. That matched the recorded CalculateMoveMap cases
+    (`outputs/Native-movement-audit.json`, 26 of 26), but the owner rejects it
+    as not the original's play, and asked to flank enemies. Owner's choice
+    (option 1 of three): a step is blocked only when enemies hold both tiles
+    flanking it, so regiments walk round a single enemy and retreat freely but
+    cannot squeeze through a one-tile gap. The audit file is kept as evidence of
+    the deviation. Tests: `battle.test.mjs` (Nyack position; flanking; gap).
+    Replaying the Nyack rout 200 times: the pikeman fled every time.
+28. [ ] **Computer powers move on from minors a rival has won.** Paddy, 10
+    December 2026: "all the AIs are too focussed on the same minor nations ...
+    I've won switzerland and holland has won italy so the other nations should
+    move on. Especially the diplomacy focussed ones". On turn 9 all five powers
+    held consulates only in Italy and Switzerland (the iron exporters); Ireland,
+    Scotland, Denmark and Germany had none. A minor whose favoured partner is a
+    rival at least 5 relation points ahead is now conceded: no subsidy, and its
+    office no longer fills a partner slot. Each rival office at a minor divides
+    its attraction, so powers spread out, and mercantile powers court three
+    minors instead of two. Replaying turn 9: Holland opens a consulate in
+    Germany and Spain then turns to Ireland and Denmark. Test:
+    `ai-diplomacy.test.mjs`.
+29. [ ] **Computer powers manufacture what pays.** Paddy, 10 December 2026: "the
+    prices of good are fluctuatin like crazy fabric is up a huge %" and "If
+    fabric is 436 and wool 100 its a no brainer to start producing it". The
+    original price arithmetic (Native646820) was unchanged; four or five powers
+    bid for fabric every turn against one offer, so it rose 265 → 436 in ten
+    turns, while their labour went to lumber and cast iron. Owner refinement:
+    "priority is still what they lack, but when the profit is over a certain
+    threshold". A recipe whose output sells for at least 60% over its inputs at
+    current prices (normal is about 30%; `AI_PROFIT_PRIORITY_MARKUP`) goes
+    first and makes at least one unit; other labour follows what the power
+    lacks. A computer power does not bid for a good when what it makes that
+    turn already brings its stock up to the target. Replaying turn 10: England and Sweden weave fabric and stop bidding
+    for it; France and Holland, without wool, bid for wool and fabric. Test:
+    `ai-imports.test.mjs`.
+30. [ ] **Cancelling a civilian's order the same turn gives its cost back.**
+    Paddy, 11 December 2026: "If I give a civilian an order and then cancel it
+    for another order it seems the resources are consumed." Orders paid their
+    lumber, cast iron or cash when given, and cancelling only cleared the order;
+    builders, engineers and merchants also stayed on the target tile. An order now
+    records what it cost, the turn it was given and where the civilian stood;
+    cancelling it that turn refunds the cost and returns the civilian. Work under
+    way from an earlier turn is not refunded. A ledger of the recorded turns
+    showed two losses, each 1 lumber and 1 cast iron: turn 12 (builder left on
+    78,48) and turn 13 (engineer left on 80,50). Test:
+    `civilian-deployment-cancel.test.mjs`.
+31. [ ] **Three regiments take an ordinary native province.** Paddy, 11 December
+    2026: "Why do they need 5 regiments? None capital new world provinces are
+    easiliy defeated with 3". The 5 was a rebuild tuning choice (tournament
+    traces), not the original or an owner rule. `TRIBAL_LINE` is now 3 and a
+    native capital keeps 5 (`TRIBAL_CAPITAL_LINE`). On Paddy's turn 13 every
+    power had beached carracks and 3 regiments but waited for 5; replaying it,
+    England, Sweden, Holland and Spain land 3. Test: `ai-expedition.test.mjs`.
+32. [ ] **Computer powers hold no aimless reserves.** Paddy, 11 December 2026:
+    "Why does the AI hold any resources in reserve? ... resources are for using.
+    making a plan to hold some to save for specific thing but a reserve thats
+    aimless is pointless - they should instantly be using their 4 to make 2
+    workers". Removed: the 2 fabric kept back from worker hiring; the 4 fabric,
+    lumber and cast iron kept back from regiment recruitment; and the +4 (or +6)
+    added on top of a planned regiment's, merchant ship's or upgrade's cost.
+    Planned holds keep exactly the planned item's cost. Peacetime army growth
+    leaves the fabric for the workers food allows that turn, so workers come
+    first. Regiment recruitment checks unallocated stock (production orders
+    already claim theirs). Replaying turn 13, every power hires a worker; under
+    the old rules only Sweden did. Tests: `ai-army-upgrades`, `ai-war-readiness`,
+    `economy`.
 
 ## Suggested sequence
 

@@ -43,7 +43,7 @@ test('surplus cash buys imports before it piles up',()=>{
  // Campaign (ports) rules: computer powers do not offer their construction stock here.
  const s=createGame({transportModel:'ports'});s.humanPlayers=[];
  for(const n of Object.values(s.nations)){for(const g of Object.keys(n.stock))n.stock[g]=20;n.orders.trade={bids:[],offers:{}};}
- s.nations.france.stock.castIron=6;
+ s.nations.france.stock.castIron=6;s.nations.france.workers=[];// no labour to smelt it: buying is the only way
  s.nations.france.cash=5000;assert.ok(!planEconomy(s,'france',command).nations.france.orders.trade.bids.includes('castIron'));
  s.nations.france.cash=20000;assert.ok(planEconomy(s,'france',command).nations.france.orders.trade.bids.includes('castIron'));
 });
@@ -61,4 +61,16 @@ test('computer powers bid only for goods on sale, and keep bidding for scarce ra
  assert.ok(bids.includes('iron'),'20 iron is below three times the target of 8: '+bids);assert.ok(bids.includes('wool'));
  assert.equal(marketSupplies(s,'france','castIron'),false);
  s.nations.england.orders.trade.offers.castIron=2;assert.equal(marketSupplies(s,'france','castIron'),true);
+});
+test('a computer power weaves the profitable fabric before lumber, and does not bid for what it makes',()=>{
+ // Paddy's game, 10 December 2026: fabric at 436 against wool at 117.
+ const s=createGame({transportModel:'ports'});s.humanPlayers=[];
+ for(const n of Object.values(s.nations)){for(const g of Object.keys(n.stock))n.stock[g]=20;n.orders.trade={bids:[],offers:{}};}
+ const n=s.nations.france;n.workers=n.workers.slice(0,2);for(const g of ['lumber','castIron','fabric','paper'])n.stock[g]=2;
+ s.prices={...s.prices,fabric:436,wool:117,lumber:332,timber:98,castIron:341,iron:135,paper:277};
+ const next=planEconomy(s,'france',command).nations.france;
+ assert.ok(next.orders.production.woolFabric>0,'weaves fabric first: '+JSON.stringify(next.orders.production));
+ assert.ok(next.stock.fabric+next.orders.production.woolFabric<4||!next.orders.trade.bids.includes('fabric'),'no bid for fabric its weaving covers');
+ s.nations.france.stock.fabric=11;const covered=planEconomy(s,'france',command).nations.france;
+ assert.ok(covered.orders.production.woolFabric>0&&!covered.orders.trade.bids.includes('fabric'),'weaving covers the target, so no fabric bid: '+JSON.stringify(covered.orders.trade.bids));
 });

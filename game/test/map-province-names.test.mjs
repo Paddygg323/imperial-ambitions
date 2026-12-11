@@ -30,3 +30,15 @@ test('new campaigns have verified overseas names and reload preserves existing n
   assert.equal(loadGame(saveGame(s)).provinces.find(p=>p.id===overseas[0].id).name,'Existing saved province');
  }
 });
+test('a native capital takes its nation\'s first-listed name; the others follow in record order',()=>{
+ // Owner, 10 December 2026: "the first names on the list are the capitals".
+ const provinces=new Uint8Array(152*212),pv=new DataView(provinces.buffer),tiles=new Uint8Array(6480*40);
+ for(let i=0;i<152;i++)pv.setInt16(i*212+124,-1,true);
+ for(const [id,owner,town] of [[1,12,100],[4,13,200],[5,12,300],[8,13,400],[9,12,500]]){provinces[id*212]=owner;pv.setInt16(id*212+124,10,true);pv.setInt16(id*212+68,town,true);}
+ tiles[300*40+28]=1;tiles[400*40+28]=1;
+ assert.deepEqual([...originalOverseasNames({provinces,tiles})],[[1,'Texcoco'],[4,'Pachacamac'],[5,'Tenochitlan'],[8,'Cuzco'],[9,'Amecameca']]);
+ for(const seed of [1500,1501]){const s=createGame({seed});
+  for(const [id,m] of Object.entries(s.minors)){const p=s.provinces.find(q=>q.town===m.capital);if(!p.old)assert.equal(p.name,names[Object.keys(names).find(k=>names[k][0]===p.name)]?.[0],`${seed}/${id} capital ${p.name}`);}
+  const overseas=s.provinces.filter(p=>!p.old).map(p=>p.name);assert.equal(new Set(overseas).size,overseas.length);
+ }
+});

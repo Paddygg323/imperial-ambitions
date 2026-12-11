@@ -11,7 +11,7 @@ import {aiPolicy} from './ai-policy.mjs';
 import {ARMY,WORKERS,unitAvailable} from './rules.mjs';
 import {provinceAdjacency} from './world.mjs';
 import {atWar} from './diplomacy.mjs';
-import {labour,transport,population} from './economy.mjs';
+import {labour,transport,population,productionBudget} from './economy.mjs';
 const objectiveFor=campaignObjective;
 const STARTING_REGIMENTS=3;
 const mobileArtillery=d=>d?.category===8&&d.era>=2;
@@ -49,7 +49,8 @@ export function garrisonReserve(s,id){
  for(const choice of [guns<needed?siegeRecruitChoices(s,id,plan,{ignoreHorses:true})[0]:undefined,campaignGun(s,id),growth]){
   // Owner: workers come from food and fabric and come first; peacetime army
   // growth must not hold back the fabric that recruits them.
-  if(choice)for(const [g,q] of Object.entries(choice[1].cost.goods))if(choice!==growth||g!=='fabric')reserve[g]=Math.max(reserve[g]??0,q+(['fabric','lumber','castIron'].includes(g)?4:0));
+  // Hold exactly the planned regiment's goods, with no extra buffer (owner, 11 December 2026).
+  if(choice)for(const [g,q] of Object.entries(choice[1].cost.goods))if(choice!==growth||g!=='fabric')reserve[g]=Math.max(reserve[g]??0,q);
  }
  return reserve;
 }
@@ -146,6 +147,9 @@ export function planMilitary(original,id,apply){
  // Keep the industry workforce and construction seed supplies. A worker-to-army
  // conversion consumes real workers; it does not create a free regiment.
  act({type:'clearProduction'});
+ // Workers come first (owner, 10 and 11 December 2026): peacetime army growth leaves
+ // the fabric for the workers food allows this turn (two fabric each).
+ const workerFabric=growthDeficit>0&&existingDeficit<=0?2*Math.max(0,Math.min(p.workersPerTurn,p.foodStockTurns>0?food+Math.floor(stockFood/p.foodStockTurns)-pop:food-pop)):0;
  for(let count=0;count<Math.min(p.recruitsPerTurn,Math.max(deficit,1));count++){
   const nation=s.nations[id];
   const queued=s.construction.filter(c=>c.owner===id&&c.kind==='army');
@@ -172,7 +176,9 @@ export function planMilitary(original,id,apply){
    const removedLabour=Object.entries(d.cost.workers).reduce((a,[type,q])=>a+q*WORKERS[type].labour,0);
    if(nation.workers.length-workerCount<p.workerFloor||labour(nation)-removedLabour<p.workerFloor)continue;
    // Enlistment validates the actual treasury cost.
-   if(Object.entries(d.cost.goods).some(([good,q])=>nation.stock[good]-q<(['lumber','castIron','fabric'].includes(good)?4:0)))continue;
+   // Owner, 11 December 2026: no aimless reserve; a regiment needs only its own cost.
+   const unallocated=productionBudget(nation).stock;
+   if(Object.entries(d.cost.goods).some(([good,q])=>unallocated[good]-q<(good==='fabric'?workerFabric:0)))continue;
    if(act({type:'recruitUnit',kind:'army',unit})){recruited=true;break;}
   }
   if(!recruited)break;

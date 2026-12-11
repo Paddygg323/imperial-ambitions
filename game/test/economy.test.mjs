@@ -460,6 +460,8 @@ test('horse supply requires an engineer connection and builder development befor
  assert.equal(tile(s,'6,2').level,1);assert.equal(maxDevelopment(s.nations.england,tile(s,'6,2')),1);
  assert.equal(transport(s,'england').incoming.horses,1);assert.ok(s.nations.england.stock.horses>=3);
  s=command(s,'england',{type:'clearProduction'});
+ // The AI spends its fabric on workers rather than holding a buffer (owner, 11 December 2026).
+ s.nations.england.stock.fabric=Math.max(s.nations.england.stock.fabric,4);
  const prior={...s.nations.england.stock},workers=s.nations.england.workers.length;
  s=command(s,'england',{type:'recruitUnit',kind:'army',unit:'horseArtillery'});
  assert.equal(s.nations.england.stock.horses,prior.horses-3);assert.equal(s.nations.england.stock.bronze,prior.bronze-4);
