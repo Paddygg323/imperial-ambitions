@@ -118,3 +118,6 @@ body.map-only.unit-orders .map-controls{display:flex}body.map-only.unit-orders .
 body.map-only.unit-orders #mapOnly{width:auto!important;max-width:none!important;white-space:nowrap;padding-inline:10px}body.map-only.unit-orders #mapOnly:after{content:' Show controls'}
 body.map-only.unit-orders .map-caption:after{content:'Tap a tile to give the order · drag or pinch to explore'}
 .base-resources{margin:4px 0 8px}.base-resources h3{font-size:15px;margin:6px 0 4px}.base-resources .stock span{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.base-resources .stock b{margin-left:auto;float:none}.base-resources small{flex-basis:100%;font-size:10px}.base-resources .commodity-portrait{width:26px;height:26px;flex:none}
+
+.food-rations{margin:4px 0 8px}.food-rations h3{font-size:15px;margin:6px 0 4px}.food-rations table{width:100%;border-collapse:collapse;font-size:12px}.food-rations th,.food-rations td{padding:2px 4px;text-align:right}.food-rations tbody th{text-align:left;white-space:nowrap}.food-rations thead th{font-size:10px;font-weight:normal}.food-rations tr.short td{color:#8b1a1a;font-weight:bold}.food-rations .commodity-portrait,.food-rations img{width:18px;height:18px;vertical-align:middle;margin-right:3px}
+.food-rations td small{display:block;font-size:9px;font-weight:normal;opacity:.8}

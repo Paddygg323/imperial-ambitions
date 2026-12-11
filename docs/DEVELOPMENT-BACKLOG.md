@@ -406,6 +406,19 @@ improvement to something already present, rather than a wholly missing feature.
     already claim theirs). Replaying turn 13, every power hires a worker; under
     the old rules only Sweden did. Tests: `ai-army-upgrades`, `ai-war-readiness`,
     `economy`.
+33. [ ] **Food rations view and food news.** Paddy, 11 December 2026: "We need a
+    clear view of our food rations not just our supply the amount we have in
+    stock. If we run out we need to be notified with a message in our news ...
+    so we can act before we lose any workers" and "get a message if workers get
+    sick form lack of one food type". The Industry page shows a Food rations
+    table: grain eaters and meat-and-fish eaters, arriving, in store (meat and
+    fish separately) and left after the meal, with the first turn a worker
+    will be unfit or anyone will starve (`food-outlook.mjs` replays
+    `feed()` turn by turn). At the end of each turn the news warns when that
+    happens within two turns, and reports workers who ate the wrong food or
+    starved. On Paddy's turn 17 save the forecast matched the game: 1 worker
+    unfit each turn because meat and fish (7 arriving) fall one short of 8
+    eaters; no worker has starved. Test: `food-outlook.test.mjs`.
 
 ## Suggested sequence
 

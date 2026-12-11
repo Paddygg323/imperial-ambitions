@@ -32,6 +32,7 @@ import {technologySources} from './research.mjs';
 import {scoutedGarrison} from './espionage.mjs';
 import {landPurchaseError,landPurchaseQuote,canDevelopLand,canBuildForeignInfrastructure} from './land-purchase.mjs';
 import {foodNeeds} from './economy.mjs';
+import {foodOutlook,foodWarningText} from './food-outlook.mjs';
 import {armyUpgrade} from './army-upgrade.mjs';
 import {canBuildPort} from './port-construction.mjs';
 import {townUpgrade} from './town-upgrade.mjs';
@@ -309,6 +310,16 @@ function reportHtml(r){
 function stockPanel(){const n=nation(),b=productionBudget(n);return `<h3>Warehouse · unallocated stock</h3><div class="stock">${Object.entries(n.stock).filter(([g,q])=>q).map(([g,q])=>`<span>${goodsPortrait(g)}${nameOf(g)} <b>${b.stock[g]}</b>${b.stock[g]!==q?` / ${q}`:''}</span>`).join('')}</div>`;}
 // Base resources: workshop inputs that no workshop makes (timber, wool, iron…), counting this turn's connected deliveries.
 const BASE_RESOURCES=[...new Set(Object.values(RECIPES).flatMap(r=>Object.keys(r.input)))].filter(g=>!Object.values(RECIPES).some(r=>r.output===g));
+// Owner, 11 December 2026: a clear view of rations, not only the stock.
+function foodRationsPanel(){
+ const o=foodOutlook(state,state.player);
+ const rows=[{label:'Grain',icons:goodsPortrait('grain'),eaters:o.eaters.grain,arriving:o.domestic.grain+o.bought.grain,store:o.stock.grain,spare:o.spare.grain},
+  {label:'Meat and fish',icons:goodsPortrait('meat')+goodsPortrait('fish'),eaters:o.eaters.protein,arriving:o.domestic.meat+o.domestic.fish+o.bought.meat+o.bought.fish,store:o.stock.meat+o.stock.fish,spare:o.spare.meat+o.spare.fish,
+  split:k=>k==='arriving'?[o.domestic.meat+o.bought.meat,o.domestic.fish+o.bought.fish]:[o[k].meat,o[k].fish]}];
+ const cell=(r,k,v)=>r.split?`${v}<small>${r.split(k).map((q,i)=>q+(i?' fish':' meat')).join(' · ')}</small>`:v;
+ const warning=foodWarningText(o,10),status=warning?warning.replace('Food warning — ',''):'Rations are covered for at least the next 10 turns.';
+ return `<section class="food-rations"><h3>Food rations</h3><table><thead><tr><th></th><th>Eat each turn</th><th>Arriving</th><th>In store</th><th>Left after meal</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.arriving+r.store<r.eaters?'short':''}"><th>${r.icons}${r.label}</th><td>${r.eaters}</td><td>${cell(r,'arriving',r.arriving)}</td><td>${cell(r,'stock',r.store)}</td><td>${cell(r,'spare',r.spare)}</td></tr>`).join('')}</tbody></table><p class="${o.firstStarve||o.firstSick?'notice':'muted'}">${status[0].toUpperCase()+status.slice(1)}</p><p class="muted">Each regiment, ship and worker eats one food a turn. A worker given the wrong kind is unfit to work; with no food at all, people starve.</p></section>`;
+}
 function baseResourcesPanel(n,incoming,plan){
  const rows=BASE_RESOURCES.map(g=>({g,store:n.stock[g]??0,arriving:incoming[g]??0,left:plan.stock[g]??0})).filter(r=>r.store||r.arriving);
  return `<section class="base-resources"><h3>Base resources available</h3>${rows.length?`<div class="stock">${rows.map(r=>`<span>${goodsPortrait(r.g)}${nameOf(r.g)} <b>${r.store+r.arriving}</b><small>${r.store} in store${r.arriving?' + '+r.arriving+' arriving':''} · ${r.left} left after orders</small></span>`).join('')}</div>`:'<p class="muted">No base resources in store or arriving this turn.</p>'}</section>`;
@@ -398,7 +409,7 @@ function renderPanel(){
   }
  }else if(currentPanel==='industry'){
   const incoming=transport(state,state.player).incoming,plan=productionPlan(n,{incoming}),automatic=Object.values(plan.extra).reduce((a,b)=>a+b,0)*2;
-  html=`<div class="tabs">${['production','labour','construction'].map(tab=>button(({production:'Workshops',labour:'Workers',construction:'Recruitment'})[tab],'industryTab',{tab},false,industryTab===tab)).join('')}</div><section class="industry-summary"><b>${labour(n)-plan.remaining} / ${labour(n)} labour working</b><span>${automatic} automatically assigned · ${plan.remaining} idle</span></section>${baseResourcesPanel(n,incoming,plan)}<p class="muted">Last turn’s orders continue by default. Forecast includes connected domestic deliveries.</p>${button(n.autoProduction?'Spare labour: automatic':'Spare labour: manual','autoProduction')}<details class="warehouse-ledger"><summary>Warehouse · available materials</summary>${stockPanel()}</details>`;
+  html=`<div class="tabs">${['production','labour','construction'].map(tab=>button(({production:'Workshops',labour:'Workers',construction:'Recruitment'})[tab],'industryTab',{tab},false,industryTab===tab)).join('')}</div><section class="industry-summary"><b>${labour(n)-plan.remaining} / ${labour(n)} labour working</b><span>${automatic} automatically assigned · ${plan.remaining} idle</span></section>${baseResourcesPanel(n,incoming,plan)}${foodRationsPanel()}<p class="muted">Last turn’s orders continue by default. Forecast includes connected domestic deliveries.</p>${button(n.autoProduction?'Spare labour: automatic':'Spare labour: manual','autoProduction')}<details class="warehouse-ledger"><summary>Warehouse · available materials</summary>${stockPanel()}</details>`;
   if(industryTab==='production')for(const [key,r] of Object.entries(RECIPES)){
    const locked=r.tech&&!n.known.includes(r.tech);
    html+=`<article class="workshop ${locked?'locked':''}">${goodsPortrait(r.output)}<div class="workshop-info"><b>${nameOf(r.output)}</b><small>${Object.entries(r.input).map(([g,q])=>q+' '+nameOf(g)).join(' + ')} → 1 ${nameOf(r.output)}</small><span>In store: ${n.stock[r.output]} · Planned: ${plan.orders[key]}${plan.extra[key]?' ('+plan.extra[key]+' auto)':''}</span>${locked?'<small>Requires '+esc(TECHS[r.tech].name)+'</small>':`<small>${plan.orders[key]*2} labour · Standing order</small>${qty(n.orders.production[key]??0,'produce',{recipe:key})}`}</div></article>`;

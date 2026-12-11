@@ -1,12 +1,12 @@
 // Room responses and player keys must never enter an offline cache.
-const CACHE='imperialism-rebuild-3-290';
+const CACHE='imperialism-rebuild-3-291';
 // Province outlines are needed by the map even when the app is offline.
 const MAP_FILES=['map-borders.mjs','exploration-markers.mjs'];
 MAP_FILES.push('ai-diplomacy.mjs','ai-temperament.mjs','ai-new-world-trade.mjs','ai-investment.mjs','ai-army-composition.mjs','ai-policy.mjs','ai-iron-economy.mjs','ai-timber-strategy.mjs');
 MAP_FILES.push('battle-presentation.css','assets/battle-meadow.png');
 MAP_FILES.push('ship-art.mjs','ship-atlas.mjs','assets/naval/ships.png');
 const CRAFT_FILES=['atlas-ornament.mjs','campaign-polish.css','civilian-frames.mjs','landscape-surfaces.mjs','battle-effects.mjs','battle-strength.mjs','battle-scenery.mjs',...['grass','sea','fort-parts','cover','riches'].map(name=>'assets/landscape/'+name+'.png'),'scholar-council.css','civilian-art.mjs',...['builder','engineer','explorer','merchant','spy'].map(role=>'assets/civilians/'+role+'-work.png'),'visual-craft.css','battle-art.mjs','grant-art.mjs'];
-const TRADE_FILES=['cartography.mjs','coastline.mjs','news-priority.mjs','native-saleable-amount.mjs','ai-native-exports.mjs','research-art.mjs','unit-attention.mjs','sea-knowledge.mjs','fleet-map-target.mjs','location-label.mjs','diplomacy-map.mjs','map-orders.mjs'];
+const TRADE_FILES=['cartography.mjs','coastline.mjs','news-priority.mjs','food-outlook.mjs','native-saleable-amount.mjs','ai-native-exports.mjs','research-art.mjs','unit-attention.mjs','sea-knowledge.mjs','fleet-map-target.mjs','location-label.mjs','diplomacy-map.mjs','map-orders.mjs'];
 const FILES=['assets/industry.png','industry-art.mjs','production-plan.mjs','assets/relief.png','assets/overseas-development.png','assets/resource-sites.png','development-art.mjs','assets/development.png','data/sea-name-words.mjs','map-markers.mjs','terrain-blend.mjs','military-art.mjs','assets/military.png','assets/terrain.png','assets/atlas.png','assets/resources.png','./','index.html','style.css','app.mjs','engine.mjs','economy.mjs','ai.mjs','research.mjs','trade.mjs','navy.mjs','army.mjs','overseas.mjs','world.mjs','rules.mjs','map.mjs','data/europe.mjs','data/technology.mjs','data/native-tables.mjs','icon.svg','manifest.webmanifest'];
 FILES.push(...CRAFT_FILES,...MAP_FILES,'landscape-detail.mjs','map-art249.mjs','assets/towns-forts.png','assets/rural-landscape.png','landscape-art.mjs','assets/royal-towns.png','terrain-art.mjs','assets/royal-ground.png','assets/royal-biomes.png');
 FILES.push(...TRADE_FILES,'colony-first-refusal.mjs','assets/reviewed/254-sheep.png','assets/reviewed/254-grass.png',...['tin','copper','iron','coal','swamp'].map(name=>'assets/reviewed/253-'+name+'.png'));
