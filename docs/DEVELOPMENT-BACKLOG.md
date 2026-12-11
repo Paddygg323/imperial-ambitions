@@ -419,6 +419,13 @@ improvement to something already present, rather than a wholly missing feature.
     starved. On Paddy's turn 17 save the forecast matched the game: 1 worker
     unfit each turn because meat and fish (7 arriving) fall one short of 8
     eaters; no worker has starved. Test: `food-outlook.test.mjs`.
+34. [ ] **Workshop amounts show what will be made.** Paddy, 11 December 2026: "When
+    insufficient resources limit an amount made that number should drop to
+    reflect reality". A standing order of 2 lumber showed 2 while only 3 timber
+    were available, so 1 would be made. The workshop stepper now shows the
+    amount that will be made, and a note gives the order and the missing input
+    ("2 ordered · only 1 possible: short of Timber"). The standing order itself
+    is kept and resumes when supplies allow. Checked on Paddy's turn 22 save.
 
 ## Suggested sequence
 

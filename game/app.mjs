@@ -410,9 +410,16 @@ function renderPanel(){
  }else if(currentPanel==='industry'){
   const incoming=transport(state,state.player).incoming,plan=productionPlan(n,{incoming}),automatic=Object.values(plan.extra).reduce((a,b)=>a+b,0)*2;
   html=`<div class="tabs">${['production','labour','construction'].map(tab=>button(({production:'Workshops',labour:'Workers',construction:'Recruitment'})[tab],'industryTab',{tab},false,industryTab===tab)).join('')}</div><section class="industry-summary"><b>${labour(n)-plan.remaining} / ${labour(n)} labour working</b><span>${automatic} automatically assigned · ${plan.remaining} idle</span></section>${baseResourcesPanel(n,incoming,plan)}${foodRationsPanel()}<p class="muted">Last turn’s orders continue by default. Forecast includes connected domestic deliveries.</p>${button(n.autoProduction?'Spare labour: automatic':'Spare labour: manual','autoProduction')}<details class="warehouse-ledger"><summary>Warehouse · available materials</summary>${stockPanel()}</details>`;
+  // Owner, 11 December 2026: "When insufficient resources limit an amount made that
+  // number should drop to reflect reality". The stepper shows what will be made;
+  // the standing order behind it is kept and resumes when supplies allow.
+  const made=key=>plan.orders[key]-plan.extra[key];
+  const shortfallNote=(key,r)=>{const ordered=n.orders.production[key]??0;if(made(key)>=ordered)return '';
+   const short=Object.entries(r.input).filter(([g,q])=>(plan.stock[g]??0)<q).map(([g])=>nameOf(g));
+   return `<small class="shortfall">${ordered} ordered · only ${made(key)} possible: ${short.length?'short of '+short.join(' and '):'not enough labour'}</small>`;};
   if(industryTab==='production')for(const [key,r] of Object.entries(RECIPES)){
    const locked=r.tech&&!n.known.includes(r.tech);
-   html+=`<article class="workshop ${locked?'locked':''}">${goodsPortrait(r.output)}<div class="workshop-info"><b>${nameOf(r.output)}</b><small>${Object.entries(r.input).map(([g,q])=>q+' '+nameOf(g)).join(' + ')} → 1 ${nameOf(r.output)}</small><span>In store: ${n.stock[r.output]} · Planned: ${plan.orders[key]}${plan.extra[key]?' ('+plan.extra[key]+' auto)':''}</span>${locked?'<small>Requires '+esc(TECHS[r.tech].name)+'</small>':`<small>${plan.orders[key]*2} labour · Standing order</small>${qty(n.orders.production[key]??0,'produce',{recipe:key})}`}</div></article>`;
+   html+=`<article class="workshop ${locked?'locked':''}">${goodsPortrait(r.output)}<div class="workshop-info"><b>${nameOf(r.output)}</b><small>${Object.entries(r.input).map(([g,q])=>q+' '+nameOf(g)).join(' + ')} → 1 ${nameOf(r.output)}</small><span>In store: ${n.stock[r.output]} · Planned: ${plan.orders[key]}${plan.extra[key]?' ('+plan.extra[key]+' auto)':''}</span>${locked?'<small>Requires '+esc(TECHS[r.tech].name)+'</small>':`<small>${plan.orders[key]*2} labour · Standing order</small>${shortfallNote(key,r)}${qty(made(key),'produce',{recipe:key})}`}</div></article>`;
   }
   if(industryTab==='labour'){
    html+='<details class="warehouse-ledger"><summary>Food and worker supplies</summary>'+workforceSupplyPanel()+'</details>';
