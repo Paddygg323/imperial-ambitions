@@ -1,3 +1,4 @@
+import {aiFoodRoom,recruitFoodRoom,workerFoodRoom} from './ai-food.mjs';
 import {isHuman} from './human-players.mjs';
 import {militaryController} from './province-control.mjs';
 import {campaignLine,isArtillery as artillery,isCampaignLine,isSiegeFirearm,siegePlan,siegeReady} from './ai-siege.mjs';
@@ -143,13 +144,13 @@ export function planMilitary(original,id,apply){
  if((deficit<=0&&!readinessGun)||p.recruitsPerTurn<=0)return s;
  const n=s.nations[id],network=transport(s,id),food=network.incoming.grain+network.incoming.meat+network.incoming.fish;
  const pop=population(s,id),stockFood=n.stock.grain+n.stock.meat+n.stock.fish;
- if(p.foodStockTurns>0?food+Math.floor(stockFood/p.foodStockTurns)<pop+1:food<pop||stockFood<pop*2)return s;
+ if(p.foodStockTurns>0?!recruitFoodRoom(aiFoodRoom(s,id,network,p)):food<pop||stockFood<pop*2)return s;
  // Keep the industry workforce and construction seed supplies. A worker-to-army
  // conversion consumes real workers; it does not create a free regiment.
  act({type:'clearProduction'});
  // Workers come first (owner, 10 and 11 December 2026): peacetime army growth leaves
  // the fabric for the workers food allows this turn (two fabric each).
- const workerFabric=growthDeficit>0&&existingDeficit<=0?2*Math.max(0,Math.min(p.workersPerTurn,p.foodStockTurns>0?food+Math.floor(stockFood/p.foodStockTurns)-pop:food-pop)):0;
+ const workerFabric=growthDeficit>0&&existingDeficit<=0?2*Math.max(0,Math.min(p.workersPerTurn,p.foodStockTurns>0?workerFoodRoom(aiFoodRoom(s,id,network,p)):food-pop)):0;
  for(let count=0;count<Math.min(p.recruitsPerTurn,Math.max(deficit,1));count++){
   const nation=s.nations[id];
   const queued=s.construction.filter(c=>c.owner===id&&c.kind==='army');

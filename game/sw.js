@@ -1,8 +1,8 @@
 // Room responses and player keys must never enter an offline cache.
-const CACHE='imperialism-rebuild-3-295';
+const CACHE='imperialism-rebuild-3-296';
 // Province outlines are needed by the map even when the app is offline.
 const MAP_FILES=['map-borders.mjs','exploration-markers.mjs'];
-MAP_FILES.push('ai-diplomacy.mjs','ai-temperament.mjs','ai-new-world-trade.mjs','ai-investment.mjs','ai-army-composition.mjs','ai-policy.mjs','ai-iron-economy.mjs','ai-timber-strategy.mjs');
+MAP_FILES.push('ai-diplomacy.mjs','ai-temperament.mjs','ai-new-world-trade.mjs','ai-investment.mjs','ai-army-composition.mjs','ai-policy.mjs','ai-iron-economy.mjs','ai-timber-strategy.mjs','ai-food.mjs');
 MAP_FILES.push('battle-presentation.css','assets/battle-meadow.png');
 MAP_FILES.push('ship-art.mjs','ship-atlas.mjs','assets/naval/ships.png');
 const CRAFT_FILES=['atlas-ornament.mjs','campaign-polish.css','civilian-frames.mjs','landscape-surfaces.mjs','battle-effects.mjs','battle-strength.mjs','battle-scenery.mjs',...['grass','sea','fort-parts','cover','riches'].map(name=>'assets/landscape/'+name+'.png'),'scholar-council.css','civilian-art.mjs',...['builder','engineer','explorer','merchant','spy'].map(role=>'assets/civilians/'+role+'-work.png'),'visual-craft.css','battle-art.mjs','grant-art.mjs'];

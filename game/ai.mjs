@@ -24,6 +24,7 @@ import {aiTemperament,conservativeIncome,incomeEstablished} from './ai-temperame
 import {TRADE_GOODS,INITIAL_PRICES} from './trade.mjs';
 import {garrisonReserve} from './ai-military.mjs';
 import {aiPolicy} from './ai-policy.mjs';
+import {aiFoodRoom,workerFoodRoom} from './ai-food.mjs';
 import {constructionTargets,wantsIron,overpriced,processingPays,rawOutputs} from './ai-iron-economy.mjs';
 import {timberPurchaseTarget,lumberTraders,ownTimberLeft,TIMBER_POLICY} from './ai-timber-strategy.mjs';
 
@@ -51,7 +52,7 @@ export function planEconomy(original,id,apply){
  const stockFood=n.stock.grain+n.stock.meat+n.stock.fish;
  const grainSurplus=network.incoming.grain-diet.grain,proteinSurplus=network.incoming.meat+network.incoming.fish-diet.protein;
  const balancedSurplus=Math.min(grainSurplus,proteinSurplus);
- const foodRoom=p.foodStockTurns>0?food+Math.floor(stockFood/p.foodStockTurns)-diet.total:
+ const foodRoom=p.foodStockTurns>0?workerFoodRoom(aiFoodRoom(s,id,network,p)):
   n.simpleFood?food-diet.total:2*balancedSurplus;
  n=nation();network=transport(s,id);
  const training=workforceTraining(s,id,network);if(training)act({type:'trainWorker',worker:training,materialAdvance:!isHuman(s,id)});n=nation();
@@ -130,6 +131,8 @@ export function planEconomy(original,id,apply){
    // industrial input when its partner is already stocked or delivered; avoid
    // buying one half of a recipe with no path to the other half.
    const bids=['castIron','lumber','iron','timber','fabric','wool'];
+   // A food type that falls short of its eaters is bought first, where anyone sells it.
+   if(computer){const room=aiFoodRoom(s,id,transport(s,id),p);if(room.protein<0)bids.unshift('meat','fish');if(room.grain<0)bids.unshift('grain');}
    if((earmarked.horses??0)>b.stock.horses)bids.push('horses');
    // Once Horse Artillery is known, an army reserve wanting bronze buys both ores ahead of
    // the construction inputs: with three bid slots, last place never fills, and
@@ -222,6 +225,9 @@ export function planEconomy(original,id,apply){
   if(ironFirst&&good==='iron')return t.level>0||maxDevelopment(n,t)>0?(network.incoming.iron<1?100:80):0;
   if(computer&&good==='timber'&&network.incoming.timber<2)return 60;
   // Precious deposits can fund imports even before domestic iron is connected.
+  // Food comes before the iron-first rule: France, with no iron yet connected,
+  // left its builder idle for 16 turns beside 30 undeveloped grain farms and starved.
+  if(computer&&(good==='grain'||good==='meat')&&foodEmergency(good))return 1+Math.max(0,target[good]-incomingFood[good])*5*p.foodWeight;
   if(network.incoming.iron<1&&t.owner===id&&!(computer&&precious&&overseas.has(t.province)))return good==='iron'?100:good==='timber'&&network.incoming.timber<2?20:0;
   if(network.incoming.timber<2&&good==='timber')return 60;
   if(precious)return 30+RICHES[good]/10;

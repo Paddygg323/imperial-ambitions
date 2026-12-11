@@ -460,6 +460,19 @@ improvement to something already present, rather than a wholly missing feature.
     does, only a real shortage of a product nobody sells justifies a bid.
     Replaying turn 26: no iron bids; France and Spain bid for cast iron instead.
     Test: `ai-imports.test.mjs`.
+38. [ ] **Computer powers anticipate food shortages.** Paddy, 11 December 2026:
+    "The AI should be able to anticipate starvation and stop it ... France making
+    such a drastic mistake so early is not viable". France had 6 grain a turn
+    for 7–10 grain eaters from turn 4; its grain ran out on turn 18, four workers
+    were unfit for eight turns and three starved (8 workers to 4). Causes: the
+    iron-first development rule scored every non-iron tile 0 while no iron
+    arrived, so the builder stood idle from turn 10 beside about 30 undeveloped
+    grain farms; and worker hiring and recruitment counted 30 fish in store as
+    food for grain eaters. Now a food type short of its eaters outranks the iron
+    rule for development and is bid for first when anyone sells it; hiring and
+    recruitment count room per food type (`game/ai-food.mjs`). Replaying turns
+    4–21 all-AI: France had no unfit or starving workers and kept about 19 grain
+    in store. Test: `ai-food.test.mjs`.
 
 ## Suggested sequence
 
