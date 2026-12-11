@@ -13,6 +13,7 @@ import {ARMY,SHIPS} from './rules.mjs';
 import {transport} from './economy.mjs';
 import {fleetRoute} from './navy.mjs';
 import {seaKnowledge} from './sea-knowledge.mjs';
+import {armyStrength} from './ai-army-strength.mjs';
 export function oldWorldWar(s,id){
  return (s.wars??[]).some(pair=>pair.includes(id)&&pair.some(enemy=>enemy!==id&&(s.nations[enemy]?.alive||s.provinces.some(p=>p.old&&p.owner===enemy))));
 }
@@ -52,21 +53,27 @@ export function campaignObjective(s,id){
   // Military-minded powers can consider the same minor-first options sooner.
   if(!n.known.includes('45')||strength<campaignStrength(s,id,war)||n.workers.length<6)return null;
   if(!regiments.some(u=>ARMY[u.type]?.category===8&&ARMY[u.type].era>=2))return null;
+  const allied=owner=>(s.alliances??[]).some(pair=>pair.includes(id)&&pair.includes(owner));
   const oldWorldTarget=p=>{
    const controller=militaryController(s,p);
-   return oldWorld(p)&&s.nations[controller]?.alive!==false&&s.nations[p.owner]?.alive!==false;
+   return oldWorld(p)&&s.nations[controller]?.alive!==false&&s.nations[p.owner]?.alive!==false&&!allied(controller);
   };
   // Europe itself first (victory is decided there); a rival's colony only when
   // no European border or reachable European coast offers a target.
-  const europeTarget=p=>p.old&&oldWorldTarget(p);
-  let options=border.filter(europeTarget);
-  if(!options.length)options=s.provinces.filter(p=>europeTarget(p)&&militaryController(s,p)!==id&&knownCoasts.has(p.id));
-  if(!options.length)options=border.filter(oldWorldTarget);
-  if(!options.length)options=s.provinces.filter(p=>oldWorldTarget(p)&&militaryController(s,p)!==id&&knownCoasts.has(p.id));
+  // Reachable targets: European border, known European coast, bordering colony, known colonial coast.
+  const tier=p=>p.old?(border.includes(p)?0:1):border.includes(p)?2:3;
+  const options=s.provinces.filter(p=>oldWorldTarget(p)&&militaryController(s,p)!==id&&(border.includes(p)||knownCoasts.has(p.id)));
+  if(!options.length)return null;
+  // Paddy, 11 December 2026: "Adjacency in the new world should be a war influencer -
+  // so should weak army". An owner is more attractive the weaker its army against
+  // ours (regiments weighted by type) and when it borders us in Europe or the New World.
+  const ownStrength=Math.max(1,armyStrength(s,id)),controllers=[...new Set(options.map(p=>militaryController(s,p)))];
+  const neighbour=(owner,old)=>owned.some(q=>!!q.old===old&&[...(adj[q.id]??[])].some(x=>{const p=s.provinces.find(r=>r.id===x);return p&&militaryController(s,p)===owner;}));
+  const appeal=Object.fromEntries(controllers.map(owner=>[owner,armyStrength(s,owner)/ownStrength*(neighbour(owner,true)?.6:1)*(neighbour(owner,false)?.75:1)]));
   // Prefer a compact neighbouring minor before opening a Great Power war.
-  const counts=Object.fromEntries([...new Set(options.map(p=>p.owner))].map(owner=>[owner,s.provinces.filter(p=>p.owner===owner).length]));
-  const ownerOrder=war==='great-power'?-1:1;
-  return options.sort((a,b)=>ownerOrder*(Number(!!s.nations[a.owner])-Number(!!s.nations[b.owner]))||counts[a.owner]-counts[b.owner]||(a.fort??0)-(b.fort??0)||a.id.localeCompare(b.id))[0]??null;
+  const counts=Object.fromEntries(controllers.map(owner=>[owner,s.provinces.filter(p=>militaryController(s,p)===owner).length]));
+  const ownerOrder=war==='great-power'?-1:1,owner=p=>militaryController(s,p);
+  return options.sort((a,b)=>ownerOrder*(Number(!!s.nations[owner(a)])-Number(!!s.nations[owner(b)]))||appeal[owner(a)]-appeal[owner(b)]||counts[owner(a)]-counts[owner(b)]||tier(a)-tier(b)||(a.fort??0)-(b.fort??0)||a.id.localeCompare(b.id))[0];
  };
  const regimentsNow=s.armies.filter(u=>u.owner===id&&u.hp>0);
  const ready=war!=='never'&&n.known.includes('45')&&n.workers.length>=6&&n.workers.length+regimentsNow.length>=campaignStrength(s,id,war)&&regimentsNow.some(u=>ARMY[u.type]?.category===8&&ARMY[u.type].era>=2);

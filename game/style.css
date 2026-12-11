@@ -122,3 +122,6 @@ body.map-only.unit-orders .map-caption:after{content:'Tap a tile to give the ord
 .food-rations{margin:4px 0 8px}.food-rations h3{font-size:15px;margin:6px 0 4px}.food-rations table{width:100%;border-collapse:collapse;font-size:12px}.food-rations th,.food-rations td{padding:2px 4px;text-align:right}.food-rations tbody th{text-align:left;white-space:nowrap}.food-rations thead th{font-size:10px;font-weight:normal}.food-rations tr.short td{color:#8b1a1a;font-weight:bold}.food-rations .commodity-portrait,.food-rations img{width:18px;height:18px;vertical-align:middle;margin-right:3px}
 .food-rations td small{display:block;font-size:9px;font-weight:normal;opacity:.8}
 .workshop .workshop-info small.shortfall{color:#8b1a1a;font-weight:bold}
+/* Owner, 11 December 2026: the cabinet's unit orders are hidden when the menus are
+   minimised, so the map-only order bar carries its own "No orders this turn". */
+.map-only-control{display:none}body.map-only .map-only-control{display:contents}

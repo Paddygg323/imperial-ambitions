@@ -113,3 +113,25 @@ test('at war, a European land front comes before the enemy colony beside one of 
  assert.ok(p?.old,'the war is fought in Europe, not over the colony');
  assert.equal(militaryController(s,p),enemy);
 });
+test('a Great Power war targets the weaker army (regiments weighted by type) and never an ally',async()=>{
+ // Every other Great Power has four guards (21.6), so the choice is between the two neighbours.
+ // Paddy, 11 December 2026: "Adjacency in the new world should be a war influencer - so should weak army".
+ const {setAiPolicyOverrides}=await import('../ai-policy.mjs');
+ const s=createGame(),id='france',n=s.nations[id];s.wars=[];
+ n.known=['45'];n.cash=10000;n.workers=Array.from({length:12},(_,i)=>({id:'w'+i,type:'peasant',fit:true,diet:'grain'}));
+ n.seenSea=s.seas.zones.map(z=>z.id);n.revealed=s.tiles.filter(t=>s.provinces.find(p=>p.id===t.province)?.old).map(t=>t.id);
+ const adj=provinceAdjacency(s),capital=s.tiles.find(t=>t.id===n.capital).province;
+ const rivals=[...new Set(s.provinces.filter(p=>p.old&&p.owner!==id&&s.nations[p.owner]&&s.provinces.some(q=>q.owner===id&&adj[q.id]?.has(p.id))).map(p=>p.owner))];
+ assert.ok(rivals.length>=2,'France borders two Great Powers');const [a,b]=rivals;
+ const unit=(owner,type,i)=>({id:owner+i,owner,province:s.provinces.find(p=>p.owner===owner&&p.old).id,type,hp:100,experience:0,order:null});
+ s.armies=[...['musketeer','musketeer','musketeer','horseArtillery'].map((t,i)=>unit(id,t,i)).map(u=>({...u,province:capital})),
+  ...['levy','levy','levy','levy'].map((t,i)=>unit(a,t,i)),...['guard','guard','grenadier'].map((t,i)=>unit(b,t,i)),
+  ...Object.keys(s.nations).filter(o=>![id,a,b].includes(o)).flatMap(o=>['guard','guard','guard','guard'].map((t,i)=>unit(o,t,i)))];
+ setAiPolicyOverrides({[id]:{war:'great-power'}});
+ try{
+  const owner=p=>militaryController(s,p);
+  assert.equal(owner(campaignObjective(s,id)),a,'four levies (4) are weaker than two guards and a grenadier (14.7)');
+  s.alliances=[[id,a]];
+  assert.equal(owner(campaignObjective(s,id)),b,'an ally is never the target');
+ }finally{setAiPolicyOverrides({});}
+});

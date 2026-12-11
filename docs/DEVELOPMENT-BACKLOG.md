@@ -498,8 +498,47 @@ improvement to something already present, rather than a wholly missing feature.
     by strength.** Paddy, 11 December 2026: "Adjacency in the new world should be
     a war influencer - so should weak army"; "1 unit is not equal to one unit -
     more advanced units need to count more. to deduce the exact counting run
-    sims of various combats". In progress: 3-v-3 battle simulations of every
-    regiment pair.
+    sims of various combats". Battles here do not vary with the seed (18 repeats
+    always agreed) and same-type fights go to the larger side even at 4 against
+    3, so win/loss tallies say little. Instead, for each regiment type, the
+    number of reference regiments needed to beat two of it, attacking and
+    defending, on three terrains; references levy, pikeman, musketeer, knight
+    and culverin, combined geometrically because matchups differ (cavalry beats
+    more than ten levies but loses to two musketeers). Weights, levy = 1:
+    musketeer 2.3, knight 2.4, horse artillery 2.4, regular 3.0, grenadier 3.9,
+    guard 5.4, field artillery 4.9 (all in `game/ai-army-strength.mjs`; scripts
+    `simulate-regiment-equivalence.mjs` and `fit-regiment-weights.mjs`). Old
+    World war targets now rank owners by weighted army strength against ours,
+    made more attractive by a shared European border (×0.6) or a New World
+    border (×0.75); minors still come before Great Powers unless the war policy
+    says otherwise, and an ally is never a target. Test: `ai-campaign.test.mjs`.
+42. [ ] **One "No orders this turn" in each menu mode.** Paddy, 11 December 2026:
+    "with the menus minimised my army has 0 no orders this turn buttons - with the
+    menus enlarged there are 2 ... it should be 1 and 1". The army panel's "Done
+    this turn" duplicated the order bar's "No orders this turn" (both mark the
+    army done); it is removed. The minimised order bar for a selected army or
+    fleet now carries "No orders this turn" (shown only in that mode).
+43. [ ] **Tap one of our port provinces to dock a ship.** Paddy, 11 December 2026:
+    "if we just click on a province of ours with a port while the ship is
+    selected it should dock". Any tile of a province with an anchorage now
+    returns the selected ships there (the capital first); before, only the port
+    tile itself worked. Test: `fleet-map-target.test.mjs`.
+44. [ ] **Full menus in the minimised bar's vellum.** Paddy, 11 December 2026: "The
+    beige menu when menus are minimised looks nice - the green menu when menus
+    are maximised looks horrible". Header, order buttons, cabinet and menu bar
+    now use the vellum, ink and brass of the minimised bar
+    (`game/menu-vellum.css`); disabled order buttons stay opaque. Visual only;
+    checked at 669×669 on a copy of turn 37.
+    Follow-up, same day: "Theres still a green overlay that looks out of place".
+    The order receipt (View / Undo / ×) was still green; it now uses the vellum
+    and, in the stacked portrait cabinet, takes its own row under the orders
+    instead of covering them.
+45. [ ] **Better port design.** Paddy, 11 December 2026: "ports need a better
+    design". A port was a blue anchor character beside the town. It is now a
+    timber quay with a T-head, mooring posts and a cargo crane, pointing from the
+    town towards the anchorage ships use (`drawPort` in `game/map-markers.mjs`),
+    running beside the anchorage so a docked fleet does not hide it; far out it
+    is a small anchor badge. Visual only.
 
 ## Suggested sequence
 
