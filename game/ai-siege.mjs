@@ -17,7 +17,8 @@ export const TRIBAL_CAPITAL_LINE=5;
 // slightly more (one more line regiment than against a Great Power).
 export const OLD_MINOR_LINE=5;
 export const SIEGE_GUNS=3;
-export const campaignLine=(p,tribal,oldMinor=false)=>tribal&&!p.fort?(p.capital?TRIBAL_CAPITAL_LINE:TRIBAL_LINE):oldMinor?OLD_MINOR_LINE:4;
+// A native capital carries the original's town flag as startingCapital; `capital` marks only Great Power capitals.
+export const campaignLine=(p,tribal,oldMinor=false)=>tribal&&!p.fort?(p.capital||p.startingCapital?TRIBAL_CAPITAL_LINE:TRIBAL_LINE):oldMinor?OLD_MINOR_LINE:4;
 // A mobile gun reaches a wall of level `fort` from range 6 + fort: Horse
 // Artillery serves wooden forts, Light and Field Artillery the stronger ones.
 const reaches=(d,fort)=>isMobileGun(d)&&d.range>=6+fort;

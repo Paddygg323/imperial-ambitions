@@ -393,6 +393,12 @@ improvement to something already present, rather than a wholly missing feature.
     native capital keeps 5 (`TRIBAL_CAPITAL_LINE`). On Paddy's turn 13 every
     power had beached carracks and 3 regiments but waited for 5; replaying it,
     England, Sweden, Holland and Spain land 3. Test: `ai-expedition.test.mjs`.
+    Correction, 11 December 2026 (Paddy: "3 regiments being able to take out a
+    capital sounds sus"): native capitals carry the original's town flag as
+    `startingCapital`, not `capital`, so the five-regiment rule had never
+    applied. Holland in fact took Gazit, the Sioux capital, with 5 (three knights)
+    against 6 defenders. The check now reads `startingCapital`; Seneca, the
+    Iroquois capital, needs 5.
 32. [ ] **Computer powers hold no aimless reserves.** Paddy, 11 December 2026:
     "Why does the AI hold any resources in reserve? ... resources are for using.
     making a plan to hold some to save for specific thing but a reserve thats

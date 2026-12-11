@@ -32,7 +32,7 @@ function coastFixture(){
  const s=campaign(7),n=s.nations[id];
  const tile=s.tiles.find(t=>s.provinces.some(p=>p.id===t.province&&!p.old&&s.minors[p.owner])&&s.seas.zones.some(z=>z.coast.includes(t.id)));
  const p=s.provinces.find(p=>p.id===tile.province),zone=s.seas.zones.find(z=>z.coast.includes(tile.id));
- p.fort=0;p.capital=false;n.seenSea=s.seas.zones.map(z=>z.id);revealCoast(s,id,zone.id);
+ p.fort=0;p.capital=false;p.startingCapital=false;n.seenSea=s.seas.zones.map(z=>z.id);revealCoast(s,id,zone.id);
  n.revealed=n.revealed.filter(tid=>tid===tile.id||s.provinces.some(q=>q.old&&q.id===s.tiles.find(t=>t.id===tid)?.province));
  // Force the public fallback, even on a coast with potential mineral terrain.
  Object.assign(tile,{terrain:8,resource:'diamonds',prospected:false});n.prospected=n.prospected.filter(tid=>tid!==tile.id);
@@ -43,7 +43,7 @@ test('starting workforce and technology can target a charted unfortified tribal 
  assert.equal(s.turn,0);assert.equal(n.workers.length,4);assert.ok(!n.known.includes('45'));
  assert.equal(campaignObjective(s,id)?.id,p.id);assert.equal(invasionHolds(p,s,id),TRIBAL_LINE);
  // Owner, 11 December 2026: three take an ordinary native province; a native capital needs five.
- assert.equal(TRIBAL_LINE,3);assert.equal(invasionHolds({...p,capital:true},s,id),TRIBAL_CAPITAL_LINE);
+ assert.equal(TRIBAL_LINE,3);assert.equal(invasionHolds({...p,startingCapital:true},s,id),TRIBAL_CAPITAL_LINE);
 });
 test('an expedition waits for its regiments and enough established holds, then lands them all',()=>{
  const {s,p,zone}=coastFixture(),ship=s.ships.find(u=>u.owner===id);
