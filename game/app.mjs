@@ -38,6 +38,7 @@ import {canBuildPort} from './port-construction.mjs';
 import {townUpgrade} from './town-upgrade.mjs';
 import {transportLink} from './transport-links.mjs';
 import {beachheadTarget} from './beachhead.mjs';
+import {recruitShortfall} from './recruit-shortfall.mjs';
 import {spendableCash} from './finance.mjs';
 import {fortConstruction} from './fort-construction.mjs';
 import {canDeployCivilian} from './civilian-access.mjs';
@@ -73,6 +74,16 @@ let multiplayer=null,soloState=null,mainMenu=null,campaignEntered=false,soloAvai
 const nation=()=>state.nations[state.player];
 const button=(label,action,args={},disabled=false,pressed=null)=>`<button data-action="${action}" data-args="${esc(JSON.stringify(args))}" ${disabled?'disabled':''} ${pressed===null?'':`aria-pressed="${pressed}"`}>${esc(label)}</button>`;
 const qty=(value,action,args={},maximum=Infinity)=>`<div class="numbers">${button('−',action,{...args,value:value-1},value===0)}<b>${value}</b>${button('+',action,{...args,value:value+1},value>=maximum)}</div>`;
+// Recruitment as a count with up and down buttons: up recruits one more, down returns
+// the last one recruited this turn with its goods, cash and worker.
+function recruitedThisTurn(kind,unit){const mine=state.construction.filter(c=>c.owner===state.player&&c.kind===kind&&c.type===unit);return {count:mine.length,returnable:mine.filter(c=>c.refund).length};}
+function recruitControl(kind,unit){const {count,returnable}=recruitedThisTurn(kind,unit);return `<div class="numbers recruit-count">${button('−','recruitCount',{kind,unit,value:count-1},!returnable)}<b>${count}</b>${button('+','recruitCount',{kind,unit,value:count+1})}</div>`;}
+function showShortfall(title,lines){
+ let d=$('shortfallNotice');
+ if(!d){d=document.createElement('dialog');d.id='shortfallNotice';d.className='shortfall-notice';document.body.append(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close();});}
+ d.innerHTML=`<h3>${esc(title)}</h3><ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><button type="button" data-close>OK</button>`;
+ d.showModal();
+}
 function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(messageTimer);messageTimer=setTimeout(()=>$('toast').hidden=true,5000);}
 function persist(){if(multiplayer?.active)return true;if(storedCampaign.failure||!campaignEntered)return false;try{const raw=saveGame(state);storage.setItem(SAVE,raw);if(turnRecorder)fetch(turnRecorder,{method:'POST',body:raw}).catch(()=>{});soloAvailable=true;return true;}catch(e){toast('Save failed: '+e.message);return false;}}
 function exportFile(json,name){if(window.AndroidGame?.exportSave){window.AndroidGame.exportSave(json,name);return;}const url=URL.createObjectURL(new Blob([json],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -446,7 +457,7 @@ function renderPanel(){
     if(key==='merchant'&&!n.known.includes('22')||key==='railBuilder'&&!n.known.includes('65'))continue;
     const c=kind==='civilian'?def:def.cost;
     const portrait=kind==='army'?militaryPortrait(key):kind==='ship'?'<span class="ship-portrait" aria-hidden="true"></span>':`<span class="civilian-portrait" aria-hidden="true" style="--portrait:${({builder:0,engineer:1,explorer:2,merchant:3,spy:4,railBuilder:1})[key]??0}"></span>`;
-    html+=`<article class="recruit-card">${portrait}<div><b>${nameOf(key)}</b><small>${c.cash?'$'+c.cash+' · ':''}${Object.entries(c.goods).map(([g,q])=>q+' '+nameOf(g)).join(', ')}${Object.keys(c.workers).length?' · 1 worker':''}</small>${button('Recruit','recruitUnit',{kind,unit:key})}</div></article>`;
+    html+=`<article class="recruit-card">${portrait}<div><b>${nameOf(key)}</b><small>${c.cash?'$'+c.cash+' · ':''}${Object.entries(c.goods).map(([g,q])=>q+' '+nameOf(g)).join(', ')}${Object.keys(c.workers).length?' · 1 worker':''}</small>${recruitControl(kind,key)}</div></article>`;
    }
   }
   const pending=state.construction.filter(c=>c.owner===state.player);if(pending.length)html+='<h3>Arriving next turn</h3>'+pending.map(c=>`<p>${nameOf(c.type)}</p>`).join('');
@@ -560,6 +571,12 @@ document.addEventListener('click',e=>{if(pointerStartedOnMap&&e.detail>0){pointe
  case 'recruitWorker':issue({type:'recruitWorker',quantity:1});break;
  case 'trainWorker':issue({type:'trainWorker',worker:a.worker});break;
  case 'recruitUnit':issue({type:'recruitUnit',...a});break;
+ case 'recruitCount':{
+  const {count}=recruitedThisTurn(a.kind,a.unit);
+  if(a.value<count){issue({type:'cancelRecruit',kind:a.kind,unit:a.unit});break;}
+  const lacking=recruitShortfall(nation(),a.kind,a.unit);
+  if(lacking.length){showShortfall(`${nameOf(a.unit)} cannot be recruited`,lacking);break;}
+  issue({type:'recruitUnit',kind:a.kind,unit:a.unit});break;}
  case 'knowledgeFlags':toast('Known abroad: '+technologySources(state,nation(),a.tech).map(n=>n.name+(n.spy?' (spy assisting)':'')).join(', '));break;
  case 'toggleProjects':researchProjectsExpanded=!researchProjectsExpanded;renderPanel();break;
  case 'researchLeaf':researchLeaf=a.leaf;renderPanel();document.querySelector('#panel').scrollTop=0;break;

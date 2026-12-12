@@ -552,6 +552,18 @@ improvement to something already present, rather than a wholly missing feature.
     only goods in store (1 iron) while Industry counted this turn's deliveries
     (1 + 2 arriving) and deliveries reach the stockpile before the workshops
     run. Orders now count arriving deliveries too. Test: `production-plan.test.mjs`.
+47. [ ] **Recruit with up and down counts; say what is lacking.** Paddy, 12 December
+    2026: "when we recruit units we should have up and down buttons instead of a
+    recruit button so we can easily select how many we want and reverse our
+    desicion - having to scroll down to see what you have recruited is bad. If we
+    can afford the unit what we are lacking should be displayed in a pop up
+    message". Each Recruitment card shows how many are recruited this turn with
+    − and +; − returns the last one with its goods, cash and worker (new engine
+    order `cancelRecruit`). When + cannot recruit, a pop-up lists every missing
+    requirement: research, cash, goods not reserved by workshop orders, workers,
+    free labour (`game/recruit-shortfall.mjs`). Tests: `recruit-count.test.mjs`;
+    checked in a copy of turn 48, where a second knight reported "Free labour:
+    need 1, have 0".
 
 ## Suggested sequence
 

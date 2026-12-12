@@ -81,6 +81,7 @@ function enlist(n,cost){
  for(const [type,count] of types){const eligible=n.workers.filter(w=>w.type===type&&!selected.includes(w));requireRule(eligible.length>=count,'Not enough '+type+' workers');selected.push(...eligible.slice(0,count));}
  const value=selected.reduce((sum,w)=>sum+(w.fit?WORKERS[w.type].labour:0),0);
  requireRule(productionBudget(n).remaining>=value,'Free the worker from production first');pay(n,cost.goods,cost.cash);n.workers=n.workers.filter(w=>!selected.includes(w));
+ return selected;
 }
 export function createGame({player='england',humanPlayers:humans=null,seed=1500,preferenceSeed=Math.floor(Date.now()/1000)>>>0,simpleFood=false,civilianIdling=false,creditDifficulty=2,resourceDifficulty=2,cashDifficulty=2,agricultureDifficulty=2,technologyDifficulty=2,transportModel='legacy'}={}){
  requireRule(['legacy','ports'].includes(transportModel),'Invalid transport model');
@@ -211,11 +212,21 @@ export function command(state,id,action){
   enlist(n,TRAINING[rank]);s.construction.push({owner:id,kind:'worker',type:action.worker,consumptionCost:{...TRAINING[rank].goods}});
  }else if(action.type==='recruitUnit'){
   const kind=action.kind,key=action.unit;requireRule(['civilian','army','ship'].includes(kind),'Unknown unit category');
+  let refund;
   if(kind==='civilian'){
    requireRule(CIVILIANS[key],'Unknown civilian');requireRule(key!=='merchant'||has(n,'22'),'Merchant Companies required');requireRule(key!=='railBuilder'||has(n,'65'),'Early Steam Engine required');
-   pay(n,CIVILIANS[key].goods,CIVILIANS[key].cash);
-  }else{requireRule(unitAvailable(n,key,kind),'Unit is unavailable or obsolete');enlist(n,(kind==='army'?ARMY:SHIPS)[key].cost);}
-  s.construction.push({owner:id,kind,type:key,consumptionCost:{...(kind==='civilian'?CIVILIANS[key].goods:(kind==='army'?ARMY:SHIPS)[key].cost.goods)}});
+   pay(n,CIVILIANS[key].goods,CIVILIANS[key].cash);refund={cash:CIVILIANS[key].cash??0,workers:[]};
+  }else{requireRule(unitAvailable(n,key,kind),'Unit is unavailable or obsolete');const cost=(kind==='army'?ARMY:SHIPS)[key].cost;refund={cash:cost.cash??0,workers:enlist(n,cost)};}
+  s.construction.push({owner:id,kind,type:key,consumptionCost:{...(kind==='civilian'?CIVILIANS[key].goods:(kind==='army'?ARMY:SHIPS)[key].cost.goods)},refund});
+ }else if(action.type==='cancelRecruit'){
+  // Paddy, 12 December 2026: up and down buttons "so we can easily select how many
+  // we want and reverse our desicion". A unit recruited this turn can be returned:
+  // its goods, cash and worker come back exactly as they were paid.
+  const index=s.construction.findLastIndex(c=>c.owner===id&&c.kind===action.kind&&c.type===action.unit&&c.refund);
+  requireRule(index>=0,'Nothing of that kind was recruited this turn');
+  const [build]=s.construction.splice(index,1);
+  for(const [g,q] of Object.entries(build.consumptionCost??{}))n.stock[g]+=q;
+  n.cash+=build.refund.cash??0;n.workers.push(...(build.refund.workers??[]));
  }else if(action.type==='researchStart'){
   const t=TECHS[action.tech];requireRule(t&&!t.discovery,'Select a research technology');
   requireRule(availableTech(n).some(t=>t.id===action.tech),'Prerequisites are not met');
@@ -495,6 +506,7 @@ export function validateGame(s){
   if(n.materialDebt!==undefined)requireRule(n.materialDebt&&typeof n.materialDebt==='object'&&!Array.isArray(n.materialDebt)&&Object.entries(n.materialDebt).every(([g,q])=>GOODS.includes(g)&&integer(q,0,32767)),'Invalid material debt');
  }
  for(const c of s.construction??[])if(c.consumptionCost!==undefined)requireRule(consumptionMap(c.consumptionCost),'Invalid recruitment consumption');
+ for(const c of s.construction??[])if(c.refund!==undefined)requireRule(c.refund&&integer(c.refund.cash,0,1e9)&&Array.isArray(c.refund.workers)&&c.refund.workers.length<=4&&c.refund.workers.every(w=>w&&typeof w==='object'&&WORKERS[w.type]),'Invalid recruitment refund');
  if(s.peaceOffers!==undefined){
   requireRule(Array.isArray(s.peaceOffers)&&s.peaceOffers.length<=132,'Invalid peace offers');
   const seen=new Set();for(const o of s.peaceOffers){const key=o?.nation+':'+o?.target;requireRule(o&&s.nations[o.nation]&&o.nation!==o.target&&typeof o.target==='string'&&(s.nations[o.target]?true:s.provinces.some(p=>p.old&&p.owner===o.target))&&!seen.has(key),'Invalid peace offer');seen.add(key);}
