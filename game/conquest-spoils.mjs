@@ -6,8 +6,14 @@ import {clearReachedGoal} from './research-goal.mjs';
 // them looks on the large side"; "go 17.5%". The original manual is not available here,
 // so both follow the owner's account of the original.
 export const NATIVE_PRIZE_SHARE=.175,NATIVE_PRIZE_MAX=3500,TECH_CAPTURE_CHANCE=.25;
-// The campaign's own seeded generator (same sequence as engine.mjs rng).
-function roll(s){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296;}
+// Spoils dice: derived from the campaign seed, turn, province and purpose, without
+// advancing the campaign's own sequence (battles and other dice stay as they were).
+function roll(s,salt){
+ let h=(Math.imul(s.seed>>>0,2654435761)^Math.imul((s.turn??0)+1,40503))>>>0;
+ for(const c of String(salt))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+ h=Math.imul(h^(h>>>15),2246822507)>>>0;h=Math.imul(h^(h>>>13),3266489909)>>>0;
+ return ((h^(h>>>16))>>>0)/4294967296;
+}
 // A Great Power taking a New World native capital seizes part of the tribe's treasury:
 // 17.5% of it (to the nearest $50), at most $3,500. Paddy: "Make the rewards scale down
 // as the conqored nations stores run low", so there is no minimum: a poorer tribe pays less.
@@ -44,8 +50,8 @@ export const NEW_WORLD_TECH_CAPTURE_CHANCE=.15,MONEY_CHANCE=.25,GOODS_CHANCE=.25
 export function captureTechnology(s,attacker,defender,province){
  const winner=s.nations[attacker],loser=s.nations[defender];if(!winner||!loser)return null;
  const options=loser.known.filter(id=>!winner.known.includes(id)&&TECHS[id]&&(TECHS[id].requires??[]).every(r=>winner.known.includes(String(r)))).sort((a,b)=>Number(a)-Number(b));
- if(!options.length||roll(s)>=(province.old?TECH_CAPTURE_CHANCE:NEW_WORLD_TECH_CAPTURE_CHANCE))return null;
- const tech=options[Math.floor(roll(s)*options.length)];
+ if(!options.length||roll(s,province.id+'tech')>=(province.old?TECH_CAPTURE_CHANCE:NEW_WORLD_TECH_CAPTURE_CHANCE))return null;
+ const tech=options[Math.floor(roll(s,province.id+'pick')*options.length)];
  winner.known.push(tech);winner.projects=(winner.projects??[]).filter(p=>p.tech!==tech);clearReachedGoal(winner);
  s.reports.push({nation:attacker,kind:'research',tech,completed:true,captured:true,province:province.id,text:TECHS[tech].name+' captured with '+province.name+'.'});
  s.reports.push({nation:defender,kind:'research',tech,lost:true,province:province.id,text:attacker+' learned '+TECHS[tech].name+' on taking '+province.name+'.'});
@@ -57,14 +63,29 @@ export function captureTechnology(s,attacker,defender,province){
 export const FULL_TREASURY=20000;
 export function seizeTreasury(s,attacker,defender,province,capital){
  const winner=s.nations[attacker],loser=s.nations[defender];
- if(!winner||!loser||!province.old||roll(s)>=MONEY_CHANCE)return null;
+ if(!winner||!loser||!province.old||roll(s,province.id+'cash')>=MONEY_CHANCE)return null;
  const [low,high]=capital?[3000,4000]:[800,1200];
  const scale=Math.min(1,Math.max(0,loser.cash)/FULL_TREASURY);
- const cash=Math.round((low+roll(s)*(high-low))*scale/50)*50;
+ const cash=Math.round((low+roll(s,province.id+'amount')*(high-low))*scale/50)*50;
  if(cash<=0)return null;
  loser.cash-=cash;winner.cash+=cash;
  s.reports.push({nation:attacker,kind:'spoils',province:province.id,defender,cash,text:'Taking '+province.name+' seized $'+cash.toLocaleString('en-GB')+' from '+defender+'.'});
  s.reports.push({nation:defender,kind:'spoils',province:province.id,lost:true,cash,text:attacker+' seized $'+cash.toLocaleString('en-GB')+' with '+province.name+'.'});
+ return cash;
+}
+// Paddy: "You get about 2k for old world minor captures and 4k ish for their capital".
+// An Old World minor's province always pays $1,800-2,200, or $3,600-4,400 for its capital,
+// from the minor's treasury, scaled down in proportion below $10,000 (nearest $50).
+export const MINOR_FULL_TREASURY=10000;
+export function seizeMinorTreasury(s,attacker,defender,province,capital){
+ const winner=s.nations[attacker],minor=s.minors?.[defender];
+ if(!winner||!minor||!province.old)return null;
+ const [low,high]=capital?[3600,4400]:[1800,2200];
+ const scale=Math.min(1,Math.max(0,minor.cash??0)/MINOR_FULL_TREASURY);
+ const cash=Math.round((low+roll(s,province.id+'amount')*(high-low))*scale/50)*50;
+ if(cash<=0)return null;
+ minor.cash-=cash;winner.cash+=cash;
+ s.reports.push({nation:attacker,kind:'spoils',province:province.id,defender,cash,text:'Taking '+province.name+' seized $'+cash.toLocaleString('en-GB')+' from '+defender+'.'});
  return cash;
 }
 // Any province from a Great Power: 25% chance of the goods that province produces in a
@@ -72,7 +93,7 @@ export function seizeTreasury(s,attacker,defender,province,capital){
 // loser's warehouse, and never more than a quarter of its stock of that good.
 export function seizeGoods(s,attacker,defender,province){
  const winner=s.nations[attacker],loser=s.nations[defender];
- if(!winner||!loser||roll(s)>=GOODS_CHANCE)return null;
+ if(!winner||!loser||roll(s,province.id+'goods')>=GOODS_CHANCE)return null;
  const goods={};
  for(const t of s.tiles)if(t.province===province.id&&t.resource&&t.level>0&&t.resource in loser.stock)goods[t.resource]=(goods[t.resource]??0)+t.level;
  for(const [g,q] of Object.entries(goods)){const taken=Math.min(q,Math.max(0,Math.floor(loser.stock[g]/4)));if(taken>0){loser.stock[g]-=taken;winner.stock[g]=(winner.stock[g]??0)+taken;goods[g]=taken;}else delete goods[g];}

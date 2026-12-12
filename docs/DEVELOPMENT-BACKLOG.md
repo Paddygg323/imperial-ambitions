@@ -740,12 +740,29 @@ improvement to something already present, rather than a wholly missing feature.
     (still at most $3,500); Great Power money scales in proportion below a $20,000
     treasury (at $5,000, a quarter); seized goods are at most a quarter of the
     loser's stock of each good. Paddy's back pay is unchanged ($2,900 and $2,100).
+    Third follow-up: "You get about 2k for old world minor captures and 4k ish for
+    their capital". An Old World minor's province always pays $1,800–2,200, its
+    capital $3,600–4,400, from the minor's treasury, scaled down below $10,000.
 
 54. [ ] **A research goal empties once reached.** Paddy, 12 December 2026: "MY goal is
     still showing as galleons after I have unlocked it - goal should empty once its
     achieved". The goal now clears when its technology completes or is captured,
     and on load (Paddy's turn 58 goal, Convoying, was already known)
     (`game/research-goal.mjs`; test `conquest-spoils.test.mjs`).
+
+55. [ ] **Attacking costs $100 a regiment, backdated.** Paddy, 12 December 2026: "It
+    should cost $100 per unit that attacks is this implemented currently?" (it was
+    not); "Add the 100 per unit attack and backdate it"; "Actually since you have a
+    confirm screen just have the cost on there". The cost is paid when the attack
+    order is given, refunded if the player cancels it, and an order the nation
+    cannot afford is refused (the AI's attack then simply fails). The confirmation
+    shows "Cost $N ($100 a regiment)". Backdating: saves keep no attack history, so
+    the recorded turns 0–60 were counted (each battle's attacking side, each
+    unopposed occupation's arriving regiments): Portugal 55 regiments, England 13,
+    Holland 12, Spain 10, France 10, Sweden 3. These are charged once when Paddy's
+    campaign next loads (turn 60 save: Portugal $5,514 → $5,014 after $5,000 of
+    native prizes and the $5,500 charge). `game/attack-cost.mjs`; tests in
+    `conquest-spoils.test.mjs`.
 
 ## Suggested sequence
 

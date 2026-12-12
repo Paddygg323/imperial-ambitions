@@ -2,6 +2,7 @@ import {isHuman,humanPlayers} from './human-players.mjs';
 import {markNativeCapitals} from './native-capitals.mjs';
 import {clearReachedGoal} from './research-goal.mjs';
 import {payOverdueNativePrizes} from './conquest-spoils.mjs';
+import {backdateAttackCosts} from './attack-cost.mjs';
 import {planMinorDiplomacy} from './ai-diplomacy.mjs';
 import {aiPurchaseQuantity} from './ai-iron-economy.mjs';
 import {tileLabel} from './location-label.mjs';
@@ -472,7 +473,7 @@ export function loadGame(text){requireRule(typeof text==='string'&&text.length<8
  // Do not invent missing AI planning history or replace existing human arrays.
  if(s.nations[s.player]?.interiorPlanning===undefined)s.nations[s.player].interiorPlanning=initialInteriorPlanning();
  migrateHistoricalRivers(s);initializeTradeRelations(s);repairMinorCapitalLosses(s);
- restoreTribalBattleRules(s);markNativeCapitals(s);payOverdueNativePrizes(s);for(const n of Object.values(s.nations))clearReachedGoal(n);
+ restoreTribalBattleRules(s);markNativeCapitals(s);payOverdueNativePrizes(s);backdateAttackCosts(s);for(const n of Object.values(s.nations))clearReachedGoal(n);
  // Loading must preserve charted knowledge. Observation occurs only when the
  // turn resolves, including for older saves with previously uncharted positions.
  return s;}

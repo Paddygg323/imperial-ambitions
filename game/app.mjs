@@ -60,6 +60,7 @@ import {visible,prospected,neighbourIds} from './world.mjs';
 import {fleetMoves,shipSea,blockadeTarget} from './navy.mjs';
 import {createMap} from './map.mjs';
 import {setAiPolicyOverrides} from './ai-policy.mjs';
+import {ATTACK_COST} from './attack-cost.mjs';
 const $=id=>document.getElementById(id), esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Local playtests only: per-power computer strategies kept in this browser.
 // Overrides stay in memory; they are never saved or sent to multiplayer.
@@ -94,7 +95,9 @@ const attackConfirmation=createAttackConfirmation();
 function requestArmyAttack(units,province){
  planLandAttack(state,state.player,units,province);
  const action={type:'army',units:[...units],job:'attack',province};
- attackConfirmation.request({target:state.provinces.find(p=>p.id===province).name,onCancel:()=>map.select(selected),onConfirm:()=>{
+ const cost=ATTACK_COST*units.length;
+ if(state.nations[state.player].cash<cost)throw Error('Attacking with '+units.length+' regiment'+(units.length===1?'':'s')+' costs $'+cost.toLocaleString('en-GB'));
+ attackConfirmation.request({target:state.provinces.find(p=>p.id===province).name,cost:'Cost $'+cost.toLocaleString('en-GB')+' ($'+ATTACK_COST+' a regiment)',onCancel:()=>map.select(selected),onConfirm:()=>{
   try{issue(action);armyPlanning=false;renderSelection();}catch(error){toast(error.message);}
  }});
 }

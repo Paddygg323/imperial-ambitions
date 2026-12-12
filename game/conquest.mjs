@@ -1,7 +1,7 @@
 import {transferTransportRoots} from './transport-network-state.mjs';
 import {recordConquestWarSupport} from './conquest-war-support.mjs';
 import {atWar} from './diplomacy.mjs';
-import {nativeCapitalPrize,captureTechnology,seizeTreasury,seizeGoods} from './conquest-spoils.mjs';
+import {nativeCapitalPrize,captureTechnology,seizeTreasury,seizeGoods,seizeMinorTreasury} from './conquest-spoils.mjs';
 
 // Manual Terrain Map / Civilian Units p32: civilians cannot defend themselves
 // and are killed when their province is lost to a hostile Great Power.
@@ -30,7 +30,7 @@ export function conquerProvince(s,province,attacker){
  recordConquestWarSupport(s,attacker,defender);
  const prize=capitalLost&&s.minors?.[defender]&&!target.old?nativeCapitalPrize(s,attacker,defender,target):null;
  const capturedTech=s.nations[defender]?captureTechnology(s,attacker,defender,target):null;
- const seizedCash=s.nations[defender]?seizeTreasury(s,attacker,defender,target,capitalLost):null;
+ const seizedCash=s.nations[defender]?seizeTreasury(s,attacker,defender,target,capitalLost):s.minors?.[defender]&&target.old?seizeMinorTreasury(s,attacker,defender,target,capitalLost):null;
  const seizedGoods=s.nations[defender]?seizeGoods(s,attacker,defender,target):null;
  if(capitalLost){
   const n=defeated;n.alive=false;if(s.nations[defender]){n.projects=[];n.goal=null;}

@@ -124,3 +124,42 @@ test('New World provinces capture a technology about 15% of the time',async()=>{
  }
  assert.ok(hits>trials*.09&&hits<trials*.21,'hits '+hits);
 });
+
+test('an attack costs $100 a regiment, refunded on cancel, refused if unaffordable',async()=>{
+ // Paddy, 12 December 2026: "It should cost $100 per unit that attacks".
+ const {orderArmy}=await import('../army.mjs');
+ const s=createGame({player:'portugal'});
+ const target=s.provinces.find(p=>!p.old&&s.minors?.[p.owner]);
+ const source=s.provinces.find(p=>p.owner==='portugal');
+ const units=s.armies.filter(u=>u.owner==='portugal').slice(0,2);
+ for(const u of units){u.province=source.id;u.order=null;}
+ const {provinceAdjacency}=await import('../world.mjs');
+ // Pretend the colony borders the target so the attack is legal.
+ const adj=provinceAdjacency(s);if(!adj[source.id]?.has(target.id)){const near=s.provinces.find(p=>adj[p.id]?.has(target.id));near.owner='portugal';for(const t of s.tiles)if(t.province===near.id)t.owner='portugal';for(const u of units)u.province=near.id;}
+ s.nations.portugal.cash=1000;
+ orderArmy(s,'portugal',{units:units.map(u=>u.id),job:'attack',province:target.id});
+ assert.equal(s.nations.portugal.cash,800);
+ orderArmy(s,'portugal',{units:units.map(u=>u.id),job:'cancel'});
+ assert.equal(s.nations.portugal.cash,1000);
+ s.nations.portugal.cash=150;
+ assert.throws(()=>orderArmy(s,'portugal',{units:units.map(u=>u.id),job:'attack',province:target.id}),/costs \$200/);
+ assert.equal(s.nations.portugal.cash,150);
+});
+
+test('Old World minor provinces pay about $2,000, $4,000 for a capital',async()=>{
+ const {seizeMinorTreasury}=await import('../conquest-spoils.mjs');
+ const s=createGame(),minor=Object.keys(s.minors).find(k=>s.provinces.some(p=>p.old&&p.owner===k)),p=s.provinces.find(p=>p.old&&p.owner===minor);
+ s.minors[minor].cash=15000;
+ const a=seizeMinorTreasury(s,'spain',minor,p,false);assert.ok(a>=1800&&a<=2200,String(a));
+ const b=seizeMinorTreasury(s,'spain',minor,p,true);assert.ok(b>=3600&&b<=4400,String(b));
+ s.minors[minor].cash=5000;
+ const c=seizeMinorTreasury(s,'spain',minor,p,false);assert.ok(c>=900&&c<=1100,'half at $5,000: '+c);
+});
+
+test('attack costs are backdated once, only for the recorded campaign',async()=>{
+ const {backdateAttackCosts}=await import('../attack-cost.mjs');
+ const s=createGame();const cash=s.nations.portugal.cash;
+ backdateAttackCosts(s);assert.equal(s.nations.portugal.cash,cash,'other campaigns are not charged');
+ const t=createGame();t.preferenceSeed=1796942188;t.turn=60;const c=t.nations.portugal.cash;delete t.attackCostBackdated;
+ backdateAttackCosts(t);backdateAttackCosts(t);assert.equal(t.nations.portugal.cash,c-5500);
+});
