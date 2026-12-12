@@ -57,3 +57,38 @@ export function drawCivilianWork(ctx,type,x,y,phase,scale){
  }
  ctx.restore();
 }
+// Paddy, 11 December 2026: "ports need a better design". A port was a blue anchor
+// character. It is now a timber quay reaching from the town towards the sea exit
+// ships use, with mooring posts and a cargo crane, beside where docked ships are drawn. Far out, where a
+// quay would be a speck, a small anchor badge marks the port instead.
+export function drawPort(ctx,x,y,scale,angle){
+ ctx.save();ctx.translate(x,y);
+ if(scale<30){
+  const r=Math.max(4,scale*.2),bx=Math.cos(angle)*scale*.32,by=Math.sin(angle)*scale*.32;
+  ctx.translate(bx,by);ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle='#efe3c4';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#6b5530';ctx.stroke();
+  ctx.strokeStyle='#2f3e48';ctx.lineWidth=Math.max(1,r*.18);ctx.lineCap='round';ctx.beginPath();
+  ctx.moveTo(0,-r*.55);ctx.lineTo(0,r*.55);ctx.moveTo(-r*.35,-r*.25);ctx.lineTo(r*.35,-r*.25);ctx.moveTo(-r*.5,r*.15);ctx.quadraticCurveTo(0,r*.85,r*.5,r*.15);ctx.stroke();
+  ctx.restore();return;
+ }
+ ctx.rotate(angle);
+ // Docked fleets are drawn on the anchorage itself, so the quay runs beside it.
+ const u=scale/100,start=30*u,end=84*u,half=6*u;ctx.translate(0,-30*u);
+ // Shadow on the water, then the deck and its T-head.
+ ctx.fillStyle='#14303d55';ctx.fillRect(start+2*u,-half+3*u,end-start,half*2);ctx.fillRect(end-8*u+2*u,-16*u+3*u,10*u,32*u);
+ ctx.fillStyle='#9a6a3c';ctx.strokeStyle='#4b301b';ctx.lineWidth=Math.max(1,1.2*u);
+ ctx.fillRect(start,-half,end-start,half*2);ctx.strokeRect(start,-half,end-start,half*2);
+ ctx.fillRect(end-8*u,-16*u,10*u,32*u);ctx.strokeRect(end-8*u,-16*u,10*u,32*u);
+ ctx.strokeStyle='#6d4727';ctx.lineWidth=Math.max(.6,.7*u);ctx.beginPath();
+ for(let p=start+4*u;p<end-8*u;p+=4.5*u){ctx.moveTo(p,-half);ctx.lineTo(p,half);}
+ for(let p=-16*u+4*u;p<16*u;p+=4.5*u){ctx.moveTo(end-8*u,p);ctx.lineTo(end+2*u,p);}
+ ctx.stroke();
+ // Mooring posts.
+ ctx.fillStyle='#3b2615';
+ for(const [px,py] of [[start+12*u,-half],[start+12*u,half],[end-3*u,-16*u],[end-3*u,16*u],[end+2*u,0]]){ctx.beginPath();ctx.arc(px,py,1.9*u,0,Math.PI*2);ctx.fill();}
+ // Cargo crane at the landward end: post, jib and a hanging bale.
+ const cx=start+5*u;
+ ctx.strokeStyle='#3b2615';ctx.lineWidth=Math.max(1,2*u);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx,-half-1*u);ctx.lineTo(cx,-half-20*u);ctx.lineTo(cx+15*u,-half-16*u);ctx.stroke();
+ ctx.lineWidth=Math.max(.5,.7*u);ctx.beginPath();ctx.moveTo(cx+15*u,-half-16*u);ctx.lineTo(cx+15*u,-half-8*u);ctx.stroke();
+ ctx.fillStyle='#c9a86a';ctx.strokeStyle='#5b4425';ctx.fillRect(cx+12.5*u,-half-8*u,5*u,4*u);ctx.strokeRect(cx+12.5*u,-half-8*u,5*u,4*u);
+ ctx.restore();
+}

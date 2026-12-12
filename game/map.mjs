@@ -15,7 +15,8 @@ import {MILITARY_ATLAS,drawMilitarySprite} from './military-art.mjs';
 import {SHIP_ATLAS,drawShipSprite,fleetPortraitShip,shipSpriteLayout,shipSpriteHit} from './ship-art.mjs';
 import {seaKnowledge} from './sea-knowledge.mjs';
 import {drawCultivation,drawDevelopment} from './development-art.mjs';
-import {fleetAnchor,fleetDisplayLocation,seaName,drawTent} from './map-markers.mjs';
+import {fleetAnchor,fleetDisplayLocation,seaName,drawTent,drawPort} from './map-markers.mjs';
+import {portExit} from './river-routes.mjs';
 import {terrainPixels} from './terrain-blend.mjs';
 import {TERRAIN_RESOURCE} from './rules.mjs';
 import {riverDirections,riverNeighbor} from './river-routes.mjs';
@@ -150,7 +151,7 @@ export function createMap(canvas,getState,onSelect,{planningCivilian=()=>false,s
     // Label only known deposits; never reveal an unprospected mineral.
     const mineralName=({iron:'Iron',copper:'Copper',tin:'Tin',coal:'Coal',gold:'Gold',silver:'Silver',gems:'Gems',diamonds:'Diamonds'})[resource];
     if(mineralName&&scale>=35){ctx.save();ctx.font='600 11px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#f2e7cbd9';ctx.fillStyle='#273b3b';ctx.strokeText(mineralName,x+scale*.12,y+scale*.36);ctx.fillText(mineralName,x+scale*.12,y+scale*.36);ctx.restore();}
-    if(t.port){ctx.fillStyle='#234e6a';ctx.font='16px Georgia';ctx.fillText('⚓\uFE0E',x+scale*.28,y-scale*.25);}
+    if(t.port){const exit=portExit(s,t,{index:ix}),[ex,ey]=(exit?.id??'').split(',').map(Number),to=exit&&Number.isFinite(ex)?screen({x:ex,y:ey}):null;drawPort(ctx,x,y,scale,to?Math.atan2(to.y-y,to.x-x):Math.PI/4);}
     if(t.purchasedBy&&s.nations[t.purchasedBy]){const fx=x+scale*.25,fy=y+2;ctx.strokeStyle='#352f24';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx,fy+13);ctx.stroke();ctx.fillStyle=s.nations[t.purchasedBy].color;ctx.fillRect(fx,fy,9,6);ctx.strokeRect(fx,fy,9,6);}
    }
    if(scale<20&&s.provinces.some(p=>p.town===t.id&&s.nations[p.owner]?.capital===t.id)){ctx.fillStyle=s.nations[t.owner]?.color??'#dfd1ac';ctx.strokeStyle='#35443b';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,scale<10?2:3,0,Math.PI*2);ctx.fill();ctx.stroke();}
