@@ -1,5 +1,4 @@
 import {isHuman} from './human-players.mjs';
-import {cargoCapable} from './ai-ship-roles.mjs';
 import {invasionObjective} from './ai-invasion.mjs';
 import {oldWorldWar} from './ai-campaign.mjs';
 // Travel to the charted edge, then let end-of-turn observation reveal neighbours.
@@ -18,11 +17,11 @@ export function explorationOrder(s,id,hint=newWorldHint(s,id)){
  // tribal coast. Keep one scout on the conquest route while it is uncharted.
  const redirect=scouting&&hint.purpose==='conquest'&&landing&&!landing.old&&landing.id!==hint.province&&!oldWorldWar(s,id);
  const staging=u=>landing&&s.seas.zones.find(z=>z.id===u.location)?.coast.some(tid=>s.tiles.some(t=>t.id===tid&&t.province===landing.id));
- const idle=s.ships.filter(u=>u.owner===id&&cargoCapable(u.type)&&u.hp>=SHIPS[u.type].hull*.75&&
+ const idle=s.ships.filter(u=>u.owner===id&&SHIPS[u.type].category>=2&&u.hp>=SHIPS[u.type].hull*.75&&
   (!u.order&&!staging(u)||redirect&&u.order?.job==='sail'&&!u.location?.startsWith('port:')&&u.location!=='home'));
  let ship=idle.filter(u=>u.location!=='home'&&!u.location?.startsWith('port:')).sort((a,b)=>a.id.localeCompare(b.id))[0];
  if(!ship){const free=transport(s,id).cargoFree;
-  ship=idle.filter(u=>u.location==='home'&&cargoCapable(u.type)&&free-u.cargo>=3).sort((a,b)=>SHIPS[b.type].move-SHIPS[a.type].move||a.cargo-b.cargo||a.id.localeCompare(b.id))[0];
+  ship=idle.filter(u=>u.location==='home'&&SHIPS[u.type].category>=2&&free-u.cargo>=3).sort((a,b)=>SHIPS[b.type].move-SHIPS[a.type].move||a.cargo-b.cargo||a.id.localeCompare(b.id))[0];
  }
  if(!ship)return null;
  const start=shipSea(s,ship),zones=new Map(s.seas.zones.map(z=>[z.id,z]));if(!zones.has(start))return null;

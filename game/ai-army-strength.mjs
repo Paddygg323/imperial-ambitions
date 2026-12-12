@@ -21,10 +21,17 @@ import {strategicRegimentRating} from './strategic-strength.mjs';
 // range while staying out of a pikeman's reach, then fire). Under the battle AI 2 guards
 // lose to 10 pikemen; kiting, they win attacking and defending, and one guard beats 7
 // pikemen both ways (60-80% health left) and loses to 8: guard 7.5. Range 6 against a
-// pikeman's reach of 4 is what makes this work. Field artillery is expected nearer 10
-// once measured the same way (owner, same day); not yet changed.
+// pikeman's reach of 4 is what makes this work. Field artillery: see below.
+// Late-game units (Paddy, same day: "Now test guards against field artillary and other
+// late game units"; scripts/simulate-guard-matchups.mjs): the most of each type that 2
+// and then 4 guards beat, attacking and defending, guards steered by kiting or the battle
+// AI (better of the two), the other side by the battle AI. Weight is the middle of the
+// range both runs agree on, with guard = 7.5: field and heavy artillery 12.5, siege gun
+// 15, light artillery 7.5, rifle infantry and sharpshooter 6.75, grenadier 5, regular
+// 4.65, horse artillery 4, skirmisher 3.75; late cavalry (hussar 3.55, scout, cuirassier
+// and carbine cavalry 4.65) carries the same 25% speed premium as other cavalry.
 // The general was not simulated: one levy.
-export const REGIMENT_WEIGHTS=Object.freeze({"levy":0.56,"caliverman":1.5,"skirmisher":1.28,"sharpshooter":2.06,"pikeman":1,"halberdier":1.39,"regular":1.39,"rifleInfantry":2.22,"arquebusier":1,"musketeer":1.78,"grenadier":1.83,"guard":7.5,"bowman":0.89,"general":0.56,"squire":0.97,"cossack":1.25,"hussar":1.81,"scout":2.15,"knight":1.67,"lancer":1.74,"harquebusier":1.46,"cuirassier":1.94,"carbineCavalry":2.15,"horseArtillery":1.89,"lightArtillery":2.06,"fieldArtillery":2.67,"culverin":1.89,"royalArtillery":2.44,"heavyArtillery":2.83,"siegeGun":3.39});
+export const REGIMENT_WEIGHTS=Object.freeze({"levy":0.56,"caliverman":1.5,"skirmisher":3.75,"sharpshooter":6.75,"pikeman":1,"halberdier":1.39,"regular":4.65,"rifleInfantry":6.75,"arquebusier":1,"musketeer":1.78,"grenadier":5,"guard":7.5,"bowman":0.89,"general":0.56,"squire":0.97,"cossack":1.25,"hussar":4.44,"scout":5.81,"knight":1.67,"lancer":1.74,"harquebusier":1.46,"cuirassier":5.81,"carbineCavalry":5.81,"horseArtillery":4,"lightArtillery":7.5,"fieldArtillery":12.5,"culverin":1.89,"royalArtillery":2.44,"heavyArtillery":12.5,"siegeGun":15});
 // A type added later without a measurement uses the original's strategic rating, rescaled.
 export function regimentWeight(type){return REGIMENT_WEIGHTS[type]??strategicRegimentRating(type)/5.4;}
 // Army rankings are public in the original, so every regiment counts, scaled by health.

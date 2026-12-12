@@ -10,8 +10,12 @@ export function merchantTarget(s,id){
  const capacity=transport(s,id).cargoFree;
  const used=(s.reports??[]).filter(r=>r.kind==='trade'&&r.nation===id&&(s.nations[r.buyer]?r.buyer:r.seller)===id).reduce((q,r)=>q+r.quantity,0);
  const invasion=invasionObjective(s,id),shortfall=invasion&&s.ships.filter(u=>u.owner===id&&u.hp>0).reduce((q,u)=>q+u.cargo,0)-transport(s,id).cargoUsed<invasionHolds(invasion,s,id)+3;
- if(!shortfall&&!explorationFleetNeeded(s,id)&&homeCargo(s,id)>0&&(capacity<=0||used<capacity))return null;
- return Object.entries(SHIPS).filter(([key,d])=>cargoCapable(key)&&d.cargo>0&&unitAvailable(n,key,'ship')).sort((a,b)=>merchantShipValue(b[0])-merchantShipValue(a[0])||a[1].cost.goods.lumber-b[1].cost.goods.lumber)[0]?.[0]??null;
+ const exploring=explorationFleetNeeded(s,id),trading=shortfall||homeCargo(s,id)<=0||capacity>0&&used>=capacity;
+ if(!trading&&!exploring)return null;
+ const available=Object.entries(SHIPS).filter(([key,d])=>d.cargo>0&&unitAvailable(n,key,'ship'));
+ // Only exploration wanted: the fastest merchant ship (galleons are too slow to explore).
+ if(!trading)return available.filter(([key])=>SHIPS[key].category>=2).sort((a,b)=>b[1].move-a[1].move||b[1].cargo-a[1].cargo||a[1].cost.goods.lumber-b[1].cost.goods.lumber)[0]?.[0]??null;
+ return available.filter(([key])=>cargoCapable(key)).sort((a,b)=>merchantShipValue(b[0])-merchantShipValue(a[0])||a[1].cost.goods.lumber-b[1].cost.goods.lumber)[0]?.[0]??null;
 }
 export function merchantReserve(s,id){
  const key=merchantTarget(s,id);if(!key)return {};

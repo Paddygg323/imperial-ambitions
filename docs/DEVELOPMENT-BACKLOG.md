@@ -548,7 +548,18 @@ improvement to something already present, rather than a wholly missing feature.
     out of a pikeman's reach, then fire. Under the battle AI 2 guards lose to 10
     pikemen attacking and defending; kiting, they win both. One kiting guard beats 7
     pikemen both ways (60–80% health left) and loses to 8: guard = 7.5 pikemen.
-    Field artillery (2.67) is still to be measured the same way.
+    Fourth follow-up: "Now test guards against field artillary and other late game
+    units" (`scripts/simulate-guard-matchups.mjs`): the most of each type that 2,
+    then 4, guards beat attacking and defending, guards steered by kiting or the
+    battle AI (better of the two), the other side by the battle AI. 4 guards beat 2
+    field artillery, 2 heavy artillery, 1 siege gun, 3 light artillery, 4 rifle
+    infantry or sharpshooters, 5 grenadiers, 6 regulars, scouts, cuirassiers or
+    carbine cavalry, 7 horse artillery or skirmishers, 8 hussars. Weights (pikemen):
+    field and heavy artillery 12.5, siege gun 15, light artillery 7.5, rifle
+    infantry and sharpshooter 6.75, grenadier 5, regular 4.65, horse artillery 4,
+    skirmisher 3.75; late cavalry with the 25% speed premium: hussar 4.44, scout,
+    cuirassier and carbine cavalry 5.81. The other side was not steered by hand, so
+    long-range guns may still be undervalued.
 42. [ ] **One "No orders this turn" in each menu mode.** Paddy, 11 December 2026:
     "with the menus minimised my army has 0 no orders this turn buttons - with the
     menus enlarged there are 2 ... it should be 1 and 1". The army panel's "Done
@@ -689,6 +700,12 @@ improvement to something already present, rather than a wholly missing feature.
     fluyte 7, carrack 5) and its exploration and supply fleets may use galleons
     (`game/ai-ship-roles.mjs`). A galleon counts as naval strength and adds 6 holds
     while at home without orders. Test: `ai-merchants.test.mjs`.
+    Follow-up, same day: "Galleons are not great for exploring due to their speed
+    but they are great for using as your home fleet that will trade and protect
+    your port". Exploration again uses only merchant classes; when a ship is
+    wanted only for exploring, the AI builds the fastest merchant ship, and
+    galleons are built for trade and supply, staying in the home fleet. Test:
+    `ai-merchants.test.mjs`.
 
 ## Suggested sequence
 

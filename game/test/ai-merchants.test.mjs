@@ -58,3 +58,15 @@ test('once Galleons are discovered the AI builds galleons as its merchant ships'
  const next=planMerchants(s,'france',command);
  assert.equal(next.construction.find(c=>c.owner==='france'&&c.kind==='ship')?.type,'galleon');
 });
+test('a ship wanted only for exploring is a fast merchant ship, not a galleon',async()=>{
+ // Paddy, 12 December 2026: "Galleons are not great for exploring due to their speed but
+ // they are great for using as your home fleet that will trade and protect your port".
+ const {TECHS}=await import('../rules.mjs');const {explorationFleetNeeded}=await import('../ai-exploration-fleet.mjs');
+ const unlock=Object.values(TECHS).find(t=>t.effects.some(e=>e.kind==='unit'&&e.unit==='galleon'));
+ const s=fixture(),n=s.nations.france;n.known.push(unlock.id);s.reports=[];
+ n.workers=Array.from({length:12},(_,i)=>({id:'explore-worker'+i,type:'peasant',fit:true,diet:i%2?'meat':'grain'}));
+ s.ships=s.ships.filter(u=>u.owner!=='france').concat({id:'home-galleon',owner:'france',type:'galleon',cargo:SHIPS.galleon.cargo,location:'home',hp:SHIPS.galleon.hull,order:null});
+ assert.equal(explorationFleetNeeded(s,'france'),true,'a galleon does not count as an explorer');
+ const key=merchantTarget(s,'france');
+ assert.ok(key&&key!=='galleon'&&SHIPS[key].category>=2,'got '+key);
+});
