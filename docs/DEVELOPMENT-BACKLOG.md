@@ -724,6 +724,22 @@ improvement to something already present, rather than a wholly missing feature.
     (Cherokee); Holland $1,550 for Gazit (Sioux). Native treasuries grow by about
     $200 a turn and dip only when a tribe buys goods; an eliminated tribe's stays
     frozen. `game/conquest-spoils.mjs`; test `conquest-spoils.test.mjs`.
+    Follow-up: "sometimes when taking a province from a major power you get some
+    tiny amount of resources or money. lets have 15% of tech for new world province
+    25% on old world. When taking a province you have 25% of taking some money when
+    its an old world province - around 1k for a normal province and 3-4k for a
+    capital. 25% of taking resources local to that province including grain meat
+    etc". From a Great Power: technology 25% (Old World) or 15% (New World); in the
+    Old World a 25% chance of $800–1,200, or $3,000–4,000 for the capital, from the
+    loser's treasury; anywhere a 25% chance of one turn of the province's own
+    output (each resource at its level, e.g. Madrid 6 grain, 4 meat, 1 horse, 1
+    wool) from the loser's warehouse. Never more than the loser holds; both sides
+    get a report. Tests cover each rate over 400 seeded trials.
+    Second follow-up: "Make the rewards scale down as the conqored nations stores run
+    low". A native capital's prize is 17.5% of the treasury with no $1,000 minimum
+    (still at most $3,500); Great Power money scales in proportion below a $20,000
+    treasury (at $5,000, a quarter); seized goods are at most a quarter of the
+    loser's stock of each good. Paddy's back pay is unchanged ($2,900 and $2,100).
 
 54. [ ] **A research goal empties once reached.** Paddy, 12 December 2026: "MY goal is
     still showing as galleons after I have unlocked it - goal should empty once its

@@ -8,8 +8,8 @@ function nativeCapital(s){
  assert.ok(p,'a native capital exists');return p;
 }
 
-test('taking a native capital wins 17.5% of the tribe treasury, between $1,000 and $3,500',()=>{
- for(const [held,expected] of [[14000,2450],[4000,1000],[30000,3500],[600,600]]){
+test('taking a native capital wins 17.5% of the tribe treasury, at most $3,500',()=>{
+ for(const [held,expected] of [[14000,2450],[4000,700],[30000,3500],[600,100]]){
   const s=createGame(),p=nativeCapital(s),tribe=s.minors[p.owner],before=s.nations.spain.cash;
   tribe.cash=held;
   const result=conquerProvince(s,p.id,'spain');
@@ -75,4 +75,52 @@ test('native capitals taken before prizes existed are paid once on load',()=>{
  const before=s.nations.portugal.cash,loaded=loadGame(saveGame(s));
  assert.equal(loaded.nations.portugal.cash,before+2100);
  assert.equal(loadGame(saveGame(loaded)).nations.portugal.cash,before+2100,'paid only once');
+});
+
+test('Old World provinces yield money a quarter of the time: about $1,000, $3,000-4,000 for a capital',async()=>{
+ // Paddy, 12 December 2026: "25% of taking some money when its an old world province -
+ // around 1k for a normal province and 3-4k for a capital".
+ const {seizeTreasury}=await import('../conquest-spoils.mjs');
+ let hits=0;const trials=400;
+ for(let i=1;i<=trials;i++){
+  const s=createGame();s.seed=Math.imul(i,2654435761)>>>0;s.nations.france.cash=50000;
+  const p=s.provinces.find(p=>p.old&&p.owner==='france'&&!p.capital);
+  const cash=seizeTreasury(s,'spain','france',p,i%2===0);
+  if(cash){hits++;assert.ok(i%2===0?cash>=3000&&cash<=4000:cash>=800&&cash<=1200,String(cash));assert.equal(s.nations.france.cash,50000-cash);}
+ }
+ // Scales down as the treasury runs low: at $5,000, a quarter.
+ for(let i=1;i<=60;i++){
+  const s=createGame();s.seed=Math.imul(i,2654435761)>>>0;s.nations.france.cash=5000;
+  const cash=seizeTreasury(s,'spain','france',s.provinces.find(p=>p.old&&p.owner==='france'),true);
+  if(cash)assert.ok(cash>=750&&cash<=1000,'scaled '+cash);
+ }
+ assert.ok(hits>trials*.18&&hits<trials*.32,'hits '+hits);
+ const s=createGame(),colony=s.provinces.find(p=>!p.old);s.nations.france.cash=50000;
+ for(let i=0;i<50;i++)assert.equal(seizeTreasury(s,'spain','france',colony,false),null,'never in the New World');
+});
+
+test('any Great Power province yields its local goods a quarter of the time',async()=>{
+ const {seizeGoods}=await import('../conquest-spoils.mjs');
+ let hits=0;const trials=400;
+ for(let i=1;i<=trials;i++){
+  const s=createGame();s.seed=Math.imul(i,2654435761)>>>0;
+  const p=s.provinces.find(p=>p.old&&p.owner==='france'&&s.tiles.some(t=>t.province===p.id&&t.resource==='grain'&&t.level>0));
+  for(const g of Object.keys(s.nations.france.stock))s.nations.france.stock[g]=100;
+  const grain=s.tiles.filter(t=>t.province===p.id&&t.resource==='grain').reduce((a,t)=>a+(t.level??0),0),before=s.nations.spain.stock.grain;
+  const goods=seizeGoods(s,'spain','france',p);
+  if(goods){hits++;assert.equal(goods.grain,Math.min(grain,25));assert.equal(s.nations.spain.stock.grain,before+goods.grain);assert.equal(s.nations.france.stock.grain,100-goods.grain);}
+ }
+ assert.ok(hits>trials*.18&&hits<trials*.32,'hits '+hits);
+});
+
+test('New World provinces capture a technology about 15% of the time',async()=>{
+ const {captureTechnology}=await import('../conquest-spoils.mjs');
+ let hits=0;const trials=400;
+ for(let i=1;i<=trials;i++){
+  const s=createGame();s.seed=Math.imul(i,2654435761)>>>0;const w=s.nations.spain;
+  const tech=Object.values(TECHS).find(t=>!w.known.includes(t.id)&&(t.requires??[]).every(r=>w.known.includes(String(r))));
+  if(!s.nations.france.known.includes(tech.id))s.nations.france.known.push(tech.id);
+  if(captureTechnology(s,'spain','france',s.provinces.find(p=>!p.old)))hits++;
+ }
+ assert.ok(hits>trials*.09&&hits<trials*.21,'hits '+hits);
 });

@@ -1,7 +1,7 @@
 import {transferTransportRoots} from './transport-network-state.mjs';
 import {recordConquestWarSupport} from './conquest-war-support.mjs';
 import {atWar} from './diplomacy.mjs';
-import {nativeCapitalPrize,captureTechnology} from './conquest-spoils.mjs';
+import {nativeCapitalPrize,captureTechnology,seizeTreasury,seizeGoods} from './conquest-spoils.mjs';
 
 // Manual Terrain Map / Civilian Units p32: civilians cannot defend themselves
 // and are killed when their province is lost to a hostile Great Power.
@@ -30,6 +30,8 @@ export function conquerProvince(s,province,attacker){
  recordConquestWarSupport(s,attacker,defender);
  const prize=capitalLost&&s.minors?.[defender]&&!target.old?nativeCapitalPrize(s,attacker,defender,target):null;
  const capturedTech=s.nations[defender]?captureTechnology(s,attacker,defender,target):null;
+ const seizedCash=s.nations[defender]?seizeTreasury(s,attacker,defender,target,capitalLost):null;
+ const seizedGoods=s.nations[defender]?seizeGoods(s,attacker,defender,target):null;
  if(capitalLost){
   const n=defeated;n.alive=false;if(s.nations[defender]){n.projects=[];n.goal=null;}
   if(s.minors?.[defender])clearMinorMarket(n);
@@ -44,7 +46,7 @@ export function conquerProvince(s,province,attacker){
    text:`${defender} has been eliminated after losing its capital. Its remaining ${abandoned.length} provinces are in anarchy.`});
   if(!s.humanPlayers&&s.player===defender)s.outcome={status:'defeat',reason:'capitalLost',nation:defender,attacker,province,turn:s.turn};
  }
- return {province,attacker,defender,civilianLosses:losses.map(u=>u.id),prize,capturedTech};
+ return {province,attacker,defender,civilianLosses:losses.map(u=>u.id),prize,capturedTech,seizedCash,seizedGoods};
 }
 
 // Manual Conquests/Capital Cities: minor and tribal capitals obey the same
