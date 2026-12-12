@@ -775,6 +775,15 @@ improvement to something already present, rather than a wholly missing feature.
     Checked in the browser on Paddy's turn 60 save around Bronco and Tappan; awaiting
     Paddy's review.
 
+57. [ ] **New World expansion costs relations with smaller powers.** Paddy, 12
+    December 2026: "Does new world expansion come with diplomatic penalties in the old
+    world" (it did not: only trade, war declarations, broken alliances and peace moved
+    relations); "New world expansion should have small diplomacy penalities maybe 2
+    per land taken. for any power you have more land than". Each New World province
+    a Great Power takes costs 2 points of relations, both ways, with every living
+    Great Power that then holds fewer provinces; never below the peacetime floor of
+    50 (`game/new-world-envy.mjs`; test `conquest-spoils.test.mjs`).
+
 ## Suggested sequence
 
 First address accidental movement and zoom responsiveness (5, 6); ocean discovery

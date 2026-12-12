@@ -1,6 +1,7 @@
 import {transferTransportRoots} from './transport-network-state.mjs';
 import {recordConquestWarSupport} from './conquest-war-support.mjs';
 import {atWar} from './diplomacy.mjs';
+import {recordNewWorldEnvy} from './new-world-envy.mjs';
 import {nativeCapitalPrize,captureTechnology,seizeTreasury,seizeGoods,seizeMinorTreasury} from './conquest-spoils.mjs';
 
 // Manual Terrain Map / Civilian Units p32: civilians cannot defend themselves
@@ -28,6 +29,7 @@ export function conquerProvince(s,province,attacker){
    text:`${units.length} ${owner} civilian unit(s) killed when ${target.name} fell to ${attacker}.`});
  }
  recordConquestWarSupport(s,attacker,defender);
+ recordNewWorldEnvy(s,attacker,target);
  const prize=capitalLost&&s.minors?.[defender]&&!target.old?nativeCapitalPrize(s,attacker,defender,target):null;
  const capturedTech=s.nations[defender]?captureTechnology(s,attacker,defender,target):null;
  const seizedCash=s.nations[defender]?seizeTreasury(s,attacker,defender,target,capitalLost):s.minors?.[defender]&&target.old?seizeMinorTreasury(s,attacker,defender,target,capitalLost):null;

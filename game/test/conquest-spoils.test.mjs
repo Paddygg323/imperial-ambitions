@@ -163,3 +163,20 @@ test('attack costs are backdated once, only for the recorded campaign',async()=>
  const t=createGame();t.preferenceSeed=1796942188;t.turn=60;const c=t.nations.portugal.cash;delete t.attackCostBackdated;
  backdateAttackCosts(t);backdateAttackCosts(t);assert.equal(t.nations.portugal.cash,c-5500);
 });
+
+test('taking New World land costs 2 relations with each smaller Great Power',()=>{
+ // Paddy, 12 December 2026: "maybe 2 per land taken. for any power you have more land than".
+ const s=createGame(),p=s.provinces.find(p=>!p.old&&s.minors?.[p.owner]);
+ const land=id=>s.provinces.filter(q=>q.owner===id).length;
+ for(const id of Object.keys(s.nations))if(id!=='spain'){s.relations[id].spain=90;s.relations.spain[id]=90;}
+ s.relations.france.spain=51;s.relations.spain.france=51;
+ conquerProvince(s,p.id,'spain');
+ for(const id of Object.keys(s.nations)){
+  if(id==='spain')continue;
+  const expected=land(id)<land('spain')?(id==='france'?50:88):(id==='france'?51:90);
+  assert.equal(s.relations[id].spain,expected,id);assert.equal(s.relations.spain[id],expected,id);
+ }
+ const t=createGame(),q=t.provinces.find(q=>q.old&&q.owner==='france'&&!q.capital),before=JSON.stringify(t.relations.england);
+ conquerProvince(t,q.id,'spain');
+ assert.equal(JSON.stringify(t.relations.england),before,'Old World conquest has no such penalty');
+});
