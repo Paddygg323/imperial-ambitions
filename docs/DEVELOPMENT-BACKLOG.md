@@ -538,7 +538,24 @@ improvement to something already present, rather than a wholly missing feature.
     timber quay with a T-head, mooring posts and a cargo crane, pointing from the
     town towards the anchorage ships use (`drawPort` in `game/map-markers.mjs`),
     running beside the anchorage so a docked fleet does not hide it; far out it
-    is a small anchor badge. Visual only.
+    is a small anchor badge. Visual only. Follow-up, 12 December 2026: "Ports don't
+    look good enough still": the drawn quays floated off the coast as thin lines
+    beside painted art. With Paddy's approval a painted harbour (stone quay,
+    treadwheel crane, warehouses, timber jetty) was generated with ElevenLabs
+    (Seedream 5.5, transparent background, about $0.02), cropped and scaled to
+    720 x 403 (`game/assets/harbour.png`); it sits on the town's sea side,
+    mirrored so the jetty faces the water. Checked on Lisbon and two New World
+    ports in a copy of turn 48. Codex, which painted the earlier art, could not
+    run through its bridge (the app had updated; its old path remained).
+    Second follow-up, same day: "it looks a little bit glued onto the map ... drag
+    it a little bit into the sea ... a tiny bit more basic ... not matching the tone
+    of the rest of the map ... get Codex to look at the other sprites ... slightly
+    smaller, but nowhere near as small as the previous version". Codex (run
+    directly, given towns-forts.png, ships.png and the old harbour) repainted
+    `harbour.png` (720 x 451): one warehouse, a wooden crane, crates, a short
+    jetty on a stone quay with a rocky shoreline base. It is drawn about 20%
+    smaller, over the water at the coast rather than on the town tile, so towns
+    and resources stay clear. Checked on two New World ports in a copy of turn 48.
 46. [ ] **Automatic labour only at end of turn.** Paddy, 12 December 2026: "auto
     assingnment of unused labour might be getting in the way - auto assingnment
     should only happen at the end of turns not during". At end of turn the
