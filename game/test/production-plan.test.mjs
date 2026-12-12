@@ -15,5 +15,14 @@ test('automatic work actually manufactures and persists into the next saved turn
  Object.assign(n.stock,{timber:4,grain:100,meat:100});n.autoProduction=true;n.orders.production={lumber:1};
  s.turnPhase='combat';s=finishTurnEconomy(s);
  assert.equal(s.nations.england.stock.lumber,1);assert.equal(s.nations.england.stock.paper,1);
- const reloaded=loadGame(saveGame(s));assert.equal(reloaded.nations.england.orders.production.lumber,1);assert.equal(reloaded.nations.england.orders.production.paper,1);assert.equal(reloaded.nations.england.autoProduction,true);
+ const reloaded=loadGame(saveGame(s));assert.equal(reloaded.nations.england.orders.production.lumber,1);
+ // Paddy, 12 December 2026: "auto assingnment should only happen at the end of turns not during".
+ assert.ok(!reloaded.nations.england.orders.production.paper,'automatic picks do not become standing orders');assert.equal(reloaded.nations.england.autoProduction,true);
+});
+test('a production order may count on deliveries arriving this turn',async()=>{
+ // Paddy, 12 December 2026: one iron in store and two arriving refused a cast-iron order.
+ const {productionBudget}=await import('../economy.mjs');
+ const n={stock:{iron:1},workers:[{type:'peasant',fit:true},{type:'peasant',fit:true}],known:[],orders:{production:{castIron:1}}};
+ assert.ok(productionBudget(n).stock.iron<0,'store alone is short');
+ assert.equal(productionBudget(n,{incoming:{iron:2}}).stock.iron,1);
 });

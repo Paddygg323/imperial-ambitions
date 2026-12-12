@@ -105,8 +105,10 @@ export function settleTransportInterception(network,rows,outcome){
  return removed;
 }
 
-export function productionBudget(n){
- const stock={...n.stock};let remaining=labour(n),errors=[];
+// incoming: deliveries arriving this turn. They reach the stockpile before the
+// workshops run, so an order may count on them, as the Industry forecast does.
+export function productionBudget(n,{incoming={}}={}){
+ const stock={...n.stock};for(const [g,q] of Object.entries(incoming))stock[g]=(stock[g]??0)+q;let remaining=labour(n),errors=[];
  for(const [key,amount] of Object.entries(n.orders.production)){
   const r=RECIPES[key];if(!r||!Number.isInteger(amount)||amount<0||amount>999){errors.push('Invalid production');continue;}
   if(amount&&r.tech&&!has(n,r.tech))errors.push('Research required for '+key);

@@ -539,6 +539,19 @@ improvement to something already present, rather than a wholly missing feature.
     town towards the anchorage ships use (`drawPort` in `game/map-markers.mjs`),
     running beside the anchorage so a docked fleet does not hide it; far out it
     is a small anchor badge. Visual only.
+46. [ ] **Automatic labour only at end of turn.** Paddy, 12 December 2026: "auto
+    assingnment of unused labour might be getting in the way - auto assingnment
+    should only happen at the end of turns not during". At end of turn the
+    automatic picks were written into the standing orders, so they returned the
+    next turn as the player's own orders, and Industry counted them as working
+    ("22 / 22 labour working · 0 idle") while only 12 labour was ordered. Spare
+    labour is now put to work at end of turn for that turn only; Industry shows
+    labour ordered and free labour, noting what will be put to work if still
+    free. Follow-up, same day: "I've taken off all my cast iron and I'm trying
+    to add one back right now and its not letting me". Raising an order checked
+    only goods in store (1 iron) while Industry counted this turn's deliveries
+    (1 + 2 arriving) and deliveries reach the stockpile before the workshops
+    run. Orders now count arriving deliveries too. Test: `production-plan.test.mjs`.
 
 ## Suggested sequence
 

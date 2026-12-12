@@ -184,7 +184,9 @@ export function command(state,id,action){
   // Standing orders can outlive their supplies. Releasing commitments must
   // remain possible even when this or another workshop is still overallocated.
   if(action.quantity>previous){
-   const recipe=RECIPES[action.recipe],b=productionBudget(n);
+   // Paddy, 12 December 2026: "I've taken off all my cast iron and I'm trying to add one
+   // back right now and its not letting me" (1 iron in store, 2 arriving).
+   const recipe=RECIPES[action.recipe],b=productionBudget(n,{incoming:transport(s,id).incoming});
    requireRule(!recipe.tech||has(n,recipe.tech),'Research required for '+action.recipe);
    requireRule(b.remaining>=0,'Not enough available labour');
    // Other standing workshops may lack unrelated inputs. Only this recipe's
@@ -411,8 +413,11 @@ export function finishTurnEconomy(state){
   // Reserve standing-order inputs before any forced sale can liquidate stock.
   settleCampaignFinance(s,id);
   if(!n.alive)continue;
-  if(n.autoProduction===true){const plan=productionPlan(n);for(const [key,q] of Object.entries(plan.orders))n.orders.production[key]=Math.max(n.orders.production[key]??0,q);}
-  for(const [key,q] of Object.entries(n.orders.production)){
+  // Spare labour is put to work here, at the end of the turn, for this turn only:
+  // the automatic picks never become standing orders, so next turn the labour is
+  // free again for recruitment or the player's own orders.
+  const produce=n.autoProduction===true?productionPlan(n).orders:n.orders.production;
+  for(const [key,q] of Object.entries(produce)){
    const r=RECIPES[key];let made=0;
    if(!r.tech||has(n,r.tech))for(let i=0;i<q;i++){
     if(available<2||Object.entries(r.input).some(([g,v])=>n.stock[g]<v))break;
