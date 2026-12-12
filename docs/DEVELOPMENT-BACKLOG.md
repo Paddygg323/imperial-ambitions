@@ -764,6 +764,17 @@ improvement to something already present, rather than a wholly missing feature.
     native prizes and the $5,500 charge). `game/attack-cost.mjs`; tests in
     `conquest-spoils.test.mjs`.
 
+56. [ ] **New World ownership is readable at a glance.** Paddy, 12 December 2026:
+    "Borders still need work. I'm looking at my new world provinces and its hard to
+    make out which ones I have and which I need to take still". Portugal's colour
+    (#4b956c) is close to the grass, so the option 5 colour band alone could not
+    separate Portuguese and tribal land. Visual only: New World land tribes still
+    hold is now shaded sepia and finely hatched; Great Power colonies keep their
+    artwork with a faint tint of the owner's colour; the Old World and the option 5
+    borders are unchanged (`drawNewWorldOwnership` in `game/map-borders.mjs`).
+    Checked in the browser on Paddy's turn 60 save around Bronco and Tappan; awaiting
+    Paddy's review.
+
 ## Suggested sequence
 
 First address accidental movement and zoom responsiveness (5, 6); ocean discovery

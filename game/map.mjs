@@ -7,7 +7,7 @@ import {surfaceSites,surfacePatch,readSurfaceTextures,seaTextureStrength,drawTow
 import {TERRAIN_SURFACES,groundPatterns,drawBiome} from './terrain-art.mjs';
 import {createMiniAtlas,seaSurface,atlasCompass} from './royal-map-art.mjs';
 import {coastlineGeometry} from './coastline.mjs';
-import {provinceBorderEdges,drawProvinceBorders} from './map-borders.mjs';
+import {provinceBorderEdges,drawProvinceBorders,drawNewWorldOwnership} from './map-borders.mjs';
 import {selectionRing,labelPlacer,developmentMark} from './cartography.mjs';
 import {pendingArmyOrderGroups} from './map-orders.mjs';
 import {emptySurveyTiles} from './exploration-markers.mjs';
@@ -171,6 +171,11 @@ export function createMap(canvas,getState,onSelect,{planningCivilian=()=>false,s
   // Keep province boundaries legible at every zoom; national colours sit above
   // the lighter internal boundaries and stay on their own side of the frontier.
   const ownershipColor=id=>s.nations[id]?.alive===false?'#a29d8f':s.nations[id]?.color??'#9b8865';
+  // Paddy, 12 December 2026: "Borders still need work. I'm looking at my new world
+  // provinces and its hard to make out which ones I have and which I need to take
+  // still". New World land is washed by owner: a faint tint of the Great Power's colour
+  // on colonies, a sepia shade on land tribes still hold. The Old World is unchanged.
+  drawNewWorldOwnership(ctx,s,visibleIds,screen,scale,hex,w,h);
   drawProvinceBorders(ctx,provinceBorderEdges(s.tiles,ix,visibleIds),screen,scale,ownershipColor);
   ctx.restore();
   const unchartedSea=s.seas?.cellZones['28,28'],unchartedLand=ix.get('28,28');
