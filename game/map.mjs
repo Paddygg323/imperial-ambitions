@@ -148,11 +148,12 @@ export function createMap(canvas,getState,onSelect,{planningCivilian=()=>false,s
     }
     if(!reviewedTile||!ownsDevelopmentArtwork(resource))drawDevelopment(ctx,development,t,resource,x,y,scale,overseasDevelopment);
     if(resource&&(t.id===selected||scale>=66&&t.level>0))developmentMark(ctx,t,x-scale*.30,y-scale*.10,scale);
+    // The harbour is drawn before the mineral name so it never covers the label.
+    if(t.port){const exit=portExit(s,t,{index:ix}),[ex,ey]=(exit?.id??'').split(',').map(Number),to=exit&&Number.isFinite(ex)?screen({x:ex,y:ey}):null;drawPort(ctx,x,y,scale,to?Math.atan2(to.y-y,to.x-x):Math.PI/4,harbourArt);}
     // Mineral silhouettes are easily confused with ordinary rocky terrain.
     // Label only known deposits; never reveal an unprospected mineral.
     const mineralName=({iron:'Iron',copper:'Copper',tin:'Tin',coal:'Coal',gold:'Gold',silver:'Silver',gems:'Gems',diamonds:'Diamonds'})[resource];
     if(mineralName&&scale>=35){ctx.save();ctx.font='600 11px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#f2e7cbd9';ctx.fillStyle='#273b3b';ctx.strokeText(mineralName,x+scale*.12,y+scale*.36);ctx.fillText(mineralName,x+scale*.12,y+scale*.36);ctx.restore();}
-    if(t.port){const exit=portExit(s,t,{index:ix}),[ex,ey]=(exit?.id??'').split(',').map(Number),to=exit&&Number.isFinite(ex)?screen({x:ex,y:ey}):null;drawPort(ctx,x,y,scale,to?Math.atan2(to.y-y,to.x-x):Math.PI/4,harbourArt);}
     if(t.purchasedBy&&s.nations[t.purchasedBy]){const fx=x+scale*.25,fy=y+2;ctx.strokeStyle='#352f24';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx,fy+13);ctx.stroke();ctx.fillStyle=s.nations[t.purchasedBy].color;ctx.fillRect(fx,fy,9,6);ctx.strokeRect(fx,fy,9,6);}
    }
    if(scale<20&&s.provinces.some(p=>p.town===t.id&&s.nations[p.owner]?.capital===t.id)){ctx.fillStyle=s.nations[t.owner]?.color??'#dfd1ac';ctx.strokeStyle='#35443b';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,scale<10?2:3,0,Math.PI*2);ctx.fill();ctx.stroke();}
