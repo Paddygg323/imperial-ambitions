@@ -707,6 +707,30 @@ improvement to something already present, rather than a wholly missing feature.
     galleons are built for trade and supply, staying in the home fleet. Test:
     `ai-merchants.test.mjs`.
 
+53. [ ] **Spoils of conquest: native capital prizes and captured technology.** Paddy,
+    12 December 2026: "When we take a new world capital do we get some money?";
+    "When we take a province from a rival major power is there a chance to steal a
+    technology from them?"; "Yes, add both"; "see if yo ucan find anything in the
+    manual so we can match the origional on these"; "prizes ive seen are 1k-3.5k so
+    25% of them looks on the large side"; "go 17.5%"; "And then give me my rewards
+    for the two capitals I've taken". The manual PDFs are not on this machine
+    (docs/PROVENANCE.md keeps them out of the project), so these follow Paddy's
+    account. A Great Power taking a New World native capital seizes 17.5% of the
+    tribe's treasury (nearest $50, $1,000–3,500, never more than it holds). Taking
+    a province from another Great Power has a 25% chance to capture one technology
+    the loser knows and the winner lacks whose prerequisites the winner has; an
+    active project for it ends. Capitals taken earlier are paid once on load:
+    Paddy's turn 58 save gains $2,900 for Seneca (Iroquois) and $2,100 for Bronco
+    (Cherokee); Holland $1,550 for Gazit (Sioux). Native treasuries grow by about
+    $200 a turn and dip only when a tribe buys goods; an eliminated tribe's stays
+    frozen. `game/conquest-spoils.mjs`; test `conquest-spoils.test.mjs`.
+
+54. [ ] **A research goal empties once reached.** Paddy, 12 December 2026: "MY goal is
+    still showing as galleons after I have unlocked it - goal should empty once its
+    achieved". The goal now clears when its technology completes or is captured,
+    and on load (Paddy's turn 58 goal, Convoying, was already known)
+    (`game/research-goal.mjs`; test `conquest-spoils.test.mjs`).
+
 ## Suggested sequence
 
 First address accidental movement and zoom responsiveness (5, 6); ocean discovery

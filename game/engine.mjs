@@ -1,5 +1,7 @@
 import {isHuman,humanPlayers} from './human-players.mjs';
 import {markNativeCapitals} from './native-capitals.mjs';
+import {clearReachedGoal} from './research-goal.mjs';
+import {payOverdueNativePrizes} from './conquest-spoils.mjs';
 import {planMinorDiplomacy} from './ai-diplomacy.mjs';
 import {aiPurchaseQuantity} from './ai-iron-economy.mjs';
 import {tileLabel} from './location-label.mjs';
@@ -345,7 +347,7 @@ function advanceResearch(s,n,report){
   const advanced=researchProgress({progress:p.progress??0,gain:projectGain(s,n,p,spend),roll:Math.floor(rng(s)*32768)});
   p.progress=advanced.progress;
   if(advanced.complete){
-   n.known.push(p.tech);n.projects=n.projects.filter(x=>x!==p);
+   n.known.push(p.tech);n.projects=n.projects.filter(x=>x!==p);clearReachedGoal(n);
    report.push({kind:'research',tech:p.tech,funded:spend,plannedFunding:p.funding,investment:p.investment,completed:true,text:TECHS[p.tech].name+' completed ($'+spend+' funded this turn)'});
   }else report.push({kind:'research',tech:p.tech,funded:spend,plannedFunding:p.funding,investment:p.investment,completed:false,text:TECHS[p.tech].name+': $'+spend+' funded'+(spend<p.funding?' of $'+p.funding+' planned':'')});
  }
@@ -470,7 +472,7 @@ export function loadGame(text){requireRule(typeof text==='string'&&text.length<8
  // Do not invent missing AI planning history or replace existing human arrays.
  if(s.nations[s.player]?.interiorPlanning===undefined)s.nations[s.player].interiorPlanning=initialInteriorPlanning();
  migrateHistoricalRivers(s);initializeTradeRelations(s);repairMinorCapitalLosses(s);
- restoreTribalBattleRules(s);markNativeCapitals(s);
+ restoreTribalBattleRules(s);markNativeCapitals(s);payOverdueNativePrizes(s);for(const n of Object.values(s.nations))clearReachedGoal(n);
  // Loading must preserve charted knowledge. Observation occurs only when the
  // turn resolves, including for older saves with previously uncharted positions.
  return s;}
