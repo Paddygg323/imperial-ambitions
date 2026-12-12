@@ -631,6 +631,14 @@ improvement to something already present, rather than a wholly missing feature.
     before any fortified European target; with a gun, or against an unfortified
     European province, Europe still comes first. Test: `ai-campaign.test.mjs`.
 
+49. [ ] **End of turn carries on after diplomatic decisions.** Paddy, 12 December
+    2026: "When you end turn and get a diplomatic decision it takes you back to
+    your turn the ending of the turn should just continue". Answering the last
+    peace offer, alliance offer or call to arms now continues the end of turn
+    (solo games; multiplayer is unchanged), as the Diplomacy screen's Continue
+    turn button did (`game/app.mjs`). Checked in a copy of turn 56 with an
+    English alliance offer: Reject went straight on to the trade offers.
+
 ## Suggested sequence
 
 First address accidental movement and zoom responsiveness (5, 6); ocean discovery

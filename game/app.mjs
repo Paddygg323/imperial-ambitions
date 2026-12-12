@@ -315,6 +315,11 @@ function advanceCampaignTurn(){
   if(currentPanel&&!state.turnPhase&&!$('panel').open)$('panel').showModal();
  }catch(error){toast('The turn could not advance: '+error.message);}
 }
+// Paddy, 12 December 2026: "When you end turn and get a diplomatic decision it takes
+// you back to your turn the ending of the turn should just continue". Answering the
+// last decision carries on with the end of turn, as Continue turn did.
+function diplomacyAnswered(){return !!state.pendingDiplomacy&&!state.incomingPeace?.length&&!state.incomingAlliances?.length&&state.pendingWarCalls?.[0]?.recipient!==state.player;}
+function continueAfterDiplomacy(){if(!multiplayer?.active&&diplomacyAnswered())advanceCampaignTurn();}
 function requestCampaignTurn(){
  try{if(state.pendingDiplomacy)openPanel('diplomacy');else if(endTurnWarnings(state).length)openPanel('review');else advanceCampaignTurn();}
  catch(error){toast(error.message);}
@@ -364,7 +369,7 @@ function renderPanel(){
   if(!diplomaticCountries(state).includes(diplomacyCountry))diplomacyCountry=state.player;
   html='';
   if(state.pendingDiplomacy)html+='<p>Answer these diplomatic decisions before continuing the turn.</p>';
-  if(state.pendingDiplomacy&&!state.incomingPeace?.length&&!state.incomingAlliances?.length&&state.pendingWarCalls?.[0]?.recipient!==state.player)html+=button('Continue turn','resolve');
+  if(diplomacyAnswered())html+=button('Continue turn','resolve');
   const call=state.pendingWarCalls?.[0];
   if(call?.recipient===state.player)html+=`<div class="card"><h3>${esc(nameOf(call.ally))} requests military support</h3><p>${call.defensive?'Your ally is defending against':'Your ally has attacked'} ${esc(nameOf(call.enemy))}. Accepting commits you to war against ${esc(nameOf(call.enemy))}.</p><p>Refusing breaks your alliance.${call.defensive?' Breaking this defensive obligation also harms your diplomatic reputation.':' There is no additional reputation penalty for declining this offensive invitation.'}</p>${button('Join the war','respondWarCall',{accept:true})}${button('Refuse and end alliance','respondWarCall',{accept:false})}</div>`;
   for(const offer of state.incomingAlliances??[]){
@@ -540,10 +545,10 @@ document.addEventListener('click',e=>{if(pointerStartedOnMap&&e.detail>0){pointe
  case 'upgradeArmy':issue({type:'upgradeArmy',unit:a.unit});break;
  case 'cancelArmy':issue({type:'army',units:[a.id],job:'cancel'});break;
  case 'deployArmy':issue({type:'army',units:armySelection,job:'deploy',province:$('armyDestination').value});break;
- case 'respondWarCall':issue({type:'respondWarCall',...a});break;
+ case 'respondWarCall':issue({type:'respondWarCall',...a});continueAfterDiplomacy();break;
  case 'offerAlliance':issue({type:'offerAlliance',...a});break;
- case 'respondAlliance':issue({type:'respondAlliance',...a});break;
- case 'respondPeace':issue({type:'respondPeace',...a});break;
+ case 'respondAlliance':issue({type:'respondAlliance',...a});continueAfterDiplomacy();break;
+ case 'respondPeace':issue({type:'respondPeace',...a});continueAfterDiplomacy();break;
  case 'offerMinorJoin':issue({type:'offerMinorJoin',...a});break;
  case 'offerPeace':issue({type:'offerPeace',...a});break;
  case 'declareWar':issue({type:'declareWar',...a});break;
