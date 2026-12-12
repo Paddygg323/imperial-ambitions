@@ -33,8 +33,15 @@ export function campaignObjective(s,id){
  // Lisbon, then turned to an unfortified Portuguese colony beside its own and
  // never attacked. Land fronts still come before sea invasions.
  const atWarWith=p=>eligible(p)&&militaryController(s,p)!==id&&atWar(s,id,militaryController(s,p));
- const hostileEurope=ranked(border.filter(p=>p.old&&atWarWith(p)))[0];if(hostileEurope)return hostileEurope;
- const hostile=ranked(border.filter(p=>eligible(p)&&atWar(s,id,militaryController(s,p))))[0];if(hostile)return hostile;
+ // Paddy, 12 December 2026: "They will make no progress on amsterdam as they dont have
+ // horse artillary". Without any guns a fortified European target cannot fall, so an
+ // enemy colony beside one of ours comes first.
+ const guns=s.armies.some(u=>u.owner===id&&u.hp>0&&ARMY[u.type]?.category>=8);
+ const hostileColony=ranked(border.filter(p=>!p.old&&eligible(p)&&atWar(s,id,militaryController(s,p))))[0];
+ const breachable=p=>guns||!(p.fort>0)||!hostileColony;
+ const hostileEurope=ranked(border.filter(p=>p.old&&atWarWith(p)))[0];if(hostileEurope&&breachable(hostileEurope))return hostileEurope;
+ const hostile=ranked(border.filter(p=>eligible(p)&&atWar(s,id,militaryController(s,p))))[0];if(hostile&&breachable(hostile))return hostile;
+ if(hostileColony)return hostileColony;
  const coastalEurope=ranked(s.provinces.filter(p=>p.old&&atWarWith(p)&&knownCoasts.has(p.id)))[0];if(coastalEurope)return coastalEurope;
  const coastal=ranked(s.provinces.filter(p=>eligible(p)&&militaryController(s,p)!==id&&atWar(s,id,militaryController(s,p))&&knownCoasts.has(p.id)))[0];if(coastal)return coastal;
  // Do not start another war while an existing enemy still holds territory,
@@ -69,7 +76,11 @@ export function campaignObjective(s,id){
   // ours (regiments weighted by type) and when it borders us in Europe or the New World.
   const ownStrength=Math.max(1,armyStrength(s,id)),controllers=[...new Set(options.map(p=>militaryController(s,p)))];
   const neighbour=(owner,old)=>owned.some(q=>!!q.old===old&&[...(adj[q.id]??[])].some(x=>{const p=s.provinces.find(r=>r.id===x);return p&&militaryController(s,p)===owner;}));
-  const appeal=Object.fromEntries(controllers.map(owner=>[owner,armyStrength(s,owner)/ownStrength*(neighbour(owner,true)?.6:1)*(neighbour(owner,false)?.75:1)]));
+  // Paddy, 12 December 2026: "Forts should count for something". Simulated against
+  // four musketeers: unfortified needs 5 attackers, a level 1 fort guns and about 7, level
+  // 2 about 9, level 3 nearly ten guns. An owner is judged by its weakest reachable fort.
+  const fortFactor=owner=>1+.45*Math.min(...options.filter(p=>militaryController(s,p)===owner).map(p=>p.fort??0));
+  const appeal=Object.fromEntries(controllers.map(owner=>[owner,armyStrength(s,owner)/ownStrength*fortFactor(owner)*(neighbour(owner,true)?.6:1)*(neighbour(owner,false)?.75:1)]));
   // Prefer a compact neighbouring minor before opening a Great Power war.
   const counts=Object.fromEntries(controllers.map(owner=>[owner,s.provinces.filter(p=>militaryController(s,p)===owner).length]));
   const ownerOrder=war==='great-power'?-1:1,owner=p=>militaryController(s,p);
@@ -82,6 +93,17 @@ export function campaignObjective(s,id){
   const supply=overseasSupplyObjective(s,id,tribalCoasts);if(supply)return supply;
   // A missing skilled-workforce crop comes first; then a ready power turns to Europe.
   if(ready){const target=europe();if(target)return target;}
+  // A strong army on a weak economy only loses ground by waiting: fight in the New
+  // World now, against a rival's colony beside our own, and until there is one take the
+  // tribal land that reaches a rival colony.
+  if(war!=='never'&&desperateForWar(s,id)){
+   const allied=owner=>(s.alliances??[]).some(pair=>pair.includes(id)&&pair.includes(owner));
+   const rivalColony=p=>!p.old&&militaryController(s,p)!==id&&s.nations[militaryController(s,p)]?.alive&&!allied(militaryController(s,p));
+   const colony=border.filter(rivalColony).sort((a,b)=>armyStrength(s,militaryController(s,a))-armyStrength(s,militaryController(s,b))||(a.fort??0)-(b.fort??0)||a.id.localeCompare(b.id))[0];
+   if(colony)return colony;
+   const reaching=new Set([...tribalCoasts].filter(pid=>[...(adj[pid]??[])].some(x=>{const q=s.provinces.find(r=>r.id===x);return q&&rivalColony(q);})));
+   const step=weakestTribalCoast(s,id,reaching);if(step)return step;
+  }
   const hint=newWorldHint(s,id);
   const hinted=hint?.purpose==='conquest'&&s.provinces.find(p=>p.id===hint.province);
   if(hinted&&militaryController(s,hinted)!==id){
@@ -92,6 +114,20 @@ export function campaignObjective(s,id){
   const weakest=weakestTribalCoast(s,id,tribalCoasts);if(weakest)return weakest;
  }
  return europe();
+}
+// Paddy, 12 December 2026: "Spains positition of having a strong military and weak
+// production should make them favour a war. They should be attaching new world
+// provinces until they border another nation and then they should attack there. AI
+// nations should mostly be peacful before they discover horse artillary but in this
+// spot Spain's only way to stay competitive is to start a war." Then: "These early
+// wars should be rare and just in this exact position where they have the strongest
+// army but less than half the work force of another nation". So: the strongest army
+// (regiments weighted by type) of all living Great Powers, and fewer than half the
+// workers of at least one of them.
+export function desperateForWar(s,id){
+ const powers=Object.keys(s.nations).filter(o=>s.nations[o].alive&&o!==id);if(!powers.length)return false;
+ const own=armyStrength(s,id),workers=s.nations[id].workers.length;
+ return own>0&&powers.every(o=>armyStrength(s,o)<own)&&powers.some(o=>workers*2<s.nations[o].workers.length);
 }
 export function campaignStrength(s,id,war){
  return war==='early'?10:aiTemperament(s,id).military===1?12:14;

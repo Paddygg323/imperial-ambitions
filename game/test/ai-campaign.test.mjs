@@ -109,12 +109,32 @@ test('at war, a European land front comes before the enemy colony beside one of 
  const colony=s.provinces.find(p=>!p.old&&[...adj[p.id]??[]].some(q=>!s.provinces.find(r=>r.id===q)?.old));
  const neighbour=s.provinces.find(p=>p.id===[...adj[colony.id]].find(q=>!s.provinces.find(r=>r.id===q)?.old));
  colony.owner=id;neighbour.owner=enemy;neighbour.fort=0;
+ // Map 5091: Spain had a siege train for Lisbon (fort 1) and still turned to the colony.
+ s.armies.push({id:'gun',owner:id,province:s.provinces.find(p=>p.old&&p.owner===id).id,type:'culverin',hp:100,experience:0,order:null});
  const p=campaignObjective(s,id);
  assert.ok(p?.old,'the war is fought in Europe, not over the colony');
  assert.equal(militaryController(s,p),enemy);
 });
+test('at war without guns, the enemy colony beside ours comes before a fortified European target',()=>{
+ // Paddy, 12 December 2026: "They will make no progress on amsterdam as they dont have
+ // horse artillary"; "New world combat is their only option".
+ const s=createGame(),id='spain',enemy='portugal',adj=provinceAdjacency(s);
+ s.wars=[[id,enemy]];s.nations[id].known=['45'];
+ const colony=s.provinces.find(p=>!p.old&&[...adj[p.id]??[]].some(q=>!s.provinces.find(r=>r.id===q)?.old));
+ const neighbour=s.provinces.find(p=>p.id===[...adj[colony.id]].find(q=>!s.provinces.find(r=>r.id===q)?.old));
+ colony.owner=id;neighbour.owner=enemy;neighbour.fort=0;
+ for(const p of s.provinces)if(p.old&&p.owner===enemy)p.fort=2;
+ const home=s.provinces.find(p=>p.old&&p.owner===id).id;
+ s.armies=s.armies.filter(u=>u.owner!==id).concat(['pikeman','lancer','lancer'].map((type,i)=>({id:'sp'+i,owner:id,province:home,type,hp:100,experience:0,order:null})));
+ assert.equal(campaignObjective(s,id)?.id,neighbour.id,'no guns: the colony');
+ s.armies.push({id:'gun',owner:id,province:home,type:'culverin',hp:100,experience:0,order:null});
+ assert.ok(campaignObjective(s,id)?.old,'with guns the European front comes first again');
+ for(const p of s.provinces)if(p.old&&p.owner===enemy)p.fort=0;
+ s.armies=s.armies.filter(u=>u.id!=='gun');
+ assert.ok(campaignObjective(s,id)?.old,'an unfortified European front needs no guns');
+});
 test('a Great Power war targets the weaker army (regiments weighted by type) and never an ally',async()=>{
- // Every other Great Power has four guards (21.6), so the choice is between the two neighbours.
+ // Every other Great Power has four guards (18.8), so the choice is between the two neighbours.
  // Paddy, 11 December 2026: "Adjacency in the new world should be a war influencer - so should weak army".
  const {setAiPolicyOverrides}=await import('../ai-policy.mjs');
  const s=createGame(),id='france',n=s.nations[id];s.wars=[];
@@ -130,8 +150,40 @@ test('a Great Power war targets the weaker army (regiments weighted by type) and
  setAiPolicyOverrides({[id]:{war:'great-power'}});
  try{
   const owner=p=>militaryController(s,p);
-  assert.equal(owner(campaignObjective(s,id)),a,'four levies (4) are weaker than two guards and a grenadier (14.7)');
+  assert.equal(owner(campaignObjective(s,id)),a,'four levies (4) are weaker than two guards and a grenadier (12.7)');
   s.alliances=[[id,a]];
   assert.equal(owner(campaignObjective(s,id)),b,'an ally is never the target');
+  // Paddy, 12 December 2026: "Forts should count for something".
+  s.alliances=[];s.armies=s.armies.map(u=>u.owner===b?{...u,type:'levy'}:u).filter(u=>u.owner!==b||Number(u.id.slice(b.length))<3);
+  s.armies.push(unit(b,'levy',3));
+  const fortify=(owner,level)=>{for(const p of s.provinces)if(p.owner===owner)p.fort=level;};
+  fortify(a,0);fortify(b,2);assert.equal(owner(campaignObjective(s,id)),a,'equal armies: the unfortified neighbour');
+  fortify(a,2);fortify(b,0);assert.equal(owner(campaignObjective(s,id)),b,'equal armies: the forts turn France away');
  }finally{setAiPolicyOverrides({});}
+});
+test('a strong army on a weak economy goes after a rival colony beside its own before Horse Artillery',async()=>{
+ // Paddy, 12 December 2026: "Spains positition of having a strong military and weak production should make them favour a war".
+ const {desperateForWar}=await import('../ai-campaign.mjs');
+ const s=createGame(),id='spain',adj=provinceAdjacency(s);s.wars=[];s.alliances=[];
+ const colonies=s.provinces.filter(p=>!p.old);
+ const [ours,theirs]=(()=>{for(const a of colonies)for(const b of colonies)if(a.id!==b.id&&adj[a.id]?.has(b.id))return [a,b];})();
+ ours.owner='spain';theirs.owner='holland';
+ for(const n of Object.values(s.nations))n.revealed=s.tiles.map(t=>t.id);
+ const unit=(owner,type,i,province)=>({id:owner+i,owner,province,type,hp:100,experience:0,order:null});
+ const home=owner=>s.provinces.find(p=>p.old&&p.owner===owner).id;
+ s.armies=[...Array.from({length:8},(_,i)=>unit(id,'knight',i,home(id))),...Object.keys(s.nations).filter(o=>o!==id).map((o,i)=>unit(o,'pikeman',i,home(o)))];
+ // Paddy: "the strongest army but less than half the work force of another nation".
+ const staff=n=>Array.from({length:n},(_,i)=>({id:'w'+i,type:'peasant',fit:true,diet:'grain'}));
+ for(const o of Object.keys(s.nations))s.nations[o].workers=staff(6);
+ s.nations[id].workers=staff(5);s.nations.holland.workers=staff(10);
+ assert.equal(desperateForWar(s,id),false,'exactly half the Dutch workforce is not enough');
+ s.nations[id].workers=staff(4);
+ assert.equal(desperateForWar(s,id),true);
+ assert.ok(!s.armies.some(u=>u.owner===id&&u.type==='horseArtillery'));
+ assert.equal(campaignObjective(s,id)?.id,theirs.id,'the neighbouring Dutch colony is the target');
+ s.alliances=[[id,'holland']];assert.notEqual(campaignObjective(s,id)?.id,theirs.id,'never an ally');
+ s.alliances=[];s.nations[id].workers=staff(6);
+ assert.equal(desperateForWar(s,id),false,'a strong economy waits for Horse Artillery');
+ s.nations[id].workers=staff(4);s.armies.push(...Array.from({length:9},(_,i)=>unit('england','guard',10+i,home('england'))));
+ assert.equal(desperateForWar(s,id),false,'only the strongest army');
 });

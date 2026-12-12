@@ -512,6 +512,23 @@ improvement to something already present, rather than a wholly missing feature.
     made more attractive by a shared European border (×0.6) or a New World
     border (×0.75); minors still come before Great Powers unless the war policy
     says otherwise, and an ally is never a target. Test: `ai-campaign.test.mjs`.
+    Follow-up, 12 December 2026: "cossacks mobility maybe they are more useful
+    than you basic test suggests I feel like field artillary are worth more than
+    4.9 levies ... Forts should count for something". A second measurement adds
+    four of each type to six regiments of a period army against ten enemy
+    regiments (ten deploy a side: 10, 12 with Nationalism, plus the best general's
+    medals) and scores health kept (`simulate-regiment-marginal.mjs`,
+    `fit-regiment-weights-mixed.mjs`). Infantry and artillery now use the mean of
+    both: musketeer 3.2, culverin 3.4, horse artillery 3.4, royal artillery 4.4,
+    guard 4.7, field artillery 4.8. In automatic battles cavalry added to a mixed
+    army did no better than levies (cossack 0.7), so cavalry keeps its
+    head-to-head weights; the battle AI does not use speed the way a commander
+    does. Forts, against four musketeers: unfortified needs 5 musketeers; level 1
+    needs guns (1 field artillery + 2 musketeers, or 1 royal artillery + 6); no
+    mix of culverins and musketeers up to ten takes level 3 and it needs 10 royal
+    artillery, but 1 heavy artillery + 2 musketeers or 1 field artillery + 6 do. War
+    targets now multiply an owner's strength by 1 + 0.45 × the lowest fort level
+    among its reachable provinces. Test: `ai-campaign.test.mjs`.
 42. [ ] **One "No orders this turn" in each menu mode.** Paddy, 11 December 2026:
     "with the menus minimised my army has 0 no orders this turn buttons - with the
     menus enlarged there are 2 ... it should be 1 and 1". The army panel's "Done
@@ -586,6 +603,33 @@ improvement to something already present, rather than a wholly missing feature.
     free labour (`game/recruit-shortfall.mjs`). Tests: `recruit-count.test.mjs`;
     checked in a copy of turn 48, where a second knight reported "Free labour:
     need 1, have 0".
+
+48. [ ] **A strong army on a weak economy goes to war early.** Paddy, 12 December
+    2026: "For Spain to have any chance it has to start using its army to gain an
+    advaage imiediatly"; "Spains positition of having a strong military and weak
+    production should make them favour a war. They should be attaching new world
+    provinces until they border another nation and then they should attack there.
+    AI nations should mostly be peacful before they discover horse artillary but in
+    this spot Spain's only way to stay competitive is to start a war"; "These early
+    wars should be rare and just in this exact position where they have the
+    strongest army but less than half the work force of another nation".
+    `desperateForWar` (`game/ai-campaign.mjs`): the strongest weighted army of all
+    living Great Powers and fewer than half the workers of at least one. Such a
+    power, before Horse Artillery, targets a non-allied rival colony beside its own
+    (weakest army first), and otherwise the tribal coast that would border one.
+    Turn 51 of Paddy's game: only Spain qualifies (13.9 army, 10 workers against
+    Holland's 24); its target moves from Running Bear (Sioux) to Hobart (Holland),
+    beside Spanish Mayapan, and stays there on recorded turns 52 to 54 (Portugal's
+    army reaches 12.6 against Spain's 12.7 by turn 54; once it is larger, Spain no
+    longer qualifies). Test: `ai-campaign.test.mjs` (exactly half the workforce, a
+    stronger rival army or an ally all keep the peace).
+    Follow-up, same day: "They will make no progress on amsterdam as they dont have
+    horse artillary"; "New world combat is their only option". A replay from turn
+    51 had Spain declare on Holland at turn 54 and then aim at Amsterdam: once at
+    war, a European land front came first (map 5091 fix, where Spain had guns). A
+    power with no guns at all now takes an enemy colony beside one of its own
+    before any fortified European target; with a gun, or against an unfortified
+    European province, Europe still comes first. Test: `ai-campaign.test.mjs`.
 
 ## Suggested sequence
 
