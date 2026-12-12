@@ -823,6 +823,75 @@ improvement to something already present, rather than a wholly missing feature.
     `game/recruit-shortfall.mjs`; test `recruit-count.test.mjs`). Checked in the
     browser on Paddy's turn 60 save: + took 2 fabric (19 → 17), − returned it.
 
+60. [ ] **Research register overhaul: every technology, by subject, packed tighter.**
+    Paddy, 12 December 2026: "I wans to do a full overhaul of the research view - I
+    feel like I can only find some tech using the search function and new players
+    wont know the names. lets introduce so slight color variations. Lets also pack
+    the page closer together so we can see more techs at once". The register now
+    opens on All, not Available: all 96 technologies grouped under Gathering, Army,
+    Finance, Industry and Navy. Each subject has a faint tint of its own (green, red,
+    gold, slate, blue) on its heading, subject button and cards. Within a subject come
+    projects in progress, then what can be researched now, then locked technologies
+    (muted) naming the prerequisites they still need; each name finds that
+    technology. One line lists the discoveries. Cards are compact (36px art, two
+    lines of description) in an auto-fitting grid, two or three to a row on wider
+    screens; the goal path is starred and outlined in gold. Every unknown technology
+    has Set goal on its card. Views: All, Ready now, Discovered; search unchanged
+    (`game/research-screen.mjs`, `game/research-register.css`, `researchFind` in
+    `game/app.mjs`). Awaiting Paddy's review.
+
+61. [ ] **Offers are edged in the offering nation's colour.** Paddy, 12 December 2026:
+    "When nations offer you diplomacy decisions or trade decisions the egde of the
+    offer box should be the colour of the nation making the offer". Trade offers,
+    alliance and peace offers and calls to war are framed in the offering country's
+    colour: a Great Power's own colour, an Old World minor's grey (item 58), a
+    tribe's sepia (`offerFrame` in `game/app.mjs`; `.nation-offer` in
+    `game/campaign-polish.css`). Follow-up: Paddy saw no edge on an alliance offer from
+    Sweden. Diplomacy decisions wear a parchment frame whose border `royal.css` forces
+    transparent, so there the colour rings the parchment and runs down its left edge as
+    an outline and shadow. Awaiting Paddy's review.
+
+62. [ ] **Unexplored land and sea fade into fog.** Paddy, 12 December 2026: "The
+    unexplored map needs a graphical update - I think a gloomy black would look
+    better"; then "I dont like the unexplored land being jet black instantly it looks
+    too abrupt can we insteak make is gradually fade into foggyness?". Unexplored
+    cells are covered by fog that thickens with distance from anything explored: a
+    pale mist at the frontier, deepening to near-black about five cells out, over a
+    misty grey chart (sepia in the zoomed-out atlas). The fog is painted once per
+    change of knowledge into a small world-sized canvas, softened, and drawn scaled
+    up, so panning costs one image draw (`game/map-fog.mjs`; `unexploredGloom` in
+    `game/map.mjs`). The map hint now reads "dark chart is unexplored". Visual only.
+    Checked on Paddy's turn 60 save at local and world zoom; awaiting Paddy's review.
+
+63. [ ] **World exports rank the last 10 turns and all time equally.** Paddy, 12
+    December 2026: "On the power ranking world exports should be 50% the last 10
+    turns and 50% all time". Each nation keeps its sales receipts for the last ten
+    markets and a running total; the ranking scores each half against that half's
+    leader and adds them equally (`game/export-history.mjs`,
+    `game/power-rankings.mjs`). Paddy's campaign predates the history, so its
+    recorded turns 0–62 are backfilled once on load. At turn 62: Sweden first,
+    then Spain, Portugal, England, France, Holland. Test
+    `catch-up-and-rankings.test.mjs`.
+
+64. [ ] **One-off catch-up for the computer powers.** Paddy, 12 December 2026: "Give
+    all the AI powers 5000 to help them. That will be the last help they get but I
+    want you to some up with some semi competitive strategy. give each AI nation 5 of
+    one good of their choosing that will help them get back into the game". At turn 60
+    every computer power was food-capped with one Builder beside dozens of undeveloped
+    farms: a Builder is recruited only with $2,500 in hand, which France, England and
+    Spain could not reach. On load, Paddy's campaign (only) gives each living computer
+    power $5,000 and 5 of one good, once (`s.aiCatchUp`; `game/ai-catch-up.mjs`):
+    France grain, England, Sweden and Holland fabric, Spain lumber. Each good was the
+    best of lumber, cast iron, paper, fabric and grain in 30-turn simulations from turn
+    60. France ("Feed the nation": at least three Builders, double food weight, three
+    workers a turn) and Holland ("Merchant fleet": at least three Builders, three
+    workers a turn) keep a strategy for the rest of the campaign; a new `minBuilders`
+    policy floor (`game/ai-iron-economy.mjs`) lets Builders exceed it when iron allows.
+    A second simulation (two seeds, 30 turns from turn 62) against the gift alone
+    gave France 14–20 workers instead of 6–8 and Holland more technologies and
+    regiments; overrides for England, Sweden (10 workers instead of 21) and Spain did
+    worse, so those three take the gift alone. Test `catch-up-and-rankings.test.mjs`.
+
 ## Suggested sequence
 
 First address accidental movement and zoom responsiveness (5, 6); ocean discovery
