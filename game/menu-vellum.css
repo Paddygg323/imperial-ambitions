@@ -31,3 +31,7 @@ dialog.shortfall-notice::backdrop{background:#0004}
 dialog.shortfall-notice h3{margin:0 0 8px;font:600 17px Georgia}
 dialog.shortfall-notice ul{margin:0 0 12px;padding-left:18px;font:14px/1.4 Georgia}
 dialog.shortfall-notice button{min-height:40px;min-width:88px;background:#f1e2bb;color:var(--craft-ink,#2c2416);border:1px solid #9b8151}
+/* Medals earned by a regiment (game/medal-badge.mjs). */
+.medal-badge{display:inline-flex;gap:3px;align-items:center;vertical-align:middle;margin-inline-start:6px}
+.medal-pip{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b8,#d9a93a 55%,#8a5f14);box-shadow:0 0 0 1px #5b3d0c,0 1px 1px rgba(0,0,0,.35)}
+.battle-roster .medal-badge{display:flex;justify-content:center;margin:2px 0 0}

@@ -639,6 +639,15 @@ improvement to something already present, rather than a wholly missing feature.
     turn button did (`game/app.mjs`). Checked in a copy of turn 56 with an
     English alliance offer: Reject went straight on to the trade offers.
 
+50. [ ] **Show regiments' medals.** Paddy, 12 December 2026: "When units earn
+    medals lets have them display". Experience (checked in a simulated battle:
+    every surviving regiment gets 35 for a win and 20 for a loss, none if
+    destroyed, up to 400) gives one medal per 100: +10% attack each and better
+    rallying; a general's medals add one deployed regiment each. Gold pips now
+    show under the regiment's name on Army cards and on the battle roster, with
+    "next medal at N" beside the experience (`game/medal-badge.mjs`). Checked in a
+    copy of turn 56: 210, 95 and 400 experience showed 2, no and 4 medals.
+
 ## Suggested sequence
 
 First address accidental movement and zoom responsiveness (5, 6); ocean discovery
