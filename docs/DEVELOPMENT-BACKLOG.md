@@ -692,6 +692,13 @@ improvement to something already present, rather than a wholly missing feature.
     including Paddy's, are brought into line on load (`game/native-capitals.mjs`;
     test `native-capitals.test.mjs`). Bronco's province (1 tin, 3 timber) yields
     nothing yet.
+    Follow-up, same day: "I'm still getting no lumber from Broncco being a large
+    town"; "I dont think you need to be shipping the wood to qualify for the lumber
+    - you need to ship the lumber". Confirmed on the turn 60 save: as a large town
+    Bronco makes 1 lumber from its six developed timber (a quarter, rounded down),
+    shown as connected at Bronco's port whether or not timber is shipped; ordering
+    1 lumber ships it. Paddy's tab had not been reloaded since an older build, so it
+    lacked the large-town rule; no code change.
 
 52. [ ] **The AI builds galleons once discovered.** Paddy, 12 December 2026: "The AI
     should be building galleons once discovered they are probably the best most
@@ -783,6 +790,38 @@ improvement to something already present, rather than a wholly missing feature.
     a Great Power takes costs 2 points of relations, both ways, with every living
     Great Power that then holds fewer provinces; never below the peacetime floor of
     50 (`game/new-world-envy.mjs`; test `conquest-spoils.test.mjs`).
+    Follow-up, same day: "The new world expansion penalty doesnt apply when taking
+    land from another major power. Will this lead to relations always trending
+    down do we need anything to counterbalance?" Only tribal land now counts; a
+    colony taken from another Great Power has no envy penalty (test in
+    `conquest-spoils.test.mjs`). Relations have no drift towards a baseline: they
+    rise one point per accepted deal between two Great Powers, ten for a pact and
+    by grants. In Paddy's campaign trade moved Great Power pairs from 90 to 90–100
+    by turn 60, so heavy expansion will outpace it; the floor of 50 bounds the fall.
+    No counterbalance added; awaiting Paddy's decision.
+
+58. [ ] **Minor nations are named and told apart by shades of grey.** Paddy, 12
+    December 2026: "On the diplomacy screen the minor nations need names. We need to
+    use different shades of grey on the main map and diplomacy map for minor
+    nations so we can see the difference between them". Each Old World minor keeps
+    one neutral grey (Ireland #d2d2cd, Scotland #6e706b, Denmark #e9e9e4, Germany
+    #4f514d, Italy #8f918b, Switzerland #b3b4af), alternating light and dark so
+    neighbours differ. It is used for the diplomacy map fill and emblem, the main
+    map's zoomed-out atlas and its zoomed-in border colour. The diplomacy map names
+    every minor and New World tribe in small italic beneath the Great Powers' labels.
+    Tribes keep their sepia (`game/minor-shades.mjs`, `game/diplomacy-map.mjs`,
+    `game/map.mjs`; test `minor-shades.test.mjs`). Checked in the browser on Paddy's
+    turn 60 save; awaiting Paddy's review.
+
+59. [ ] **Workers use the recruitment + and −.** Paddy, 12 December 2026: "The + - on
+    recruitment should apply to workers too". Industry → Workers now shows the cost
+    ("Recruit · 2 Fabric"; "Train · $100, 1 Paper, 1 Peasant") and the same count
+    stepper as regiments: + recruits a peasant or trains the next rank, − undoes the
+    last one ordered this turn and returns its fabric or paper, cash and the worker
+    being trained. What is lacking appears in the same pop-up. AI material-advance
+    training cannot be undone (`game/app.mjs`, `game/engine.mjs`,
+    `game/recruit-shortfall.mjs`; test `recruit-count.test.mjs`). Checked in the
+    browser on Paddy's turn 60 save: + took 2 fabric (19 → 17), − returned it.
 
 ## Suggested sequence
 

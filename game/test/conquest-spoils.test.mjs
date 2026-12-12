@@ -180,3 +180,13 @@ test('taking New World land costs 2 relations with each smaller Great Power',()=
  conquerProvince(t,q.id,'spain');
  assert.equal(JSON.stringify(t.relations.england),before,'Old World conquest has no such penalty');
 });
+
+test('taking a New World colony from another Great Power has no expansion penalty',()=>{
+ // Paddy, 12 December 2026: the penalty does not apply when taking land from another major power.
+ const s=createGame(),p=s.provinces.find(p=>!p.old&&s.minors?.[p.owner]&&!p.capital);
+ for(const t of s.tiles)if(t.province===p.id)t.owner='france';p.owner='france';
+ const before=JSON.stringify(s.relations);
+ conquerProvince(s,p.id,'spain');
+ assert.equal(p.owner,'spain');
+ for(const id of Object.keys(s.nations))if(id!=='spain'&&id!=='france')assert.equal(s.relations[id].spain,JSON.parse(before)[id].spain,id);
+});
