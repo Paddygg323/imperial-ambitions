@@ -556,6 +556,11 @@ improvement to something already present, rather than a wholly missing feature.
     jetty on a stone quay with a rocky shoreline base. It is drawn about 20%
     smaller, over the water at the coast rather than on the town tile, so towns
     and resources stay clear. Checked on two New World ports in a copy of turn 48.
+    Third follow-up: "They look terrible. the shore is a line that cuts through
+    the dock" — the harbour straddled the coast. It now stands wholly in the sea
+    beyond the shoreline (halfway to the anchorage), upright and mirrored only;
+    Paddy: "Now the dock is fully in the sea I think it looks pretty good".
+    Still open: "The docks also still look too detailed compared to the ground".
 46. [ ] **Automatic labour only at end of turn.** Paddy, 12 December 2026: "auto
     assingnment of unused labour might be getting in the way - auto assingnment
     should only happen at the end of turns not during". At end of turn the

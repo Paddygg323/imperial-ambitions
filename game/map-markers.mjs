@@ -57,13 +57,14 @@ export function drawCivilianWork(ctx,type,x,y,phase,scale){
  }
  ctx.restore();
 }
-// Paddy, 11 and 12 December 2026: "ports need a better design" ... "Ports don't look
-// good enough still". A port is a painted harbour (assets/harbour.png: stone quay,
-// treadwheel crane, warehouses, a timber jetty to the lower left) set on the town's
-// sea side, mirrored when the sea lies to the right so the jetty faces the water.
-// Far out, where the harbour would be a speck, a small anchor badge marks the port.
+// Paddy, 11 and 12 December 2026: "ports need a better design" ... "the shore is a
+// line that cuts through the dock" ... "Now the dock is fully in the sea I think it
+// looks pretty good". The painted harbour (assets/harbour.png) stands wholly in the
+// sea beyond the shoreline, towards the hex ships anchor in, so the coast never
+// crosses it and it never covers a town or resource.
+// Far out, where the jetty would be a speck, a small anchor badge marks the port.
 export const HARBOUR_ART='./assets/harbour.png';
-export function drawPort(ctx,x,y,scale,angle,image){
+export function drawPort(ctx,x,y,scale,angle,image,reach=scale){
  ctx.save();ctx.translate(x,y);
  if(scale<30||!image?.complete||!image.naturalWidth){
   const r=Math.max(4,scale*.2),bx=Math.cos(angle)*scale*.32,by=Math.sin(angle)*scale*.32;
@@ -72,9 +73,12 @@ export function drawPort(ctx,x,y,scale,angle,image){
   ctx.moveTo(0,-r*.55);ctx.lineTo(0,r*.55);ctx.moveTo(-r*.35,-r*.25);ctx.lineTo(r*.35,-r*.25);ctx.moveTo(-r*.5,r*.15);ctx.quadraticCurveTo(0,r*.85,r*.5,r*.15);ctx.stroke();
   ctx.restore();return;
  }
- const width=scale*.78,height=width*image.naturalHeight/image.naturalWidth;
- ctx.translate(Math.cos(angle)*scale*.74,Math.sin(angle)*scale*.62);
- if(Math.cos(angle)>0.15)ctx.scale(-1,1);
- ctx.drawImage(image,-width/2,-height*.55,width,height);
+ // The painted harbour (stone quay, crane, warehouse, jetty) stays upright: it is
+ // only mirrored so its jetty faces the sea, and stands wholly in the water just
+ // beyond the shoreline, which lies halfway to the anchorage.
+ const width=scale*.78,height=width*image.naturalHeight/image.naturalWidth,dx=Math.cos(angle),dy=Math.sin(angle);
+ const out=reach*.5+Math.abs(dx)*width*.42+Math.abs(dy)*height*.42;
+ ctx.translate(dx*out,dy*out);if(dx>0.15)ctx.scale(-1,1);
+ ctx.drawImage(image,-width/2,-height/2,width,height);
  ctx.restore();
 }

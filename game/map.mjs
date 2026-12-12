@@ -149,7 +149,7 @@ export function createMap(canvas,getState,onSelect,{planningCivilian=()=>false,s
     if(!reviewedTile||!ownsDevelopmentArtwork(resource))drawDevelopment(ctx,development,t,resource,x,y,scale,overseasDevelopment);
     if(resource&&(t.id===selected||scale>=66&&t.level>0))developmentMark(ctx,t,x-scale*.30,y-scale*.10,scale);
     // The harbour is drawn before the mineral name so it never covers the label.
-    if(t.port){const exit=portExit(s,t,{index:ix}),[ex,ey]=(exit?.id??'').split(',').map(Number),to=exit&&Number.isFinite(ex)?screen({x:ex,y:ey}):null;drawPort(ctx,x,y,scale,to?Math.atan2(to.y-y,to.x-x):Math.PI/4,harbourArt);}
+    if(t.port){const exit=portExit(s,t,{index:ix}),[ex,ey]=(exit?.id??'').split(',').map(Number),to=exit&&Number.isFinite(ex)?screen({x:ex,y:ey}):null;drawPort(ctx,x,y,scale,to?Math.atan2(to.y-y,to.x-x):Math.PI/4,harbourArt,to?Math.hypot(to.x-x,to.y-y):scale);}
     // Mineral silhouettes are easily confused with ordinary rocky terrain.
     // Label only known deposits; never reveal an unprospected mineral.
     const mineralName=({iron:'Iron',copper:'Copper',tin:'Tin',coal:'Coal',gold:'Gold',silver:'Silver',gems:'Gems',diamonds:'Diamonds'})[resource];
