@@ -529,6 +529,17 @@ improvement to something already present, rather than a wholly missing feature.
     artillery, but 1 heavy artillery + 2 musketeers or 1 field artillery + 6 do. War
     targets now multiply an owner's strength by 1 + 0.45 × the lowest fort level
     among its reachable provinces. Test: `ai-campaign.test.mjs`.
+    Second follow-up, 12 December 2026: "Levies are basiaclly not a real unit -
+    they are useless for me a 1 is a pikeman but cavalrys extra move speed is
+    something that can be abused in combat to draw ranged units auto attacks - chase
+    fleeing units and flee so I think Cavalry will be under rated in your tests".
+    Six cossacks beat seven to ten levies attacking or defending; the mixed-army
+    result reflected the battle AI's use of cavalry. Weights are now on a pikeman =
+    1 scale (levy 0.56, musketeer 1.78, cossack 1.25, knight 1.67, field artillery
+    2.67, guard 2.61), and cavalry carries a 25% premium over its head-to-head
+    measurement for speed a commander uses: the owner's judgement, not a
+    simulation. Note: the three "terrains" in these simulations gave identical
+    results, so the battles were effectively fought on one battlefield.
 42. [ ] **One "No orders this turn" in each menu mode.** Paddy, 11 December 2026:
     "with the menus minimised my army has 0 no orders this turn buttons - with the
     menus enlarged there are 2 ... it should be 1 and 1". The army panel's "Done
@@ -647,6 +658,15 @@ improvement to something already present, rather than a wholly missing feature.
     show under the regiment's name on Army cards and on the battle roster, with
     "next medal at N" beside the experience (`game/medal-badge.mjs`). Checked in a
     copy of turn 56: 210, 95 and 400 experience showed 2, no and 4 medals.
+
+51. [ ] **Town sizes on the map show rank.** Paddy, 12 December 2026: "To ma Broncco
+    looks basically the same size as Tappan. I think we need some more
+    differentiation". Both are small towns in the rules; Bronco was the native
+    capital. Drawn widths (hexes): Great Power capital 1.30 (was 1.04), upgraded
+    town 1.04, former native or minor capital 0.86 (was 0.72), small town 0.64
+    (was 0.72) (`townWidth`, `game/map-art249.mjs`). Picture only: town level
+    still drives the economy. Checked at Bronco, Tappan and Lisbon in a copy of
+    turn 56.
 
 ## Suggested sequence
 

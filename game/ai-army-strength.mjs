@@ -2,24 +2,23 @@ import {strategicRegimentRating} from './strategic-strength.mjs';
 
 // Paddy, 11 December 2026: "When assessing army strength 1 unit is not equal to
 // one unit - more advanced units need to count more ... run sims of various combats".
-// Weights, levy = 1, from simulated battles with no fort, full health and no
-// experience; battles here do not vary with the seed. Two measurements:
+// Weights, pikeman = 1 (Paddy, 12 December 2026: "Levies are basiaclly not a real unit
+// - they are useless for me a 1 is a pikeman"), from simulated battles with no fort, full
+// health and no experience; battles here do not vary with the seed. Two measurements:
 // 1. Head to head (scripts/simulate-regiment-equivalence.mjs, fit-regiment-weights.mjs):
 //    reference regiments (levy, pikeman, musketeer, knight, culverin) needed to beat two
-//    of a type, attacking and defending, on three Old World terrains, averaged
-//    geometrically.
-// 2. In a mixed army (scripts/simulate-regiment-marginal.mjs, fit-regiment-weights-mixed.mjs),
-//    Paddy, 12 December 2026: "cossacks mobility maybe they are more useful than you
-//    basic test suggests I feel like field artillary are worth more than 4.9 levies".
-//    Six regiments of a period army plus four of the type against ten enemy regiments
-//    (ten deploy a side), scored by health kept minus enemy health kept, converted to
-//    levies by the least-squares slope against measurement 1.
-// Infantry and artillery use the mean of the two. Cavalry keeps measurement 1: in
-// automatic battles cavalry added to a mixed army did no better than levies, because
-// the battle AI does not use its speed, while a commander who flanks guns does.
+//    of a type, attacking and defending, averaged geometrically.
+// 2. In a mixed army (scripts/simulate-regiment-marginal.mjs, fit-regiment-weights-mixed.mjs):
+//    six regiments of a period army plus four of the type against ten enemy regiments
+//    (ten deploy a side), scored by health kept minus enemy health kept.
+// Infantry and artillery use the mean of the two. Cavalry uses measurement 1 plus 25%:
+// the automatic battle AI does not use its speed, while a commander draws ranged
+// units' automatic fire, chases broken regiments and withdraws ("cavalrys extra move
+// speed is something that can be abused in combat ... I think Cavalry will be under
+// rated in your tests"). The 25% is the owner's judgement, not a simulation.
 // The general was not simulated: one levy.
-export const REGIMENT_WEIGHTS=Object.freeze({levy:1,caliverman:2.7,skirmisher:2.3,sharpshooter:3.7,pikeman:1.8,halberdier:2.5,regular:2.5,rifleInfantry:4,arquebusier:1.8,musketeer:3.2,grenadier:3.3,guard:4.7,bowman:1.6,general:1,squire:1.4,cossack:1.8,hussar:2.6,scout:3.1,knight:2.4,lancer:2.5,harquebusier:2.1,cuirassier:2.8,carbineCavalry:3.1,horseArtillery:3.4,lightArtillery:3.7,fieldArtillery:4.8,culverin:3.4,royalArtillery:4.4,heavyArtillery:5.1,siegeGun:6.1});
+export const REGIMENT_WEIGHTS=Object.freeze({"levy":0.56,"caliverman":1.5,"skirmisher":1.28,"sharpshooter":2.06,"pikeman":1,"halberdier":1.39,"regular":1.39,"rifleInfantry":2.22,"arquebusier":1,"musketeer":1.78,"grenadier":1.83,"guard":2.61,"bowman":0.89,"general":0.56,"squire":0.97,"cossack":1.25,"hussar":1.81,"scout":2.15,"knight":1.67,"lancer":1.74,"harquebusier":1.46,"cuirassier":1.94,"carbineCavalry":2.15,"horseArtillery":1.89,"lightArtillery":2.06,"fieldArtillery":2.67,"culverin":1.89,"royalArtillery":2.44,"heavyArtillery":2.83,"siegeGun":3.39});
 // A type added later without a measurement uses the original's strategic rating, rescaled.
-export function regimentWeight(type){return REGIMENT_WEIGHTS[type]??strategicRegimentRating(type)/3;}
+export function regimentWeight(type){return REGIMENT_WEIGHTS[type]??strategicRegimentRating(type)/5.4;}
 // Army rankings are public in the original, so every regiment counts, scaled by health.
 export function armyStrength(s,id){return s.armies.filter(u=>u.owner===id&&u.hp>0).reduce((sum,u)=>sum+regimentWeight(u.type)*u.hp/100,0);}

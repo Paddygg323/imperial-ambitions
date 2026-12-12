@@ -134,7 +134,7 @@ test('at war without guns, the enemy colony beside ours comes before a fortified
  assert.ok(campaignObjective(s,id)?.old,'an unfortified European front needs no guns');
 });
 test('a Great Power war targets the weaker army (regiments weighted by type) and never an ally',async()=>{
- // Every other Great Power has four guards (18.8), so the choice is between the two neighbours.
+ // Every other Great Power has four guards (10.4), so the choice is between the two neighbours.
  // Paddy, 11 December 2026: "Adjacency in the new world should be a war influencer - so should weak army".
  const {setAiPolicyOverrides}=await import('../ai-policy.mjs');
  const s=createGame(),id='france',n=s.nations[id];s.wars=[];
@@ -150,7 +150,7 @@ test('a Great Power war targets the weaker army (regiments weighted by type) and
  setAiPolicyOverrides({[id]:{war:'great-power'}});
  try{
   const owner=p=>militaryController(s,p);
-  assert.equal(owner(campaignObjective(s,id)),a,'four levies (4) are weaker than two guards and a grenadier (12.7)');
+  assert.equal(owner(campaignObjective(s,id)),a,'four levies (2.2) are weaker than two guards and a grenadier (7.1)');
   s.alliances=[[id,a]];
   assert.equal(owner(campaignObjective(s,id)),b,'an ally is never the target');
   // Paddy, 12 December 2026: "Forts should count for something".
