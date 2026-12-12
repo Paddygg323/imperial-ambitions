@@ -1,4 +1,5 @@
 import {isHuman,humanPlayers} from './human-players.mjs';
+import {markNativeCapitals} from './native-capitals.mjs';
 import {planMinorDiplomacy} from './ai-diplomacy.mjs';
 import {aiPurchaseQuantity} from './ai-iron-economy.mjs';
 import {tileLabel} from './location-label.mjs';
@@ -124,7 +125,7 @@ export function createGame({player='england',humanPlayers:humans=null,seed=1500,
 
  // Original557af0 marks the selected minor capital as a port before development.
  for(const m of Object.values(s.minors)){const home=ix.get(m.capital);home.port=true;recordPortExit(s,home,{initial:true});m.transportRoots=[m.capital];m.transportAssignments=initialTransportAssignments(m.capital);}
- developMinorStarts(s);
+ developMinorStarts(s);markNativeCapitals(s);
  s.reports=[{nation:player,kind:'notice',text:'Rebuild development scenario. Starting cash, warehouse stocks, workforce and technology grants match the original normal setup. Capital-area development follows the original rule. Great-power starting forces use the original normal grant. Minor garrisons use the original middle military-strength setting. Overseas campaigning is not yet release-ready.'}];
  return s;
 }
@@ -469,7 +470,7 @@ export function loadGame(text){requireRule(typeof text==='string'&&text.length<8
  // Do not invent missing AI planning history or replace existing human arrays.
  if(s.nations[s.player]?.interiorPlanning===undefined)s.nations[s.player].interiorPlanning=initialInteriorPlanning();
  migrateHistoricalRivers(s);initializeTradeRelations(s);repairMinorCapitalLosses(s);
- restoreTribalBattleRules(s);
+ restoreTribalBattleRules(s);markNativeCapitals(s);
  // Loading must preserve charted knowledge. Observation occurs only when the
  // turn resolves, including for older saves with previously uncharted positions.
  return s;}

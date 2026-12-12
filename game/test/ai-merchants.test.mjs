@@ -47,3 +47,14 @@ test('established economy builds an exploration reserve without first saturating
  const next=command(s,'france',order);assert.ok(next.ships.some(u=>u.owner==='france'&&u.order?.job==='sail'));
  assert.equal(explorationFleetNeeded(next,'france'),false,'one assigned explorer is sufficient');
 });
+test('once Galleons are discovered the AI builds galleons as its merchant ships',async()=>{
+ // Paddy, 12 December 2026: "The AI should be building galleons once discovered".
+ const {TECHS}=await import('../rules.mjs');
+ const unlock=Object.values(TECHS).find(t=>t.effects.some(e=>e.kind==='unit'&&e.unit==='galleon'));
+ const s=fixture(),n=s.nations.france;n.known=n.known.filter(k=>k!==unlock?.id);
+ assert.notEqual(merchantTarget(s,'france'),'galleon','not before the technology');
+ n.known.push(unlock.id);
+ assert.equal(merchantTarget(s,'france'),'galleon');
+ const next=planMerchants(s,'france',command);
+ assert.equal(next.construction.find(c=>c.owner==='france'&&c.kind==='ship')?.type,'galleon');
+});

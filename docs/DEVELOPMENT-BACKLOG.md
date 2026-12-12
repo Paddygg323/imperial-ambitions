@@ -540,6 +540,15 @@ improvement to something already present, rather than a wholly missing feature.
     measurement for speed a commander uses: the owner's judgement, not a
     simulation. Note: the three "terrains" in these simulations gave identical
     results, so the battles were effectively fought on one battlefield.
+    Third follow-up, same day: "Your numbers are so bad. The levy, cossack, knight,
+    musket are fine. A guard is a late game unit. do 2 guards vs 10 pikemen and have
+    the guarts kite backwards while shooting . Field artillary should also be about
+    a 10 but we will focus on guard for now". `scripts/simulate-kiting.mjs` steers
+    one side by hand: step to the tile that keeps an enemy in range while staying
+    out of a pikeman's reach, then fire. Under the battle AI 2 guards lose to 10
+    pikemen attacking and defending; kiting, they win both. One kiting guard beats 7
+    pikemen both ways (60–80% health left) and loses to 8: guard = 7.5 pikemen.
+    Field artillery (2.67) is still to be measured the same way.
 42. [ ] **One "No orders this turn" in each menu mode.** Paddy, 11 December 2026:
     "with the menus minimised my army has 0 no orders this turn buttons - with the
     menus enlarged there are 2 ... it should be 1 and 1". The army panel's "Done
@@ -666,7 +675,20 @@ improvement to something already present, rather than a wholly missing feature.
     town 1.04, former native or minor capital 0.86 (was 0.72), small town 0.64
     (was 0.72) (`townWidth`, `game/map-art249.mjs`). Picture only: town level
     still drives the economy. Checked at Bronco, Tappan and Lisbon in a copy of
-    turn 56.
+    turn 56. Correction, same day: "native capitals are large towns in the rules
+    100%". New World native capitals now start as large towns (town level 1),
+    giving their owner the large-town province production and picture; older saves,
+    including Paddy's, are brought into line on load (`game/native-capitals.mjs`;
+    test `native-capitals.test.mjs`). Bronco's province (1 tin, 3 timber) yields
+    nothing yet.
+
+52. [ ] **The AI builds galleons once discovered.** Paddy, 12 December 2026: "The AI
+    should be building galleons once discovered they are probably the best most
+    versitile units in the game". The AI built only merchant classes and never a
+    warship. Its ship choice now scores cargo + firepower (galleon 13, indiaman 12,
+    fluyte 7, carrack 5) and its exploration and supply fleets may use galleons
+    (`game/ai-ship-roles.mjs`). A galleon counts as naval strength and adds 6 holds
+    while at home without orders. Test: `ai-merchants.test.mjs`.
 
 ## Suggested sequence
 

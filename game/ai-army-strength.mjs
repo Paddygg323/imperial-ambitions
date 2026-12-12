@@ -16,8 +16,15 @@ import {strategicRegimentRating} from './strategic-strength.mjs';
 // units' automatic fire, chases broken regiments and withdraws ("cavalrys extra move
 // speed is something that can be abused in combat ... I think Cavalry will be under
 // rated in your tests"). The 25% is the owner's judgement, not a simulation.
+// Guard (Paddy, 12 December 2026: "do 2 guards vs 10 pikemen and have the guarts kite
+// backwards while shooting"; scratch controller: step to the tile that keeps an enemy in
+// range while staying out of a pikeman's reach, then fire). Under the battle AI 2 guards
+// lose to 10 pikemen; kiting, they win attacking and defending, and one guard beats 7
+// pikemen both ways (60-80% health left) and loses to 8: guard 7.5. Range 6 against a
+// pikeman's reach of 4 is what makes this work. Field artillery is expected nearer 10
+// once measured the same way (owner, same day); not yet changed.
 // The general was not simulated: one levy.
-export const REGIMENT_WEIGHTS=Object.freeze({"levy":0.56,"caliverman":1.5,"skirmisher":1.28,"sharpshooter":2.06,"pikeman":1,"halberdier":1.39,"regular":1.39,"rifleInfantry":2.22,"arquebusier":1,"musketeer":1.78,"grenadier":1.83,"guard":2.61,"bowman":0.89,"general":0.56,"squire":0.97,"cossack":1.25,"hussar":1.81,"scout":2.15,"knight":1.67,"lancer":1.74,"harquebusier":1.46,"cuirassier":1.94,"carbineCavalry":2.15,"horseArtillery":1.89,"lightArtillery":2.06,"fieldArtillery":2.67,"culverin":1.89,"royalArtillery":2.44,"heavyArtillery":2.83,"siegeGun":3.39});
+export const REGIMENT_WEIGHTS=Object.freeze({"levy":0.56,"caliverman":1.5,"skirmisher":1.28,"sharpshooter":2.06,"pikeman":1,"halberdier":1.39,"regular":1.39,"rifleInfantry":2.22,"arquebusier":1,"musketeer":1.78,"grenadier":1.83,"guard":7.5,"bowman":0.89,"general":0.56,"squire":0.97,"cossack":1.25,"hussar":1.81,"scout":2.15,"knight":1.67,"lancer":1.74,"harquebusier":1.46,"cuirassier":1.94,"carbineCavalry":2.15,"horseArtillery":1.89,"lightArtillery":2.06,"fieldArtillery":2.67,"culverin":1.89,"royalArtillery":2.44,"heavyArtillery":2.83,"siegeGun":3.39});
 // A type added later without a measurement uses the original's strategic rating, rescaled.
 export function regimentWeight(type){return REGIMENT_WEIGHTS[type]??strategicRegimentRating(type)/5.4;}
 // Army rankings are public in the original, so every regiment counts, scaled by health.
