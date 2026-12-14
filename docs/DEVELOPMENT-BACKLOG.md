@@ -918,6 +918,26 @@ improvement to something already present, rather than a wholly missing feature.
     regiments; overrides for England, Sweden (10 workers instead of 21) and Spain did
     worse, so those three take the gift alone. Test `catch-up-and-rankings.test.mjs`.
 
+65. [ ] **Fewer alliances, and diplomacy with an element of chance.** On turn 68 Spain's
+    war on Holland set off calls to arms that broke six of eight alliances. Paddy, 14
+    December 2026: "Alliances only being honored some of the time is intended - I think a
+    minor issue is that there were a few too many alliances made it shouldn't be that
+    everyone is linked to everyone so maybe we need to tone down the rate of alliance
+    propositions slightly and have 2 per nation as a hard max. France might have though I
+    wouldn't join the war but logically given me and holland are strong I most likely
+    would so perhaps France should have rejected joining the war. All these decisions
+    should have an element of chance as we dont want the war logic to be predictable".
+    Campaign policy over the recovered original evaluations (`game/diplomacy-chance.mjs`):
+    no Great Power holds more than two alliances (proposals, acceptance and settlement all
+    enforce it, for human and computer powers); a computer power wanting an ally proposes
+    70% of the time; an enemy's allies weigh 75% of their strength in a call to war (the
+    original weighs 25%); and calls to war and alliance offers are answered by a roll
+    weighted by the evaluation's margin over its threshold (level: even odds; clamped to
+    10–90%). Rolls derive from the campaign seed, turn and parties, so saves replay
+    identically. Replaying France's turn 68 decision: it scored 2.00 against the 2.50
+    required (enough to join under the old 25% weight), so it would now join only 25% of
+    the time; its roll that turn says no. Test `diplomacy-chance.test.mjs`.
+
 ## Suggested sequence
 
 First address accidental movement and zoom responsiveness (5, 6); ocean discovery
