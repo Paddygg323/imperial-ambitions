@@ -866,7 +866,13 @@ improvement to something already present, rather than a wholly missing feature.
     should see a detail around the edges but covered in mist?". Land one or two cells
     beyond the frontier is glimpsed: its ground and forest or hill artwork is drawn
     beneath uneven mist (each cell's density varies), never its resource, town or
-    owner. Checked on Paddy's turn 66 save; awaiting Paddy's review.
+    owner. Second follow-up, 14 December: "now the whole map feels misty we need another
+    change of direction. Im finding it hard to decide where to attack next"; Paddy chose
+    a dark chart with a narrow edge "but with glimpsed terrain that includes towns and
+    resources". Now only the first ring beyond the frontier is glimpsed, in full (ground,
+    artwork, native towns, surface resources; minerals still need prospecting; no owners
+    or borders) under a thin, slightly uneven veil, and everything further out is
+    near-black. Checked on Paddy's turn 66 save; awaiting Paddy's review.
 
 63. [ ] **World exports rank the last 10 turns and all time equally.** Paddy, 12
     December 2026: "On the power ranking world exports should be 50% the last 10
