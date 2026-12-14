@@ -40,12 +40,14 @@ test('a border is drawn where explored land meets glimpsed land, never between t
  assert.equal(edges[0].national,true);
 });
 
-test('frontier lots: 75% dark, 15% misted, 10% revealed, fixed for each campaign',async()=>{
- // Paddy, 14 December 2026: "75% of the time no glimpsed terrain 15% one tile of mist ... 10% 1 tile fully revealed".
- const {frontierLot}=await import('../map-fog.mjs');
+test('frontier lots are drawn per border: 75% dark, 15% misted, 10% revealed, fixed per campaign',async()=>{
+ // Paddy, 14 December 2026: "75% of the time no glimpsed terrain 15% one tile of mist ... 10% 1 tile fully revealed";
+ // then "it should be done by border not by cell".
+ const {borderLot,frontierLot}=await import('../map-fog.mjs');
  const s={preferenceSeed:1796942188},count={dark:0,mist:0,clear:0};
- for(let x=0;x<108;x++)for(let y=0;y<60;y++)count[frontierLot(s,x,y)]++;
- const total=108*60;
- assert.ok(Math.abs(count.dark/total-.75)<.02&&Math.abs(count.mist/total-.15)<.02&&Math.abs(count.clear/total-.10)<.02,JSON.stringify(count));
- assert.equal(frontierLot(s,40,20),frontierLot({preferenceSeed:1796942188},40,20));
+ for(let i=0;i<6000;i++)count[borderLot(s,'n'+i)]++;
+ assert.ok(Math.abs(count.dark/6000-.75)<.02&&Math.abs(count.mist/6000-.15)<.02&&Math.abs(count.clear/6000-.10)<.02,JSON.stringify(count));
+ const provinceAt=new Map([['10,10','n96'],['11,10','n96'],['30,4','n96']]);
+ assert.equal(frontierLot(s,10,10,provinceAt),frontierLot(s,30,4,provinceAt),'one province, one lot');
+ assert.equal(borderLot(s,'n96'),borderLot({preferenceSeed:1796942188},'n96'));
 });

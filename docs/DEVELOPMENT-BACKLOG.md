@@ -881,8 +881,12 @@ improvement to something already present, rather than a wholly missing feature.
     campaign (`frontierLot` in `game/map-fog.mjs`): dark, misted with a faint glimpse, or
     fully revealed (minerals still need prospecting). Province and national borders are
     drawn over the fog wherever explored land meets any other land, so the frontier always
-    shows its coloured edge. Tests in `map-borders.test.mjs`; checked on Paddy's turn 66
-    save; awaiting Paddy's review.
+    shows its coloured edge. Then: "it should be done by border not by cell as itll look
+    bazarre if we have 1/4 tiles showing on a border". The lot belongs to the unexplored
+    province (or sea zone) beyond the border (`borderLot`), so a whole border is dark,
+    misted or revealed together. Glimpsed tiles can be tapped, so an army attacks there
+    without exploring first (checked: the attack prompt opens). Tests in
+    `map-borders.test.mjs`; checked on Paddy's turn 66 save; awaiting Paddy's review.
 
 63. [ ] **World exports rank the last 10 turns and all time equally.** Paddy, 12
     December 2026: "On the power ranking world exports should be 50% the last 10
