@@ -949,6 +949,75 @@ improvement to something already present, rather than a wholly missing feature.
     `port-construction.test.mjs` keeps every non-swamp audit decision and checks swamps
     against the plains rule.
 
+67. [ ] **Handicap / custom difficulty menu for a new campaign.** Paddy, 14 December
+    2026, asked for the custom difficulty menu to be built from his spec
+    `Handicap-start-menu.md` (only this menu and the handicap settings it applies).
+    New campaign now has a **Difficulty** button: the five presets with the original's
+    ratings (Introductory 25, Easy 50, Normal 100, Hard 200, Nigh-On Impossible 400)
+    and **Custom**, which opens every row of the original custom menu. Edits stay in a
+    draft until **Apply · back to setup**; **Cancel** (or Back) restores the settings the
+    menu opened with; editing a row marks the bundle Custom and keeps the other rows;
+    picking a preset replaces the whole bundle. Tapping a row's name, or focusing it,
+    explains it and says whether it changes you, the computer powers, or everyone.
+    **Begin campaign** applies the settings once. They are saved in the campaign
+    (`s.handicap`, semantic ids) and shown read-only under Game menu → Difficulty;
+    older saves show Normal with the values their save records. Multiplayer rooms
+    still start at Normal (unchanged). Code: `game/handicap.mjs` (rows, presets,
+    rating), `game/handicap-view.mjs`, `game/main-menu.mjs`, `createGame({handicap})`.
+
+    Checked against the installed original (static reading of the release exe's code
+    and data, read in place; nothing copied into the repo). How sure: the row labels
+    and choices are the original's own strings; the preset scores are its printed
+    preset names; the rest is my reading of its machine code, not a run of the game.
+    - Presets: `SetCustomPrefsToFitDifficulty` at 0x5fb4f0 and its table at
+      0x74f90c. Ten five-level rows (and Diplomatic Penalty) take the preset level;
+      Special AI Rules and Exploration Advantage take level÷2; Food, Luxury and City
+      Site are Simple/Automatic at Introductory and Easy; Foraging, Cost of Attacking
+      and both military strengths reset to Off/Normal; Random Events, Cavalry Timing
+      and Personalities are left as they were. Matches the manual (Introductory and
+      Easy use simple food and luxuries).
+    - Rating: `CalculateDifficultyRating` at 0x5fb470 multiplies 100 by a factor per
+      rated row (table 0x74f840) and rounds. Over the menu's rows it gives exactly
+      25/50/100/200/400. **Open question for Paddy:** the original presets
+      Introductory and Easy also switch on two hidden flags that are not menu rows,
+      +400 credit income for humans (simulation+0xba) and civilian idling for the
+      computer powers (+0xbc). The original's own formula also rates those, which
+      would make those presets 10 and 20, unlike their printed names. They are not
+      applied by this menu; say whether they should be.
+    - Mapping: setting n lives at simulation+0x5c+2n; value 0 is "Intro". This agrees
+      with every field the earlier audits traced (cash +0x8e, stock +0x90, tech +0x88/
+      +0x8a, army +0x8c, minors +0x96/+0x98).
+    - Wired rows and their source: Food and Luxury Economy (human only, original checks
+      at 0x4db89b/0x4db9a8); Diplomatic Head Start with Great Powers and with New World
+      Nations (starting relations audit, reads at 0x522225/0x52227c); with Old World
+      Minors (0x522446..0x52255e: Intro gives humans a consulate in each Old World
+      minor; Hard/Impossible give computer powers +5 relations with them); Research
+      Rate (human only, 0x638763, ×1.4/1.2/1/0.95/0.9 from 0x712748); both Tech Head
+      Starts, Warehouse, Treasury (existing audits); Military Head Start (all five
+      levels of the InitialMilitia audit); Credit Spending (every Great Power, as the
+      original's credit set-up at 0x503107 applies it to all); Old World and New World
+      military strength (minor garrison audit).
+    - Shown as "Not in this version", never as controls: Select Your Own City Site,
+      Random Events, Diplomatic Penalty for Human Expansion, Computer Player
+      Personalities, Foraging Rules, Cost of Attacking, New World Cavalry Unit Timing,
+      Special AI Rules, Exploration Advantage. The rated ones follow the preset and
+      still count in the rating, as in the original. Unused rows (Initial Diplomacy
+      Relationships, Navy Battles) and preferences are not shown.
+
+    Verification: `game/test/handicap.test.mjs` (labels and choices against the
+    original strings, preset bundles and ratings, Custom edits, tamper rejection, every
+    Military Head Start level against the InitialMilitia executions, the Normal preset
+    identical to the previous new campaign apart from the recorded settings and opening
+    notice, every wired row's effect, save/load
+    without reapplying, read-only inspection of old saves); full `npm test` 1185/1185 passed.
+    `scripts/test-main-menu-offline.mjs` (Edge, 412×915) precaches the new files and
+    starts, reloads and continues a campaign offline, then fails at its last step
+    (the Research button is not visible); unmodified main fails at the same step.
+    Checked in the real game in the browser at 375×812, 412×915 and 915×412 (landscape):
+    presets, Custom edits, Cancel, Apply, Begin campaign as Spain with a custom bundle
+    (50,000 cash, normal army, consulates in the six Old World minors, simple
+    luxuries), reload, and Game menu → Difficulty read-only.
+
 ## Suggested sequence
 
 First address accidental movement and zoom responsiveness (5, 6); ocean discovery

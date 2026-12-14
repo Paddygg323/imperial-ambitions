@@ -1,5 +1,5 @@
 // Room responses and player keys must never enter an offline cache.
-const CACHE='imperialism-rebuild-3-327';
+const CACHE='imperialism-rebuild-3-328';
 // Province outlines are needed by the map even when the app is offline.
 const MAP_FILES=['map-borders.mjs','exploration-markers.mjs'];
 MAP_FILES.push('ai-diplomacy.mjs','ai-temperament.mjs','ai-new-world-trade.mjs','ai-investment.mjs','ai-army-composition.mjs','ai-policy.mjs','ai-iron-economy.mjs','ai-timber-strategy.mjs','ai-food.mjs','recruit-shortfall.mjs','ai-army-strength.mjs','medal-badge.mjs','native-capitals.mjs','ai-ship-roles.mjs','conquest-spoils.mjs','research-goal.mjs','attack-cost.mjs','new-world-envy.mjs','minor-shades.mjs','research-register.css','map-fog.mjs','export-history.mjs','ai-catch-up.mjs','diplomacy-chance.mjs');
@@ -79,3 +79,4 @@ FILES.push('regiment-stats.mjs');
 FILES.push('human-players.mjs','multiplayer-client.mjs','multiplayer.css');
 
 FILES.push('main-menu.mjs','main-menu.css','battle-compact.css','menu-vellum.css');
+FILES.push('handicap.mjs','handicap-view.mjs','starting-great-power-army.mjs');
