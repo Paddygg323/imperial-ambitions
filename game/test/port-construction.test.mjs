@@ -6,10 +6,15 @@ import {canBuildPort} from '../port-construction.mjs';
 import {createGame,command,resolveTurn,saveGame,loadGame} from '../engine.mjs';
 import {portExit} from '../river-routes.mjs';
 import {conquerProvince} from '../conquest.mjs';
-test('Engineer port sites match all1161native historical mask decisions',()=>{
+test('Engineer port sites match all1161native historical mask decisions, except swamps',()=>{
  const audit=JSON.parse(readFileSync(new URL('../../outputs/Native-engineer-port-audit.json',import.meta.url)));
  assert.equal(audit.cases.length,1161);const s={tiles:europe.tiles},ix=new Map(s.tiles.map(t=>[t.id,t]));
- for(const c of audit.cases)assert.equal(canBuildPort(s,ix.get(c.id),ix),c.eligible,c.id);
+ let swamps=0;
+ for(const c of audit.cases){const t=ix.get(c.id);
+  // Backlog item 66: swamps follow the same coast and river test as plains.
+  if(t.terrain===9){swamps++;assert.equal(canBuildPort(s,t,ix),canBuildPort(s,{...t,terrain:0},ix),c.id);continue;}
+  assert.equal(canBuildPort(s,t,ix),c.eligible,c.id);}
+ assert.ok(swamps>0);assert.equal(canBuildPort(s,ix.get('78,56'),ix),true);
 });
 
 function fixture(){const s=createGame();s.nations.england.stock.lumber=20;s.nations.england.stock.castIron=20;return s;}
@@ -36,10 +41,14 @@ test('stored port endpoints reject nonexistent sea tiles and preserve unknown le
  home.transportSeaTile='invalid';assert.throws(()=>saveGame(s),/stored port exit/);
  home.transportSeaTile=home.id;assert.throws(()=>saveGame(s),/stored port exit/);
 });
-test('engineer rejects swamp, unusable rivers and foreign river routes without charging',()=>{
- for(const mode of ['swamp','blocked','foreign']){
+test('engineer accepts coastal swamp, as on the original Alentejo coast',()=>{
+ const s=fixture(),t=s.tiles.find(t=>t.owner==='england'&&!t.port&&canBuildPort(s,t));
+ t.terrain=9;assert.ok(canBuildPort(s,t));
+});
+test('engineer rejects mountains, unusable rivers and foreign river routes without charging',()=>{
+ for(const mode of ['mountain','blocked','foreign']){
   const s=fixture();let t;
-  if(mode==='swamp'){t=s.tiles.find(t=>t.owner==='england'&&!t.port&&canBuildPort(s,t));t.terrain=9;}
+  if(mode==='mountain'){t=s.tiles.find(t=>t.owner==='england'&&!t.port&&canBuildPort(s,t));t.terrain=8;}
   else {const audit=JSON.parse(readFileSync(new URL('../../outputs/Native-historical-rivers-audit.json',import.meta.url)));
    const candidates=audit.rivers.filter(r=>r.owner!==255&&r.foreignRouteResult===(mode==='foreign'?1:255));
    t=candidates.map(r=>s.tiles.find(t=>t.id===`${r.x},${r.y}`)).find(q=>!canBuildPort(s,q));assert.ok(t);

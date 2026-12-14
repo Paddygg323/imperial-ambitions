@@ -937,6 +937,17 @@ improvement to something already present, rather than a wholly missing feature.
     identically. Replaying France's turn 68 decision: it scored 2.00 against the 2.50
     required (enough to join under the old 25% weight), so it would now join only 25% of
     the time; its roll that turn says no. Test `diplomacy-chance.test.mjs`.
+66. [ ] **Ports on coastal swamps.** Paddy's engineer on the Alentejo swamp at 78,56 could
+    not build a port. Paddy, 14 December 2026: "hes not on a mountain its a swamp - why are
+    ports not allowed on swamps?", and later a photo of his original game showing a port on
+    that very swamp (and another on the scrub forest at 81,56). Our recorded reading of the
+    original eligibility check (`Native-engineer-port-audit.json`) refuses every swamp, so
+    that reading is contradicted by the original game itself; the cause is not known.
+    Paddy: "Allow them". `canBuildPort` now excludes only hills and mountains; a swamp
+    passes the same coast, sea-claim and river test as plains. On the historical map 49 of
+    71 swamp tiles become port sites, including 78,56 in Paddy's turn-68 save. Tests:
+    `port-construction.test.mjs` keeps every non-swamp audit decision and checks swamps
+    against the plains rule.
 
 ## Suggested sequence
 
