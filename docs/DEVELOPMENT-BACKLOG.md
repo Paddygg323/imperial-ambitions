@@ -861,7 +861,12 @@ improvement to something already present, rather than a wholly missing feature.
     change of knowledge into a small world-sized canvas, softened, and drawn scaled
     up, so panning costs one image draw (`game/map-fog.mjs`; `unexploredGloom` in
     `game/map.mjs`). The map hint now reads "dark chart is unexplored". Visual only.
-    Checked on Paddy's turn 60 save at local and world zoom; awaiting Paddy's review.
+    Checked on Paddy's turn 60 save at local and world zoom. Follow-up, 14 December:
+    "I still am not loving the look of the unexplored territory - maybe sometimes we
+    should see a detail around the edges but covered in mist?". Land one or two cells
+    beyond the frontier is glimpsed: its ground and forest or hill artwork is drawn
+    beneath uneven mist (each cell's density varies), never its resource, town or
+    owner. Checked on Paddy's turn 66 save; awaiting Paddy's review.
 
 63. [ ] **World exports rank the last 10 turns and all time equally.** Paddy, 12
     December 2026: "On the power ranking world exports should be 50% the last 10
