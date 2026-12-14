@@ -878,10 +878,10 @@ improvement to something already present, rather than a wholly missing feature.
     of mist with a slight glimpse of what is behind (we can attack there with troops
     without exploring) 10% 1 tile fully revealed. All instances should have the clear
     cloured border shown". Each frontier cell draws a lot fixed by its position and the
-    campaign ( in ): dark, misted with a faint glimpse, or
+    campaign (`frontierLot` in `game/map-fog.mjs`): dark, misted with a faint glimpse, or
     fully revealed (minerals still need prospecting). Province and national borders are
     drawn over the fog wherever explored land meets any other land, so the frontier always
-    shows its coloured edge. Tests in ; checked on Paddy's turn 66
+    shows its coloured edge. Tests in `map-borders.test.mjs`; checked on Paddy's turn 66
     save; awaiting Paddy's review.
 
 63. [ ] **World exports rank the last 10 turns and all time equally.** Paddy, 12
