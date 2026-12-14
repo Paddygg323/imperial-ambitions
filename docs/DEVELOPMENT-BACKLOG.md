@@ -872,7 +872,17 @@ improvement to something already present, rather than a wholly missing feature.
     resources". Now only the first ring beyond the frontier is glimpsed, in full (ground,
     artwork, native towns, surface resources; minerals still need prospecting; no owners
     or borders) under a thin, slightly uneven veil, and everything further out is
-    near-black. Checked on Paddy's turn 66 save; awaiting Paddy's review.
+    near-black. Third follow-up, 14 December: "Look at my province Lamania - is there a
+    borders bug? I cant see where it ends and tribe lands begin" (the glimpsed Maya land
+    beside Lamanai had no border), then "75% of the time no glimpsed terrain 15% one tile
+    of mist with a slight glimpse of what is behind (we can attack there with troops
+    without exploring) 10% 1 tile fully revealed. All instances should have the clear
+    cloured border shown". Each frontier cell draws a lot fixed by its position and the
+    campaign ( in ): dark, misted with a faint glimpse, or
+    fully revealed (minerals still need prospecting). Province and national borders are
+    drawn over the fog wherever explored land meets any other land, so the frontier always
+    shows its coloured edge. Tests in ; checked on Paddy's turn 66
+    save; awaiting Paddy's review.
 
 63. [ ] **World exports rank the last 10 turns and all time equally.** Paddy, 12
     December 2026: "On the power ranking world exports should be 50% the last 10

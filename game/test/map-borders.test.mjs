@@ -29,3 +29,23 @@ test('border colours follow current ownership after conquest without changing ga
  assert.equal(edges(conquered)[0].national,false);
  assert.equal(edges(conquered).length,1);
 });
+
+test('a border is drawn where explored land meets glimpsed land, never between two glimpsed tiles',()=>{
+ // Paddy, 14 December 2026: "I cant see where it ends and tribe lands begin".
+ const tiles=[land(10,10,'mine','portugal'),land(11,10,'maya','mayas'),land(12,10,'aztec','aztecs')];
+ const index=new Map(tiles.map(t=>[t.id,t])),visible=new Set(['10,10']),drawn=new Set(['10,10','11,10','12,10']);
+ assert.equal(provinceBorderEdges(tiles,index,visible).length,0);
+ const edges=provinceBorderEdges(tiles,index,visible,drawn);
+ assert.deepEqual(edges.map(e=>[e.tile.id,e.other.id].sort()),[['10,10','11,10']]);
+ assert.equal(edges[0].national,true);
+});
+
+test('frontier lots: 75% dark, 15% misted, 10% revealed, fixed for each campaign',async()=>{
+ // Paddy, 14 December 2026: "75% of the time no glimpsed terrain 15% one tile of mist ... 10% 1 tile fully revealed".
+ const {frontierLot}=await import('../map-fog.mjs');
+ const s={preferenceSeed:1796942188},count={dark:0,mist:0,clear:0};
+ for(let x=0;x<108;x++)for(let y=0;y<60;y++)count[frontierLot(s,x,y)]++;
+ const total=108*60;
+ assert.ok(Math.abs(count.dark/total-.75)<.02&&Math.abs(count.mist/total-.15)<.02&&Math.abs(count.clear/total-.10)<.02,JSON.stringify(count));
+ assert.equal(frontierLot(s,40,20),frontierLot({preferenceSeed:1796942188},40,20));
+});
