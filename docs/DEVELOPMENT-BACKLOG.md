@@ -851,7 +851,7 @@ improvement to something already present, rather than a wholly missing feature.
     transparent, so there the colour rings the parchment and runs down its left edge as
     an outline and shadow. Awaiting Paddy's review.
 
-62. [ ] **Unexplored land and sea fade into fog.** Paddy, 12 December 2026: "The
+62. [x] **Unexplored land and sea fade into fog.** Paddy, 12 December 2026: "The
     unexplored map needs a graphical update - I think a gloomy black would look
     better"; then "I dont like the unexplored land being jet black instantly it looks
     too abrupt can we insteak make is gradually fade into foggyness?". Unexplored
@@ -886,7 +886,8 @@ improvement to something already present, rather than a wholly missing feature.
     province (or sea zone) beyond the border (`borderLot`), so a whole border is dark,
     misted or revealed together. Glimpsed tiles can be tapped, so an army attacks there
     without exploring first (checked: the attack prompt opens). Tests in
-    `map-borders.test.mjs`; checked on Paddy's turn 66 save; awaiting Paddy's review.
+    `map-borders.test.mjs`; checked on Paddy's turn 66 save. Paddy approved it on 14
+    December 2026: "This looks really good".
 
 63. [ ] **World exports rank the last 10 turns and all time equally.** Paddy, 12
     December 2026: "On the power ranking world exports should be 50% the last 10
