@@ -1045,9 +1045,12 @@ improvement to something already present, rather than a wholly missing feature.
       total of 2/4/6 discoveries, replacing the shared grant. Paddy, 16 December 2026:
       they "can be anything that's discoverable in the early game" and "don't need to
       be the same every game". So each is drawn at random from the first two research
-      tiers (divisions 1–2, 24 technologies; every head start the original itself
-      grants lies there), leaving out technologies that need an overseas find such as
-      Sugar Cane. Each draw only offers a technology whose prerequisites are already in
+      tiers (divisions 1–2; every head start the original itself grants lies there),
+      leaving out technologies that need an overseas find such as Sugar Cane or
+      Spices, directly or through another technology (so Navigation and Convoying,
+      which need Improved Sea Routes and so Spices, are out): 18 technologies.
+      Military among them: Organized Regiments (Lancers), Recruit Steppe Horsemen
+      (Cossacks) and Mine Engineering (level-2 forts). Each draw only offers a technology whose prerequisites are already in
       the set. The draw is private to the nation and fixed by the room's map seed, so
       each player usually gets a different set, a new room gets a new set, and the
       shared campaign random stream is untouched. Examples: seed 11 gave Diplomatic

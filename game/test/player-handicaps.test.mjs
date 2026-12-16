@@ -93,6 +93,9 @@ test('head starts are drawn from early-game research and differ between games',(
   if(count===2)seen.add(known.join());
  }
  assert.ok(seen.size>10,'not the same pair every game');
+ // Every technology in the pool can actually be drawn.
+ const drawn=new Set();for(let seed=1;seed<=2000;seed++)headStartDiscoveries(6,playerHandicapRandom(seed,'england')).forEach(id=>drawn.add(id));
+ assert.deepEqual([...drawn].sort(),[...EARLY_GAME_DISCOVERIES].sort());
  // A campaign's seed and the nation fix the draw, so a reload or a replay agrees.
  assert.deepEqual(headStartDiscoveries(6,playerHandicapRandom(9,'england')),headStartDiscoveries(6,playerHandicapRandom(9,'england')));
  const start=(seed,settings)=>{let r=createRoom({code:'ABCDEFGH23',name:'Paddy',nation:'england',hash:'england',seed});joinRoom(r,{name:'Sam',nation:'portugal',hash:'portugal'});
