@@ -1080,6 +1080,17 @@ improvement to something already present, rather than a wholly missing feature.
     start England knew Superior Hull Design, Mine Engineering, Iron Mining, Saw Mill,
     Land Enclosure, Copper and Tin Mining; Portugal knew Crop Rotation and Diplomatic
     Expertise; France (computer) kept Land Enclosure and Crop Rotation.
+69. [ ] **Diplomacy map shows whole nations whose capital we can see.** Paddy, 16
+    December 2026: "On the diplomacy map we should see all of nations we have vision on
+    their capital". `diplomacyShownTiles` in `game/diplomacy-map.mjs`: a Great Power,
+    minor or tribe whose capital tile is visible to the player, and which still owns
+    that capital, is drawn whole; other land still appears only where it has been seen.
+    Only the diplomacy map changes; the terrain map's fog is untouched. Because every Old
+    World capital is visible, the Great Powers' New World colonies now show in full.
+    A tribe whose capital was conquered (Iroquois, Cherokee, Sioux in Paddy's save) shows
+    only seen land. Paddy's turn-68 save, checked in the game: the Incas (18 of 53 tiles
+    before), Kwakiutl (9 of 34) and Pueblo (35 of 64) now show whole.
+    Test `diplomacy-map-capitals.test.mjs`.
 
 ## Suggested sequence
 
