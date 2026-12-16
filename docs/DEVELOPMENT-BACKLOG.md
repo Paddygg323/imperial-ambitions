@@ -1040,25 +1040,43 @@ improvement to something already present, rather than a wholly missing feature.
     - Resources: Shared rules, +30% or +60% of each of the 28 opening commodities,
       rounded up per commodity (integer arithmetic, so 10 becomes 13, not 14); zero
       stays zero. Opening stock only.
-    - Starting tech: Reduced tech (no head-start discoveries) and Shared rules (Normal
-      gives Land Enclosure and Crop Rotation) work. **Some/Large/Very large advantage
-      (2/4/6 discoveries) are shown as "not yet available"**: the mod's
-      `family_tech.py`, which says which discoveries make up each total, is not on this
-      computer. Paddy to supply the list or the file; then it is one table in
-      `game/player-handicaps.mjs`.
+    - Starting tech: Reduced tech (no head-start discoveries), Shared rules (Normal
+      gives Land Enclosure and Crop Rotation), and Some/Large/Very large advantage: a
+      total of 2/4/6 discoveries, replacing the shared grant. Paddy, 16 December 2026:
+      they "can be anything that's discoverable in the early game" and "don't need to
+      be the same every game". So each is drawn at random from the first two research
+      tiers (divisions 1–2, 24 technologies; every head start the original itself
+      grants lies there), leaving out technologies that need an overseas find such as
+      Sugar Cane. Each draw only offers a technology whose prerequisites are already in
+      the set. The draw is private to the nation and fixed by the room's map seed, so
+      each player usually gets a different set, a new room gets a new set, and the
+      shared campaign random stream is untouched. Examples: seed 11 gave Diplomatic
+      Expertise, Mine Engineering, Iron Mining, Land Enclosure, Organized Regiments,
+      Merchant Companies; seed 222 gave Diplomatic Expertise, Saw Mill, Superior Hull
+      Design, Mine Engineering, Wind Saw Mill, Iron Mining. Neither the mod's
+      `family_tech.py` nor its exact list was seen; this follows Paddy's description.
     - Older lobbies with no handicap rows start everyone at Normal.
 
     Verification: `game/test/player-handicaps.test.mjs` (the mod's tables and worked
     stock examples, strict validation, host-only lobby edits, rows visible to every
     player and fixed after the start, effects on each human with every computer nation
     unchanged, all-Normal rows identical to the previous room start, save/load without
-    reapplying, tampered saves rejected); full `npm test` 1190/1190 passed. Checked in the real game
+    reapplying, tampered saves rejected; head starts of 2/4/6 distinct early-game
+    discoveries with prerequisites respected over 200 seeds, more than ten different
+    pairs, the same draw for the same seed and nation, a different one for another
+    seed, computer nations and the campaign seed unchanged); full `npm test`
+    1191/1191 passed. Checked in the real game
     with the local room server (`npm run multiplayer:dev`) at 375×812 in two isolated
     browser tabs: the host set the guest (Portugal) to Custom $30,000 / Reduced tech /
     Slightly increased; the guest saw it update live; after the start Portugal had
     $30,000, no head-start discoveries and +30% stock (timber 20→26, grain 30→39,
     fabric 4→6, cast iron 8→11), England had the Normal start, and the Room screen
     showed both rows read-only. Keyboard focus stays on a field after its change saves.
+    Random head starts, checked the same way: the host set England to Very large
+    advantage and Portugal to Some advantage, and the guest saw both live. After the
+    start England knew Superior Hull Design, Mine Engineering, Iron Mining, Saw Mill,
+    Land Enclosure, Copper and Tin Mining; Portugal knew Crop Rotation and Diplomatic
+    Expertise; France (computer) kept Land Enclosure and Crop Rotation.
 
 ## Suggested sequence
 
