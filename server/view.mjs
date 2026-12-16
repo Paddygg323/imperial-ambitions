@@ -11,6 +11,7 @@ import {countryFavoriteTradePartner} from '../game/trade-favorite.mjs';
 import {countryIndex} from '../game/trade-relations.mjs';
 import {isHuman} from '../game/human-players.mjs';
 import {landBattleStartHealth} from '../game/campaign-battle.mjs';
+import {defaultPlayerHandicap} from '../game/player-handicaps.mjs';
 
 // A room code permits joining a lobby, never impersonating an existing seat.
 // Tokens, other players' submitted orders, treasuries and unexplored deposits
@@ -19,7 +20,7 @@ export function roomView(room,nation){
  const r=structuredClone(room),p=r.players.find(p=>p.nation===nation);
  if(!p)throw Error('Not a member of this room');
  const view={protocol:r.protocol,code:r.code,revision:r.revision,phase:r.phase,turn:r.game?.turn??0,year:r.game?.year??1500,nation,sequence:p.sequence,host:r.players[0].nation,
-  players:r.players.map(({name,nation,ready})=>({name,nation,ready,alive:r.game?.nations[nation]?.alive!==false})),decisions:[],battle:null,offers:[],game:null};
+  players:r.players.map(({name,nation,ready,handicap})=>({name,nation,ready,alive:r.game?.nations[nation]?.alive!==false,handicap:r.game?r.game.playerHandicaps?.[nation]??null:handicap??defaultPlayerHandicap()})),decisions:[],battle:null,offers:[],game:null};
  if(!r.game)return view;
  const s=r.game;
  const {input}=campaignExternalResources(s,nation),partners={};

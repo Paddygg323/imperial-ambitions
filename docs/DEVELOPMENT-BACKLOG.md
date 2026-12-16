@@ -1018,6 +1018,48 @@ improvement to something already present, rather than a wholly missing feature.
     (50,000 cash, normal army, consulates in the six Old World minors, simple
     luxuries), reload, and Game menu → Difficulty read-only.
 
+68. [ ] **Per-player handicaps for human players in a multiplayer room.** Paddy, 16
+    December 2026, clarified that item 67's spec missed what he meant: the per-player
+    handicaps from his own mod of the original, "Imperialism II – Family Hotseat",
+    described in `Family-Hotseat-Two-Player-Handicaps.md`. In the mod each human player
+    gets their own Starting balance, Starting tech and Resources; they apply once at
+    the start, on top of the shared campaign rules, and computer nations are unchanged.
+    This is the mod's design, not the unmodified original, which applies its difficulty
+    settings to every human alike. Imperial Ambitions has no same-device hotseat mode,
+    so Paddy chose to put the handicaps in online rooms. The host sets each player's
+    row in the lobby; every player sees every row, live; the values are fixed when the
+    host starts and remain visible on the Room screen afterwards. Shared rules in a room
+    stay Normal, as before. Code: `game/player-handicaps.mjs`, room action `handicap`
+    in `server/room.mjs`, `createGame({playerHandicaps})` (saved as
+    `s.playerHandicaps`, validated on load), lobby controls in
+    `game/multiplayer-client.mjs`.
+    - Starting balance replaces the treasury: Very low $5,000, Low $8,000, Normal
+      $12,000, High $25,000, Very high $50,000, or Custom $0–$1,000,000 (whole dollars).
+      The five fixed amounts are exactly the original's five human Treasury Head Start
+      values, which the game already used.
+    - Resources: Shared rules, +30% or +60% of each of the 28 opening commodities,
+      rounded up per commodity (integer arithmetic, so 10 becomes 13, not 14); zero
+      stays zero. Opening stock only.
+    - Starting tech: Reduced tech (no head-start discoveries) and Shared rules (Normal
+      gives Land Enclosure and Crop Rotation) work. **Some/Large/Very large advantage
+      (2/4/6 discoveries) are shown as "not yet available"**: the mod's
+      `family_tech.py`, which says which discoveries make up each total, is not on this
+      computer. Paddy to supply the list or the file; then it is one table in
+      `game/player-handicaps.mjs`.
+    - Older lobbies with no handicap rows start everyone at Normal.
+
+    Verification: `game/test/player-handicaps.test.mjs` (the mod's tables and worked
+    stock examples, strict validation, host-only lobby edits, rows visible to every
+    player and fixed after the start, effects on each human with every computer nation
+    unchanged, all-Normal rows identical to the previous room start, save/load without
+    reapplying, tampered saves rejected); full `npm test` 1190/1190 passed. Checked in the real game
+    with the local room server (`npm run multiplayer:dev`) at 375×812 in two isolated
+    browser tabs: the host set the guest (Portugal) to Custom $30,000 / Reduced tech /
+    Slightly increased; the guest saw it update live; after the start Portugal had
+    $30,000, no head-start discoveries and +30% stock (timber 20→26, grain 30→39,
+    fabric 4→6, cast iron 8→11), England had the Normal start, and the Room screen
+    showed both rows read-only. Keyboard focus stays on a field after its change saves.
+
 ## Suggested sequence
 
 First address accidental movement and zoom responsiveness (5, 6); ocean discovery

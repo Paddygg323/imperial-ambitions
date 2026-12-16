@@ -9,6 +9,7 @@ import {battleCommand,battleSideCanAct} from '../game/battle.mjs';
 import {chooseBattleAction} from '../game/battle-ai.mjs';
 import {openMarket} from '../game/trade.mjs';
 import {advanceComputerTrade,acceptMarketOffer} from './market.mjs';
+import {defaultPlayerHandicap,validPlayerHandicap} from '../game/player-handicaps.mjs';
 
 export const PROTOCOL=1;
 const assert=(ok,message)=>{if(!ok)throw Error(message);};
@@ -22,7 +23,7 @@ const instantBattleSteps=400;
 export function seat(name,nation,hash){
  assert(typeof name==='string'&&name.trim().length>=1&&name.trim().length<=24&&!/[\x00-\x1f<>]/.test(name),'Use a player name of 1–24 characters');
  assert(countries.includes(nation),'Choose a Great Power');
- return {name:name.trim(),nation,hash,ready:false,sequence:0,lastRequest:null};
+ return {name:name.trim(),nation,hash,ready:false,sequence:0,lastRequest:null,handicap:defaultPlayerHandicap()};
 }
 export function createRoom({code,name,nation,hash,seed,now=Date.now()}){
  return {protocol:PROTOCOL,code,revision:0,created:now,updated:now,phase:'lobby',seed,players:[seat(name,nation,hash)],game:null,battles:[]};
@@ -125,9 +126,18 @@ export function roomCommand(room,nation,envelope){
  assert(action&&typeof action.type==='string','Choose an action');
  if(action.type==='start'){
   assert(r.phase==='lobby'&&p===r.players[0]&&r.players.length>=2,'Only the host can start, with at least two players');
-  r.game=createGame({player:r.players[0].nation,humanPlayers:r.players.map(p=>p.nation),seed:r.seed,preferenceSeed:r.seed,transportModel:'ports'});
+  // Lobbies opened before per-player handicaps existed start everyone at Normal.
+  const playerHandicaps=Object.fromEntries(r.players.map(p=>[p.nation,p.handicap??defaultPlayerHandicap()]));
+  r.game=createGame({player:r.players[0].nation,humanPlayers:r.players.map(p=>p.nation),seed:r.seed,preferenceSeed:r.seed,transportModel:'ports',playerHandicaps});
   for(const n of humanPlayers(r.game))r.game.nations[n].autoProduction=true;
   r.phase='planning';
+ }else if(action.type==='handicap'){
+  assert(r.phase==='lobby'&&p===r.players[0],'Only the host can set handicaps, before the campaign starts');
+  const target=r.players.find(q=>q.nation===action.nation);
+  assert(target,'That nation is not in the room');
+  assert(validPlayerHandicap(action.settings),'Choose a valid handicap');
+  const {balance,cash,tech,resources}=action.settings;
+  target.handicap=balance==='custom'?{balance,cash,tech,resources}:{balance,tech,resources};
  }else{
   assert(r.game&&turn===r.game.turn,'This turn has already finished; refresh the room');
   if(action.type==='order'){
