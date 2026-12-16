@@ -1091,6 +1091,29 @@ improvement to something already present, rather than a wholly missing feature.
     only seen land. Paddy's turn-68 save, checked in the game: the Incas (18 of 53 tiles
     before), Kwakiutl (9 of 34) and Pueblo (35 of 64) now show whole.
     Test `diplomacy-map-capitals.test.mjs`.
+70. [ ] **Beaten armies retreat from battle.** Paddy, 16 December 2026: "When an old
+    world power is in a clearly lost fight they should retreat. The Spanish knight moved
+    forwards and so died when he could have run away", then "The AI should retreat if
+    its under half strength or if it cant kill any more enemy units." and "no its just
+    own strength vs enemy strength how the fight started is irrelevant". Rebuild policy in
+    `clearlyLost` (`game/battle-ai.mjs`), not the original's battle AI. On each of its
+    moves a non-tribal army orders the normal retreat when its fighting strength
+    (firepower + melee + defence per regiment, scaled by the share still fighting) is
+    under half the enemy's, or when none of its regiments can damage any enemy regiment left
+    (a lone general always retreats). A general rallies adjacent wounded first. Tribal
+    armies fight on, and battles at a fort keep the existing siege rules. The same
+    battle AI also plays the player's army in Auto battle and instant results, so a
+    beaten player army retreats there too. Test `battle-retreat-ai.test.mjs` (lone
+    knight against three pikemen retreats and heads for its edge; two equally mauled
+    armies fight on).
+71. [ ] **Choose regiments lists only the tapped garrison.** Paddy, 16 December 2026:
+    "theres an issue when selecting units when I clikc my brisbane tent my units from
+    elsewhere are in the list". The Army panel opened by Choose regiments now lists only
+    the regiments in the selected group's province, headed "Regiments in <province>",
+    with a Show all regiments button; the Army button in the toolbar still lists every
+    regiment (`armyRosterProvince` in `game/app.mjs`). Checked in the game with
+    Paddy's turn-70 save: the Uri garrison listed its 3 regiments; Show all regiments
+    added the 4 in Popocatepetl.
 
 ## Suggested sequence
 
