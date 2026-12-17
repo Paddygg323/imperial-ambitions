@@ -110,7 +110,8 @@ test('at war, a European land front comes before the enemy colony beside one of 
  const neighbour=s.provinces.find(p=>p.id===[...adj[colony.id]].find(q=>!s.provinces.find(r=>r.id===q)?.old));
  colony.owner=id;neighbour.owner=enemy;neighbour.fort=0;
  // Map 5091: Spain had a siege train for Lisbon (fort 1) and still turned to the colony.
- s.armies.push({id:'gun',owner:id,province:s.provinces.find(p=>p.old&&p.owner===id).id,type:'culverin',hp:100,experience:0,order:null});
+ // A siege train is the three mobile guns the siege rule needs (backlog item 72).
+ for(let i=0;i<3;i++)s.armies.push({id:'gun'+i,owner:id,province:s.provinces.find(p=>p.old&&p.owner===id).id,type:'lightArtillery',hp:100,experience:0,order:null});
  const p=campaignObjective(s,id);
  assert.ok(p?.old,'the war is fought in Europe, not over the colony');
  assert.equal(militaryController(s,p),enemy);
@@ -127,10 +128,14 @@ test('at war without guns, the enemy colony beside ours comes before a fortified
  const home=s.provinces.find(p=>p.old&&p.owner===id).id;
  s.armies=s.armies.filter(u=>u.owner!==id).concat(['pikeman','lancer','lancer'].map((type,i)=>({id:'sp'+i,owner:id,province:home,type,hp:100,experience:0,order:null})));
  assert.equal(campaignObjective(s,id)?.id,neighbour.id,'no guns: the colony');
- s.armies.push({id:'gun',owner:id,province:home,type:'culverin',hp:100,experience:0,order:null});
- assert.ok(campaignObjective(s,id)?.old,'with guns the European front comes first again');
+ // Paddy, 16 December 2026: one gun is not a siege. Spain held a single Horse
+ // Artillery and still aimed at Amsterdam's fort instead of the New World border.
+ s.armies.push({id:'gun0',owner:id,province:home,type:'lightArtillery',hp:100,experience:0,order:null});
+ assert.equal(campaignObjective(s,id)?.id,neighbour.id,'one gun: still the colony');
+ for(let i=1;i<3;i++)s.armies.push({id:'gun'+i,owner:id,province:home,type:'lightArtillery',hp:100,experience:0,order:null});
+ assert.ok(campaignObjective(s,id)?.old,'with a full siege train the European front comes first again');
  for(const p of s.provinces)if(p.old&&p.owner===enemy)p.fort=0;
- s.armies=s.armies.filter(u=>u.id!=='gun');
+ s.armies=s.armies.filter(u=>!u.id.startsWith('gun'));
  assert.ok(campaignObjective(s,id)?.old,'an unfortified European front needs no guns');
 });
 test('a Great Power war targets the weaker army (regiments weighted by type) and never an ally',async()=>{

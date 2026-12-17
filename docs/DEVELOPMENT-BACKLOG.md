@@ -1114,6 +1114,20 @@ improvement to something already present, rather than a wholly missing feature.
     regiment (`armyRosterProvince` in `game/app.mjs`). Checked in the game with
     Paddy's turn-70 save: the Uri garrison listed its 3 regiments; Show all regiments
     added the 4 in Popocatepetl.
+72. [ ] **A computer power without a siege train fights on its New World border.**
+    Paddy, 16 December 2026: "why isnt spain attacking in the new world? The reason for
+    the war was that they shared a new world border with holland. Taking a capital is
+    ideal but without horse artillary its not an option" and "The reason they have no
+    armies is that they have no food/workforce". Spain declared on Holland on turn 67 and
+    never attacked: it aimed at Amsterdam (fort 1), whose siege rule needs 3 mobile guns,
+    while it held 1 Horse Artillery (the item 12-December check only asked for any gun).
+    `campaignObjective` now counts a fortified target only when `siegeGunsReady`
+    (`game/ai-siege.mjs`) finds the guns that siege needs; otherwise an enemy colony
+    beside one of its own comes first. Replaying Paddy's turn-70 save: Spain turned to
+    Hobart, then Popocatepetl, and gathered 5 regiments in Ixtacihuatl by turn 76, but
+    with 2 kept there on guard only 3 could march against the 4 required, so it still
+    did not attack by turn 77. Tests in `ai-campaign.test.mjs` (one gun is still the
+    colony; a full siege train turns to Europe).
 
 ## Suggested sequence
 
