@@ -1128,6 +1128,35 @@ improvement to something already present, rather than a wholly missing feature.
     with 2 kept there on guard only 3 could march against the 4 required, so it still
     did not attack by turn 77. Tests in `ai-campaign.test.mjs` (one gun is still the
     colony; a full siege train turns to Europe).
+73. [ ] **Garrison tents, and computer powers that defend by threat and attack weak points.**
+    Paddy, 18 December 2026: "The AI needs to think critically about defending. all
+    troops should be used wisely to attack and defend. The AI should look for weaknesses
+    in the enemies defence and commit troops there, The AI should look at key provinces
+    to defend"; "Adjacent enemy provinces should have a number of small tents that gives
+    a clue to the number of enemy troops there. undefended provinces should have 0 tents.
+    1-4 units is one tent 4-8 2 and 8+ 3 tents."; "When assessing weakenesses the AI
+    should consider forts."; defend provinces "that gives it access to multiple new
+    provnces", "defend a province with a diamond in more", "Provinces that border the
+    capital are also important to defend"; "The AI should be actively looking to capture
+    key provinces from the enemy and be proactive in waging war".
+    - `game/garrison-clue.mjs`: 0 tents for none, 1 for 1–4, 2 for 5–7, 3 for 8+, for any
+      foreign province bordering one of ours. The map draws them in the owner's colour
+      (at the nearest visible land when the town is still in the mist); the province
+      panel names the band. Computer powers see only these clues.
+    - `game/ai-front.mjs` `defenceNeeds`: in an Old World war each province's guard follows
+      the tents beside it, raised by its gateways (our provinces no enemy touches yet),
+      riches (a diamond mine counts 4) and bordering the capital, lowered one per fort
+      level; no enemy tents, no guard (the capital keeps 2). Tribes and anarchy are not
+      threats. Replaces the flat 2 per front.
+    - `attackScore`: wartime border targets ranked by worth, enemy provinces opened and a
+      capital, against tents plus two per fort level. `attackLine`: 2 for an empty
+      province, else at least 4, 7 or 10 by tents; an attack commits up to twice that and
+      leaves no guard against the province it attacks.
+    - Replay of Paddy's turn-70 save: Holland attacked Spain's Mayapan on turn 71 and won;
+      Spain attacked Popocatepetl with 8 on turn 76 and took it, then the empty Lamanai
+      with 2 on turn 78 and turned to Taz. Tests: `ai-front.test.mjs` (6); one `ai-military.test.mjs` and one
+      `ai-expedition.test.mjs` expectation changed (with no enemy tents a source keeps no
+      guard; survivors attack again instead of regrouping). Full suite 1,205 pass.
 
 ## Suggested sequence
 

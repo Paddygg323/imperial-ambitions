@@ -59,7 +59,7 @@ test('an expedition waits for its regiments and enough established holds, then l
  const attackers=planMilitary(ordered,id,command).armies.filter(u=>u.owner===id&&u.order?.province===p.id&&u.order.job==='attack');
  assert.deepEqual(attackers.map(u=>u.id),s.armies.filter(u=>u.owner===id).map(u=>u.id));
 });
-test('an Old World war takes priority over the coast and keeps two regiments at the source',()=>{
+test('an Old World war takes priority over the coast; with no enemy tents the source keeps no guard',()=>{
  const {s,p,n}=coastFixture();s.wars=[[id,'spain']];
  const target=campaignObjective(s,id);assert.ok(target?.old);target.fort=0;
  const adj=provinceAdjacency(s),source=s.provinces.find(q=>q.owner===id&&adj[q.id]?.has(target.id));
@@ -72,7 +72,8 @@ test('an Old World war takes priority over the coast and keeps two regiments at 
  if(source.id!==capital)for(let i=0;i<2;i++)s.armies.push({...troops[i],id:'capital-guard'+i,province:capital});
  const next=planMilitary(s,id,command),attackers=next.armies.filter(u=>u.owner===id&&u.order?.job==='attack');
  assert.equal(attackers.length,4);assert.ok(attackers.every(u=>u.order.province!==p.id));
- assert.equal(next.armies.filter(u=>u.owner===id&&u.province===source.id&&!u.order).length,2);
+ // Paddy, 18 December 2026: guards follow the enemy tents (backlog 73); Spain shows none.
+ assert.equal(next.armies.filter(u=>u.owner===id&&u.province===source.id&&!u.order).length,0);
 });
 test('an unrevealed or uncharted coast, a pact, and a living investor exclude tribal targets',()=>{
  const {s,n,p,tile}=coastFixture();

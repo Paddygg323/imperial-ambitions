@@ -123,7 +123,9 @@ test('recruitment waits for actual casualties rather than replacing committed at
  const ordered=planMilitary(s,'france',command);assert.equal(ordered.construction.length,0);
  const casualties=new Set(ordered.armies.filter(u=>u.order?.job==='attack').map(u=>u.id));assert.ok(casualties.size);
  const survivors=loadGame(saveGame(ordered));survivors.armies=survivors.armies.filter(u=>!casualties.has(u.id));
- const reassigned=planMilitary(survivors,'france',command);assert.equal(reassigned.construction.length,0,'use existing reserves first');assert.ok(reassigned.armies.some(u=>u.order?.job==='deploy'));
+ const reassigned=planMilitary(survivors,'france',command);assert.equal(reassigned.construction.length,0,'use existing reserves first');
+ // Spain shows no tents, so the survivors attack again rather than wait to regroup.
+ assert.ok(reassigned.armies.some(u=>['deploy','attack'].includes(u.order?.job)));
  const depleted=loadGame(saveGame(survivors));depleted.armies=[];
  const replacement=planMilitary(depleted,'france',command);assert.ok(replacement.construction.some(c=>c.kind==='army'));
  assert.ok(replacement.nations.france.workers.length<depleted.nations.france.workers.length);
