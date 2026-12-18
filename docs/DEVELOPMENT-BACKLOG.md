@@ -1214,7 +1214,23 @@ improvement to something already present, rather than a wholly missing feature.
     two browsers through the tunnel; the seat kept after switching to a second tunnel.
     Found on this PC's connection: QUIC tunnels sometimes fail to register and the TCP
     fallback is blocked by an intercepting certificate (likely a VPN), so a new tunnel can
-    take a few attempts. Not verified: a long game and real players on other networks.
+    take a few attempts. Long game, 18 December: two browsers (Chrome as England and host,
+    the built-in browser as Portugal) played room ZXN8DQ4R5Z through the tunnel for 113
+    turns with no client errors; the room stayed near 70KB. Exercised: an alliance between
+    the humans, peace offers accepted and declined, war warnings, a human battle through
+    the shared battle screen (Instant result and Auto battle), England eliminated by
+    Holland with the room continuing for Portugal, and reconnecting after interruptions.
+    Found and fixed: playing at the tunnel's own address was refused as a foreign origin
+    (`scripts/multiplayer-dev.mjs` now trusts its forwarded trycloudflare host); after the
+    PC slept for 35 minutes Cloudflare had dropped the tunnel while cloudflared kept
+    running, so the host never replaced it. The host command now keeps Windows awake,
+    checks the address every minute and replaces a dead tunnel, and prints the invite
+    only once the address answers, because cloudflared can report a registered
+    connection for an address Cloudflare never publishes. After that sleep every new
+    quick tunnel on this connection registered but was never published (Cloudflare's
+    status page showed Tunnel operational); the cause is unknown, possibly the VPN
+    address or quick-tunnel limits. Not verified: real players on other networks, a
+    reliable tunnel after that failure, Android (still on the public server).
 
 ## Suggested sequence
 

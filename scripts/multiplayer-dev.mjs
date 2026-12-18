@@ -22,7 +22,9 @@ const staticServer=createStaticServer({root:resolve(root,'dist'),project:'imperi
 const server=createServer(async(req,res)=>{
  if(!req.url.startsWith('/api/')){staticServer.emit('request',req,res);return;}
  try{
-  const request=new Request('http://127.0.0.1:'+server.address().port+req.url,{method:req.method,headers:req.headers,...(!['GET','HEAD'].includes(req.method)?{body:Readable.toWeb(req),duplex:'half'}:{})});
+  // Behind a tunnel the page's origin is the public address the request arrived on.
+  const forwarded=req.headers['x-forwarded-proto']==='https'&&/^[a-z0-9-]+\.trycloudflare\.com$/.test(req.headers.host??'');
+  const request=new Request((forwarded?'https://'+req.headers.host:'http://127.0.0.1:'+server.address().port)+req.url,{method:req.method,headers:req.headers,...(!['GET','HEAD'].includes(req.method)?{body:Readable.toWeb(req),duplex:'half'}:{})});
   const response=await multiplayerFetch(request,{DB,LOCAL_PREVIEW:true,ALLOWED_ORIGINS});res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
  }catch(error){console.error(error);res.writeHead(500);res.end('Preview request failed');}
 });

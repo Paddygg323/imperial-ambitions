@@ -103,17 +103,23 @@ npm run multiplayer:host
 ```
 
 It starts the room server (rooms are kept in `work/multiplayer-host`) and a free
-Cloudflare quick tunnel, waits until cloudflared reports a registered connection (replacing a tunnel
-that does not connect within a minute) and prints an invite link for the public play page, of the form
+Cloudflare quick tunnel, waits until the tunnel's address really answers (looked up through
+Cloudflare's 1.1.1.1, replacing a tunnel that does not answer within two minutes) and prints
+an invite link for the public play page, of the form
 `…chatgpt.site/?server=https://<name>.trycloudflare.com/`. Everyone, host included,
 opens that link; the room screen then shows an invite link with the room code filled in.
-Keep the window open and the computer awake for the whole game. If the tunnel drops, the
-command starts a new one and prints a new link: seats are kept, because the seat key
+Keep the window open for the whole game. On Windows the command asks the computer not to
+sleep while it runs (a closed laptop lid still sleeps): a sleeping computer loses the
+tunnel, and Cloudflare forgets the address while cloudflared keeps running. The command
+checks the address every minute; after three failed checks, or if the tunnel drops, it
+starts a new one and prints a new link. Seats are kept, because the seat key
 stays with the public page and only the server address changes. `?server=public`
 returns a browser to the public server. Only `*.trycloudflare.com` and local addresses
 are accepted as servers; the room server accepts the public page as an origin only when
 `MULTIPLAYER_ORIGINS` lists it, which the host command does. The Android app still
-uses the public server.
+uses the public server. Players rejoin after a new link with Multiplayer → Rejoin saved
+room. Battles advance only while at least one player's page polls the room, and browsers
+slow pages in background tabs, so keep the game tab in front during battles.
 
 ## Verification limits
 
