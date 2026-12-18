@@ -1199,6 +1199,22 @@ improvement to something already present, rather than a wholly missing feature.
     Not verified: the room server on the public site still runs the older rules until it
     is redeployed (only possible from the Codex app's Sites tools), the host's CPU limit
     for one request is unknown, and a full online campaign has never been played.
+76. [ ] **Host online games on the owner's computer for free.** Paddy, 18 December 2026:
+    "Can we not take over the hosting here?  maybe you can doa better job than codex?",
+    "Is there nothing we can do for free?" and "Yes, host on my PC".
+    `npm run multiplayer:host` (`scripts/multiplayer-host.mjs`) runs the room server with its
+    own SQLite store (`work/multiplayer-host`) and a free Cloudflare quick tunnel, replaces a
+    tunnel that has not registered within a minute, and prints an invite link for the
+    public play page. `game/multiplayer-client.mjs` accepts `?server=` (only
+    `*.trycloudflare.com` or local addresses; `?server=public` goes back), keeps the
+    server with the seat, moves an existing hosted seat to a new tunnel address, fills in
+    `?room=`, and shows the host an invite link. `server/api.mjs` accepts extra page
+    origins from `MULTIPLAYER_ORIGINS`. Checked: health and cross-origin rules through the
+    tunnel (public page allowed, other origins 403); a room created and a turn played by
+    two browsers through the tunnel; the seat kept after switching to a second tunnel.
+    Found on this PC's connection: QUIC tunnels sometimes fail to register and the TCP
+    fallback is blocked by an intercepting certificate (likely a VPN), so a new tunnel can
+    take a few attempts. Not verified: a long game and real players on other networks.
 
 ## Suggested sequence
 

@@ -93,6 +93,28 @@ Deploy a compatible backend before publishing a client that needs it. Preserve
 the existing Site ID, public URL, migration history and database. Backend source
 is authored here, never directly in the generated deployment checkout.
 
+## Hosting a game on your own computer
+
+Free alternative to the Sites backend, with no per-request time limit. Needs Node 24
+and cloudflared (`winget install Cloudflare.cloudflared`). Run:
+
+```
+npm run multiplayer:host
+```
+
+It starts the room server (rooms are kept in `work/multiplayer-host`) and a free
+Cloudflare quick tunnel, waits until cloudflared reports a registered connection (replacing a tunnel
+that does not connect within a minute) and prints an invite link for the public play page, of the form
+`…chatgpt.site/?server=https://<name>.trycloudflare.com/`. Everyone, host included,
+opens that link; the room screen then shows an invite link with the room code filled in.
+Keep the window open and the computer awake for the whole game. If the tunnel drops, the
+command starts a new one and prints a new link: seats are kept, because the seat key
+stays with the public page and only the server address changes. `?server=public`
+returns a browser to the public server. Only `*.trycloudflare.com` and local addresses
+are accepted as servers; the room server accepts the public page as an origin only when
+`MULTIPLAYER_ORIGINS` lists it, which the host command does. The Android app still
+uses the public server.
+
 ## Verification limits
 
 Automated checks cover six human seats, separate order ownership, locked orders,

@@ -66,7 +66,7 @@ export async function multiplayerAPI(request,env,{store=env.DB?new D1RoomStore(e
 }
 export async function multiplayerFetch(request,env,options){
  const origin=request.headers.get('Origin'),url=new URL(request.url);
- const allowed=!origin||origin===url.origin||['https://appassets.androidplatform.net','https://localhost','http://localhost'].includes(origin)||env.LOCAL_PREVIEW&&/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin);
+ const allowed=!origin||origin===url.origin||['https://appassets.androidplatform.net','https://localhost','http://localhost'].includes(origin)||env.LOCAL_PREVIEW&&/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)||(env.ALLOWED_ORIGINS??[]).includes(origin);
  if(!allowed)return json({error:'Origin not allowed'},403);
  const response=request.method==='OPTIONS'?new Response(null,{status:204}):await multiplayerAPI(request,env,options);
  const headers=new Headers(response.headers);

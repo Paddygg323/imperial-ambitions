@@ -20,6 +20,7 @@
     "test:smoke": "node scripts/smoke.mjs",
     "check:assets": "node scripts/check-assets.mjs",
     "multiplayer:dev": "node scripts/multiplayer-dev.mjs",
+    "multiplayer:host": "node scripts/multiplayer-host.mjs",
     "test:multiplayer": "node --test game/test/multiplayer.test.mjs",
     "test:multiplayer:browser": "node scripts/test-multiplayer-browser.mjs"
   },
