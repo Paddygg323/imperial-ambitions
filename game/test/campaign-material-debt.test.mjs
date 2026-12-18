@@ -32,7 +32,7 @@ test('material debt is paid by domestic and purchased goods without duplicating 
 test('advances cannot bypass human costs or failed recruitment, and malformed debt is rejected',()=>{
  const s=fixture();s.player='france';
  assert.throws(()=>command(s,'france',{type:'trainWorker',worker:'apprentice',materialAdvance:true}),/AI planning/);
- assert.throws(()=>command(s,'france',{type:'trainWorker',worker:'apprentice'}),/paper/);
+ assert.throws(()=>command(s,'france',{type:'trainWorker',worker:'apprentice'}),/Paper/);
  s.player='england';s.nations.france.cash=-100000;
  const before=structuredClone(s);assert.throws(()=>command(s,'france',{type:'trainWorker',worker:'apprentice',materialAdvance:true}));assert.deepEqual(s,before);
  s.nations.france.cash=1000;s.nations.france.materialDebt={paper:-1};

@@ -28,7 +28,7 @@ try{
  await page.reload();await page.locator('[data-panel="civilians"]').tap();await page.locator('#panelBody .row').filter({hasText:'Builder'}).getByRole('button',{name:'Select',exact:true}).tap();
  assert.match(await page.locator('#selection').innerText(),/Land purchased by England/);assert.match(await page.locator('#selection').innerText(),/Buy these resources through trade/);
  await page.screenshot({path:'work/rebuild-v2/phone-purchased-land.png'});
- await page.getByRole('button',{name:'Develop → 1',exact:true}).tap();saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('imp2-rebuild-v3')));assert.equal(saved.civilians.find(c=>c.owner==='england'&&c.type==='builder').order.job,'develop');
+ await page.getByRole('button',{name:'Develop → 1 · 1 lumber + 1 cast iron',exact:true}).tap();saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('imp2-rebuild-v3')));assert.equal(saved.civilians.find(c=>c.owner==='england'&&c.type==='builder').order.job,'develop');
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);
  console.log('Packaged412x915 touch quote, paid purchase, reload, completion and foreign builder order pass. Chromium, not physical Pixel/WebView.');
 }finally{await browser.close();}

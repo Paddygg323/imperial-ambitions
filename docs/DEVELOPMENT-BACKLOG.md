@@ -1213,7 +1213,7 @@ improvement to something already present, rather than a wholly missing feature.
     tunnel (public page allowed, other origins 403); a room created and a turn played by
     two browsers through the tunnel; the seat kept after switching to a second tunnel.
     Found on this PC's connection: QUIC tunnels sometimes fail to register and the TCP
-    fallback is blocked by an intercepting certificate (likely a VPN), so a new tunnel can
+    fallback is blocked by an intercepting certificate (cause unknown; Paddy has no VPN), so a new tunnel can
     take a few attempts. Long game, 18 December: two browsers (Chrome as England and host,
     the built-in browser as Portugal) played room ZXN8DQ4R5Z through the tunnel for 113
     turns with no client errors; the room stayed near 70KB. Exercised: an alliance between
@@ -1228,9 +1228,46 @@ improvement to something already present, rather than a wholly missing feature.
     only once the address answers, because cloudflared can report a registered
     connection for an address Cloudflare never publishes. After that sleep every new
     quick tunnel on this connection registered but was never published (Cloudflare's
-    status page showed Tunnel operational); the cause is unknown, possibly the VPN
-    address or quick-tunnel limits. Not verified: real players on other networks, a
+    status page showed Tunnel operational); the cause is unknown (Paddy confirmed he has no
+    VPN), possibly quick-tunnel limits or filtering on this connection. Not verified: real players on other networks, a
     reliable tunnel after that failure, Android (still on the public server).
+77. [ ] **Play a full online game as two nations and fix what looks wrong.** Paddy,
+    18 December 2026: "play a full game where you are doing everything a real player would
+    so play a full game please a look out for bugs especially visual one/ things that look
+    bad or out of place", then "make the game mulirplayer", "no single player" and "you play
+    2 nations at the same time". Room BA5BZL43UD on the local room server: France in the
+    built-in browser (1280x800) and England in Chrome (1280x631), each played turn by turn
+    with production, recruiting, research, civilians, trade bids and sales, treaties and
+    the shared trade and decision screens. Fixed from what that play turned up:
+    - Lobby text ran into the parchment frame and "Rejoin saved room" touched "Back"
+      (`multiplayer.css` padding, `.multiplayer-actions`); buttons now dim while a request
+      is in flight; handicap lines show only in the lobby and planning screens.
+    - The materials drawer kept a navy background under dark ink, so only the icons could
+      be read; it is now vellum like the cabinet (`menu-vellum.css`).
+    - The map hint sat under the map frame (`royal.css`); civilian names floated mid-row
+      (`royal.css`); research icons covered the start of technology names
+      (`research-register.css`); the diplomacy atlas drew Europe about 490px wide on a
+      1280px desk and now uses the free height (`scholar-council.css`); an unchosen nation
+      turned navy with dark text on hover in the start menu (`main-menu.css`).
+    - Reports and accounts printed ids such as "castIron", "italy to england" and
+      lowercase sentence starts; they now use the goods' and countries' names
+      (`location-label.mjs`). The shortage toast also names the good (`engine.mjs`).
+    - Develop and road buttons now show their lumber and cast iron cost and say why
+      develop is unavailable (research needed, or fully developed) (`app.mjs`). An
+      explorer sent to an already searched tile still explores: the order also reveals the
+      province interior, so the tests caught a draft that skipped it and it was withdrawn.
+    - Recruiting with labour already over-committed said "Free labour: need 0, have 0";
+      it now says how much the workshop orders are over (`recruit-shortfall.mjs`). The
+      seat note under "Leave screen" no longer runs into the corner flourish.
+    - A sale offer could not be lowered once its goods were used or shipped ("These goods
+      are reserved for manufacturing or absent"); lowering is now always allowed
+      (`trade.mjs`).
+    - The header said "supply shortfall" in red while the rations table said stores cover
+      ten turns; it now says "drawing on stores" until the stores are forecast to run out.
+    Left as designed: each turn opens in map-only view and an order moves the map to the
+    next waiting unit (`app.mjs` turn-start attention). Not fixed: the Tile register is
+    long and noisy. The room server keeps the rules it
+    loaded at start, so the running game still has the old sale rule until it restarts.
 
 ## Suggested sequence
 
