@@ -63,3 +63,13 @@ test('an attack brings what the tents call for',()=>{
  for(let i=6;i<9;i++)s.armies.push(regiment('spain',enemy.id,i));
  assert.equal(attackLine(s,'france',enemy,false),10);
 });
+test('no tents for a neighbour whose town is still unexplored',()=>{
+ const s=createGame({simpleFood:true}),adj=provinceAdjacency(s);s.armies=[];
+ const a=s.provinces.find(p=>!p.old&&[...adj[p.id]].some(q=>!s.provinces.find(r=>r.id===q).old));
+ const b=s.provinces.find(p=>p.id===[...adj[a.id]].find(q=>!s.provinces.find(r=>r.id===q).old));
+ a.owner='france';b.owner='spain';for(const t of s.tiles)if(t.province===b.id)t.owner='spain';
+ s.nations.france.revealed=[];
+ assert.equal(garrisonClue(s,'france',b),null);
+ s.nations.france.revealed=[b.town];
+ assert.equal(garrisonClue(s,'france',b),0);
+});

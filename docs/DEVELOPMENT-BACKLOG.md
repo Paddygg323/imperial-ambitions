@@ -1141,8 +1141,11 @@ improvement to something already present, rather than a wholly missing feature.
     key provinces from the enemy and be proactive in waging war".
     - `game/garrison-clue.mjs`: 0 tents for none, 1 for 1–4, 2 for 5–7, 3 for 8+, for any
       foreign province bordering one of ours. The map draws them in the owner's colour
-      (at the nearest visible land when the town is still in the mist); the province
-      panel names the band. Computer powers see only these clues.
+      and the province panel names the band. Computer powers see only these clues.
+      Correction, Paddy 18 December 2026: "If a province's town is still unexplored we
+      should not see the tent" — no clue until the town is revealed (the first version
+      drew it on the nearest visible land); a computer power allows one tent's worth of
+      threat from such a neighbour.
     - `game/ai-front.mjs` `defenceNeeds`: in an Old World war each province's guard follows
       the tents beside it, raised by its gateways (our provinces no enemy touches yet),
       riches (a diamond mine counts 4) and bordering the capital, lowered one per fort
@@ -1157,6 +1160,19 @@ improvement to something already present, rather than a wholly missing feature.
       with 2 on turn 78 and turned to Taz. Tests: `ai-front.test.mjs` (6); one `ai-military.test.mjs` and one
       `ai-expedition.test.mjs` expectation changed (with no enemy tents a source keeps no
       guard; survivors attack again instead of regrouping). Full suite 1,205 pass.
+74. [ ] **Computer powers fortify key, resource-rich provinces.** Paddy, 18 December
+    2026: "A fort level is worth more than 1 unit but counting it as one is fine for now.
+    The AI should build forts more often in key provinces with lots of resources."
+    Computer engineers never built forts before. `game/ai-forts.mjs`: a province's case
+    is its riches (a diamond mine 4, gold 2, other resources a quarter, at most 4), the
+    capital (3) or bordering it (1) and, in an Old World war, its visible threat; an
+    inland province other than the capital counts half. Level 1 needs a case of 2,
+    level 2 3.5 and level 3 5 (with the techs the rules already require). An engineer with
+    no transport work moves to the best town and builds when the goods are in stock
+    beyond the army's and a port's reserve; the best fort's goods join the supply
+    reserve so production and bids stock them. Replay of Paddy's turn-70 save: England
+    raised London from 1 to 2 on turn 80; Spain has no engineer and Holland no bronze.
+    Tests: `ai-forts.test.mjs` (3).
 
 ## Suggested sequence
 
