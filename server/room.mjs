@@ -10,11 +10,32 @@ import {chooseBattleAction} from '../game/battle-ai.mjs';
 import {openMarket} from '../game/trade.mjs';
 import {advanceComputerTrade,acceptMarketOffer} from './market.mjs';
 import {defaultPlayerHandicap,validPlayerHandicap} from '../game/player-handicaps.mjs';
+import {campaignPeaceDecision} from '../game/campaign-peace-decision.mjs';
+import {computerAllianceResponse} from '../game/alliance-offer-response.mjs';
+import {historicalMinisters} from '../game/peace-personality.mjs';
 
 export const PROTOCOL=1;
 const assert=(ok,message)=>{if(!ok)throw Error(message);};
 const countries=NATIONS.map(([id])=>id);
-const livePlayers=r=>r.players.filter(p=>r.game?.nations[p.nation]?.alive!==false);
+// Seats still played by a person: not eliminated and not handed to the computer.
+const livePlayers=r=>r.players.filter(p=>!p.resigned&&r.game?.nations[p.nation]?.alive!==false);
+// Paddy, 18 December 2026: "If a player needs to leave can they resign to leave the
+// nation in the hands of the AI?" The nation's waiting decisions are answered as the
+// computer would answer them, then it leaves the human list and the computer plays it
+// from the next planning step (war calls, battles and trade already ask isHuman).
+export function handToComputer(r,nation){
+ const p=r.players.find(p=>p.nation===nation);
+ assert(r.game&&p&&!p.resigned,'That nation is not played by a person');
+ let s=r.game;
+ // Computer diplomacy reads the ministers and war support every computer power starts with.
+ s.nations[nation].ministers??=historicalMinisters(nation);s.nations[nation].warSupport??=1;
+ for(const o of [...(s.incomingPeace??[])].filter(o=>o.target===nation))s=command(s,nation,{type:'respondPeace',proposer:o.proposer,accept:!!campaignPeaceDecision(s,nation,o.proposer).accepted});
+ for(const o of [...(s.incomingAlliances??[])].filter(o=>o.target===nation))s=command(s,nation,{type:'respondAlliance',proposer:o.proposer,accept:!!computerAllianceResponse(s,nation,o.proposer).accepted});
+ s.humanPlayers=humanPlayers(s).filter(n=>n!==nation);delete s.nations[nation].autoProduction;
+ for(const j of r.battles)j.auto=j.auto.filter(n=>n!==nation);
+ p.resigned=true;p.ready=true;r.game=s;
+ if(!livePlayers(r).length)r.phase='finished';
+}
 const battleKey=a=>`${a.attacker}:${a.province}`;
 const parties=a=>[a.attacker,a.defender,a.provinceOwner].filter(Boolean);
 // Instant battles advance in bounded chunks per request, like ordinary battle
@@ -140,7 +161,14 @@ export function roomCommand(room,nation,envelope){
   target.handicap=balance==='custom'?{balance,cash,tech,resources}:{balance,tech,resources};
  }else{
   assert(r.game&&turn===r.game.turn,'This turn has already finished; refresh the room');
-  if(action.type==='order'){
+  assert(!p.resigned||action.type==='tick','You handed your nation to the computer');
+  if(action.type==='resign'){
+   assert(r.phase!=='finished','The campaign has ended');handToComputer(r,nation);
+  }else if(action.type==='handOver'){
+   // The host can hand an absent player's nation to the computer so the room is not stuck.
+   assert(p===r.players[0]&&action.nation!==nation,'Only the host can hand another player’s nation to the computer');
+   assert(r.phase!=='finished','The campaign has ended');handToComputer(r,action.nation);
+  }else if(action.type==='order'){
    assert(r.phase==='planning'&&!p.ready,'Your orders are locked until the next turn');
    assert(!['tradeAccept','respondPeace','respondAlliance','respondWarCall'].includes(action.order?.type),'Use the current decision screen');
    r.game=command(r.game,nation,action.order);

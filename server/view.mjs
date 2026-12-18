@@ -20,7 +20,7 @@ export function roomView(room,nation){
  const r=structuredClone(room),p=r.players.find(p=>p.nation===nation);
  if(!p)throw Error('Not a member of this room');
  const view={protocol:r.protocol,code:r.code,revision:r.revision,phase:r.phase,turn:r.game?.turn??0,year:r.game?.year??1500,nation,sequence:p.sequence,host:r.players[0].nation,
-  players:r.players.map(({name,nation,ready,handicap})=>({name,nation,ready,alive:r.game?.nations[nation]?.alive!==false,handicap:r.game?r.game.playerHandicaps?.[nation]??null:handicap??defaultPlayerHandicap()})),decisions:[],battle:null,offers:[],game:null};
+  canResign:true,players:r.players.map(({name,nation,ready,handicap,resigned})=>({name,nation,ready,resigned:!!resigned,alive:r.game?.nations[nation]?.alive!==false,handicap:r.game?r.game.playerHandicaps?.[nation]??null:handicap??defaultPlayerHandicap()})),decisions:[],battle:null,offers:[],game:null};
  if(!r.game)return view;
  const s=r.game;
  const {input}=campaignExternalResources(s,nation),partners={};
@@ -33,9 +33,9 @@ export function roomView(room,nation){
  for(const o of s.incomingAlliances??[])if(o.target===nation)view.decisions.push({type:'respondAlliance',proposer:o.proposer,title:`Alliance offered by ${s.nations[o.proposer].name}`,text:'Accepting joins their existing wars and commits your nation to the alliance.'});
  const call=s.pendingWarCalls?.[0];
  if(call?.recipient===nation)view.decisions.push({type:'respondWarCall',title:`${s.nations[call.ally].name} calls you to war`,text:`Join the war against ${s.nations[call.enemy].name}, or refuse and break the alliance.`});
- const j=r.battles.find(j=>[j.active.attack.attacker,j.active.attack.defender].includes(nation)&&!j.ack.includes(nation));
+ const j=!p.resigned&&r.battles.find(j=>[j.active.attack.attacker,j.active.attack.defender].includes(nation)&&!j.ack.includes(nation));
  if(j)view.battle={id:j.id,version:j.version,state:j.active.battle,auto:j.auto.includes(nation),instant:{requested:(j.instant??[]).includes(nation),askedBy:(j.instant??[]).filter(n=>n!==nation),waitingFor:[j.active.attack.attacker,j.active.attack.defender].filter(n=>n!==nation&&isHuman(s,n)&&!(j.instant??[]).includes(n)),resolved:!!j.instantResolved},provinceName:s.provinces.find(p=>p.id===j.active.attack.province)?.name,startHealth:landBattleStartHealth(j.active),applied:j.applied,scenery:provinceBattleScenery(s,j.active.attack.province),nativeOwners:tribalCountries(s),nationColors:Object.fromEntries(Object.entries({...s.minors,...s.nations}).map(([id,n])=>[id,n.color]))};
- if(r.phase==='trade')view.offers=marketFrontier(s).filter(o=>o.buyer===nation);
+ if(r.phase==='trade'&&!p.resigned)view.offers=marketFrontier(s).filter(o=>o.buyer===nation);
  const known=new Set(s.tiles.filter(t=>visible(s,nation,t)).map(t=>t.id)),seas=seaKnowledge(s,nation).known;
  const provinces=new Set(s.tiles.filter(t=>known.has(t.id)).map(t=>t.province));
  s.player=nation;

@@ -165,3 +165,41 @@ test('instant resolution, once agreed, blocks manual battle orders',()=>{
  j.instant=['england','portugal'];j.instantResolved=true;
  assert.throws(()=>act(r,'england',{type:'battle',id:j.id,version:j.version,order:{type:'ready'}}),/resolved instantly|finished/);
 });
+// Paddy, 18 December 2026: a player who has to leave resigns and the computer plays on.
+function trio(){let r=createRoom({code:'ABCDEFGH23',name:'Paddy',nation:'portugal',hash:'portugal',seed:1500});joinRoom(r,{name:'England',nation:'england',hash:'england'});joinRoom(r,{name:'France',nation:'france',hash:'france'});return act(r,'portugal',{type:'start'});}
+test('a resigning player hands the nation to the computer and the others carry on',()=>{
+ let r=trio();
+ r=act(r,'england',{type:'resign'});
+ assert.ok(!r.game.humanPlayers.includes('england'));assert.equal(r.game.nations.england.autoProduction,undefined);
+ assert.ok(r.players.find(p=>p.nation==='england').resigned);
+ assert.throws(()=>act(r,'england',{type:'ready',ready:false}),/computer/);
+ const view=roomView(r,'portugal');assert.equal(view.canResign,true);assert.ok(view.players.find(p=>p.nation==='england').resigned);
+ r=act(r,'portugal',{type:'ready',ready:true});r=act(r,'france',{type:'ready',ready:true});
+ for(let i=0;i<5&&r.phase!=='planning';i++)advanceRoom(r,{battleSteps:200});
+ assert.equal(r.game.turn,1,'the turn resolves without the resigned seat');
+ // The computer keeps playing England for several turns.
+ for(let turn=2;turn<=4;turn++){
+  r=act(r,'portugal',{type:'ready',ready:true});r=act(r,'france',{type:'ready',ready:true});
+  for(let i=0;i<5&&r.phase!=='planning';i++)advanceRoom(r,{battleSteps:200});
+  assert.equal(r.game.turn,turn);
+ }
+ assert.ok(r.game.nations.england.alive);
+});
+test('resigning answers waiting diplomacy as the computer would',()=>{
+ let r=trio();
+ r=act(r,'portugal',{type:'order',order:{type:'offerAlliance',target:'england'}});
+ r=act(r,'portugal',{type:'ready',ready:true});r=act(r,'france',{type:'ready',ready:true});r=act(r,'england',{type:'ready',ready:true});
+ assert.equal(r.phase,'diplomacy');assert.equal(roomView(r,'england').decisions[0].type,'respondAlliance');
+ r=act(r,'england',{type:'resign'});
+ assert.ok(!(r.game.incomingAlliances??[]).some(o=>o.target==='england'));
+ for(let i=0;i<5&&r.phase!=='planning';i++)advanceRoom(r,{battleSteps:200});
+ assert.equal(r.game.turn,1);
+});
+test('only the host can hand an absent player to the computer; with nobody left the room ends',()=>{
+ let r=trio();
+ assert.throws(()=>act(r,'france',{type:'handOver',nation:'england'}),/host/);
+ r=act(r,'portugal',{type:'handOver',nation:'england'});assert.ok(!r.game.humanPlayers.includes('england'));
+ assert.throws(()=>act(r,'portugal',{type:'handOver',nation:'england'}),/not played by a person/);
+ r=act(r,'france',{type:'resign'});r=act(r,'portugal',{type:'resign'});
+ assert.equal(r.phase,'finished');
+});

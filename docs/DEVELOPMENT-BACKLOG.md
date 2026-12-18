@@ -1173,6 +1173,32 @@ improvement to something already present, rather than a wholly missing feature.
     reserve so production and bids stock them. Replay of Paddy's turn-70 save: England
     raised London from 1 to 2 on turn 80; Spain has no engineer and Holland no bronze.
     Tests: `ai-forts.test.mjs` (3).
+75. [ ] **Online players can resign; late-game turns are cheaper for the room server.**
+    Paddy, 18 December 2026: "I'm hoping to play a game with 4-5 human players tomorrow -
+    What final tweaks need doing for us to be able to achieve that? Will the mulitplayer
+    system bug out with many players playing a full game? If a player needs to leave can
+    they resign to leave the nation in the hands of the AI?" and "build and deploy it. Can
+    we fix the server issue as well please".
+    Resign: `server/room.mjs` `handToComputer` answers the nation's waiting peace and
+    alliance offers as the computer would (`campaignPeaceDecision`,
+    `computerAllianceResponse`), gives it the historical ministers and full war support
+    computer powers start with, removes it from `humanPlayers` and marks the seat
+    `resigned`; resigned seats no longer hold the turn, and a room with no seats left
+    ends. New actions: `resign` (own nation) and host-only `handOver`. The room screen
+    has a "Leaving the campaign" section with confirmation; the seat list says
+    "Computer (resigned)". Tests: 3 in `multiplayer.test.mjs` (turns resolve for four
+    turns after a resignation; a waiting alliance offer is answered; only the host can
+    hand over; the room ends when everyone has gone). Browser check on the local SQLite
+    preview: host handed the guest's England over, the guest saw the resigned message,
+    and the host's lone End turn moved the room to the next planning step.
+    Server load: the turn's slowest step was `campaignTransportPotential` (1.87 s of
+    2.5 s with five humans at turn 75). It is now memoised on the transport map, the
+    tiles that feed it and the nation's network, and repeated calls return a copy:
+    a three-turn replay of Paddy's turn-70 save gives a byte-identical final state, in
+    25 s instead of 64 s; the five-human turn start fell from 2.8 s to 1.8 s.
+    Not verified: the room server on the public site still runs the older rules until it
+    is redeployed (only possible from the Codex app's Sites tools), the host's CPU limit
+    for one request is unknown, and a full online campaign has never been played.
 
 ## Suggested sequence
 

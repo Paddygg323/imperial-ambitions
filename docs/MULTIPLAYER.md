@@ -40,9 +40,16 @@ response is lost is retried with the same identifier and cannot be charged twice
 The room code permits joining an unstarted lobby, not taking an existing seat.
 
 The browser/app stores a private random seat key. Keep that browser's data:
-clearing it loses access to the seat. Cross-device seat recovery, resigning,
-passwords/accounts, matchmaking, importing solo campaigns and host removal of
-absent players are not implemented. Leaving the screen keeps your seat and
+clearing it loses access to the seat. Cross-device seat recovery,
+passwords/accounts, matchmaking and importing solo campaigns are not implemented.
+
+A player who has to leave can open **Room → Resign · the computer plays my nation**.
+The host can do the same for an absent player (**Hand … to the computer**), so the
+room never waits for someone who has gone. Both ask for confirmation and cannot be
+undone. The nation's waiting peace and alliance offers are answered as the computer
+would answer them; from then on the computer plans, fights, trades and answers calls
+to war for it, with the historical ministers every computer power starts with. Its
+handicap stays. When every seat has resigned the room ends. Leaving the screen keeps your seat and
 returns to the main menu, where you can continue your separate local solo game.
 Online room data is not a solo export.
 
