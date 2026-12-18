@@ -121,6 +121,31 @@ uses the public server. Players rejoin after a new link with Multiplayer → Rej
 room. Battles advance only while at least one player's page polls the room, and browsers
 slow pages in background tabs, so keep the game tab in front during battles.
 
+### Players on the same Wi-Fi (no tunnel)
+
+Quick tunnels often fail to connect on this PC's connection (four in a row on
+18 December 2026). For phones, tablets and laptops on the same Wi-Fi, run instead:
+
+```
+npm run multiplayer:lan
+```
+
+It serves the game and the room server from this computer on port 8787, using the same
+room store as `multiplayer:host` (run one or the other), keeps Windows awake, and prints
+the address to open, such as `http://10.10.45.135:8787/`. Everyone opens that address
+itself, not the public page. Windows must allow incoming connections on that port once,
+from an administrator PowerShell:
+
+```
+New-NetFirewallRule -DisplayName "Imperial Ambitions LAN (8787)" -Direction Inbound -Protocol TCP -LocalPort 8787 -Profile Private -Action Allow
+```
+
+The page is plain http, so the browser treats it as insecure: there is no offline
+cache, and order ids fall back from `crypto.randomUUID` to random bytes. The room server
+accepts a private (10.x, 172.16–31.x, 192.168.x) address as the page's own origin only
+in this mode (`MULTIPLAYER_LAN=1`). Players on other networks still need the tunnel or
+the public server.
+
 ## Verification limits
 
 Automated checks cover six human seats, separate order ownership, locked orders,

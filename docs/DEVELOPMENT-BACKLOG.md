@@ -1231,6 +1231,15 @@ improvement to something already present, rather than a wholly missing feature.
     status page showed Tunnel operational); the cause is unknown (Paddy confirmed he has no
     VPN), possibly quick-tunnel limits or filtering on this connection. Not verified: real players on other networks, a
     reliable tunnel after that failure, Android (still on the public server).
+    Paddy, 18 December 2026: "maybe find a better more reliable way to host?" After four
+    more quick tunnels failed to connect, `npm run multiplayer:lan` (`scripts/multiplayer-lan.mjs`)
+    serves the game to devices on the same Wi-Fi with no tunnel (`MULTIPLAYER_LAN=1` in
+    `scripts/multiplayer-dev.mjs` listens on all interfaces and accepts private addresses
+    as the page's origin). Over plain http `crypto.randomUUID` does not exist, so orders
+    could never have been sent; the client now falls back to random bytes. Checked: room
+    BC2L5B6NTK created in the built-in browser and joined from Chrome, both at
+    `http://10.10.45.135:8787/`, and a turn resolved from 1500 to 1502. Not verified: a
+    second physical device, which needs the Windows Firewall rule in docs/MULTIPLAYER.md.
 77. [ ] **Play a full online game as two nations and fix what looks wrong.** Paddy,
     18 December 2026: "play a full game where you are doing everything a real player would
     so play a full game please a look out for bugs especially visual one/ things that look
