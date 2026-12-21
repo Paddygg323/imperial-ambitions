@@ -1464,9 +1464,15 @@ improvement to something already present, rather than a wholly missing feature.
       for this was not recovered and is left out); a caught enemy spy changes sides 25%
       of the time if we have a spy in its country (`game/random-events.mjs`, hooks in
       `engine.mjs`, `conquest.mjs`, `merchant-battle-cargo.mjs`, `espionage.mjs`).
-    - Not implemented: NewColony, Plague and DiscoverNWCapitol (nothing in the original
-      triggers them; NewColony and Plague are open for Paddy to decide what they should
-      do); BumperCrop (a silent food top-up for computer powers before turn 50, with no
+    - Paddy, same day: "Yes add Plague and new colony" (two events the original sets up
+      but never triggers). Plague is a seventh 2% random event: a power's worker recruits
+      for that turn are cancelled and the fabric paid for them is lost (TRORPlague
+      0x535430: order 10 set to 0, up to 2 fabric a recruit removed). NewColony: every
+      minor that joins an empire brings two of the newest trading ships (carrack, trader,
+      clipper line) with the original's "[country] Joins Empire" news (TRORNewColony
+      0x535280). Tests in `random-events.test.mjs` and `minor-join-offers.test.mjs`.
+    - Not implemented: DiscoverNWCapitol (empty, its own text says "not used"; the New
+      World capital reward does its job); BumperCrop (a silent food top-up for computer powers before turn 50, with no
       news). ArmySize is the original's general award, one for every 10 regiments; item 85
       now uses 10.
     - Paddy, 21 December 2026, on the first version: "Transport disaster reduces everything

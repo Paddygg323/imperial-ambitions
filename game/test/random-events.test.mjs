@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGame,resolveTurn,saveGame,loadGame,transport} from '../engine.mjs';
-import {EVENTS,runRandomEvents,checkReward,doEvent,recruitExperience,rewardConquest,rewardShipOrders,rewardRaid,rewardCaughtSpy,randomEventsOn,currentDeliveryEvents,transportDisasterGoods} from '../random-events.mjs';
+import {createGame,resolveTurn,saveGame,loadGame,transport,command} from '../engine.mjs';
+import {EVENTS,runRandomEvents,checkReward,doEvent,recruitExperience,rewardConquest,rewardShipOrders,rewardRaid,rewardCaughtSpy,randomEventsOn,currentDeliveryEvents,transportDisasterGoods,rewardMinorJoin} from '../random-events.mjs';
 import {campaignDomesticDelivery} from '../campaign-domestic-delivery.mjs';
 import {NATIONS,RICHES} from '../rules.mjs';
 import {countryIndex} from '../trade-relations.mjs';
@@ -18,11 +18,11 @@ const seedWhere=test=>{for(let x=1;;x++)if(test(value(x)))return x;};
 const game=(options={})=>createGame({player:'england',simpleFood:true,seed:1500,preferenceSeed:1,...options});
 const news=(s,key)=>s.reports.filter(r=>r.kind==='randomEvent'&&(!key||r.event===key));
 
-test('the original table: six 2% random events, the rest rewards',()=>{
+test('the original table: six 2% random events and Plague, the rest rewards',()=>{
  assert.deepEqual(EVENTS.filter(e=>e.random).map(e=>[e.type,e.key,e.chance]),
-  [[0,'wedding',2],[1,'diplomaticInsult',2],[2,'famine',2],[3,'transportDisaster',2],[4,'earthquake',2],[5,'immigration',2]]);
- assert.deepEqual(EVENTS.filter(e=>!e.random).map(e=>[e.type,e.chance,e.threshold,e.step??null]),
-  [[8,100,10,0],[9,100,10,10],[10,100,1,0],[11,100,1,0],[12,100,1,0],[13,50,3,0],[15,25,-1,null]]);
+  [[0,'wedding',2],[1,'diplomaticInsult',2],[2,'famine',2],[3,'transportDisaster',2],[4,'earthquake',2],[5,'immigration',2],[7,'plague',2]]);
+ assert.deepEqual(EVENTS.filter(e=>!e.random).map(e=>[e.type,e.chance??null,e.threshold??null,e.step??null]),
+  [[6,null,null,null],[8,100,10,0],[9,100,10,10],[10,100,1,0],[11,100,1,0],[12,100,1,0],[13,50,3,0],[15,25,-1,null]]);
 });
 
 test('Random Events is a working setting, on by default',()=>{
@@ -97,10 +97,10 @@ test('transport disaster in a port-transport campaign: the land deliveries of th
  assert.ok(land.size>0,'England has goods coming in by land');
  for(const g of Object.keys(base))assert.equal(hit[g],base[g]-(land.has(g)?1:0),g);
  // Whole turn: the events roll before delivery, as phase 8 before phase 12 in the original.
- const draws=x=>{const out=[];for(let i=0;i<7;i++){x=next(x);out.push((x>>>12)&0x7fff);}return out;};
+ const draws=x=>{const out=[];for(let i=0;i<8;i++){x=next(x);out.push((x>>>12)&0x7fff);}return out;};
  const england=Object.keys(s.nations).sort((a,b)=>countryIndex(a)-countryIndex(b)).indexOf('england');
- const disaster=(()=>{for(let x=1;;x++){const d=draws(x);if(d[0]%100>=2&&d[1]%100>=2&&d[2]%100>=2&&d[3]%100<2&&d[4]%6===england&&d[5]%100>=2&&d[6]%100>=2)return x;}})();
- const quiet=(()=>{for(let x=1;;x++){const d=draws(x);if(d.slice(0,6).every(v=>v%100>=2))return x;}})();
+ const disaster=(()=>{for(let x=1;;x++){const d=draws(x);if(d[0]%100>=2&&d[1]%100>=2&&d[2]%100>=2&&d[3]%100<2&&d[4]%6===england&&d[5]%100>=2&&d[6]%100>=2&&d[7]%100>=2)return x;}})();
+ const quiet=(()=>{for(let x=1;;x++){const d=draws(x);if(d.slice(0,7).every(v=>v%100>=2))return x;}})();
  const turn=seed=>{const g=game({transportModel:'ports'});g.eventSeed=seed;return resolveTurn(g);};
  const a=turn(disaster),b=turn(quiet);
  assert.equal(news(a,'transportDisaster').length,1);assert.equal(news(a,'transportDisaster')[0].nation,'england');assert.equal(news(b).length,0);
@@ -131,6 +131,32 @@ test('immigration brings two peasants, to computer powers as well',()=>{
  assert.ok(doEvent(s,'immigration','england'));
  assert.deepEqual(s.nations.england.workers.slice(human).map(w=>w.type),['peasant','peasant']);
  assert.equal(loadGame(saveGame(s)).nations.england.workers.length,human+2);
+});
+
+// Paddy, 21 December 2026: "Yes add Plague and new colony" (types 7 and 6, which the
+// original sets up but never triggers).
+test('plague: this turn\'s worker recruits are cancelled and their fabric lost',()=>{
+ let s=game();
+ assert.equal(doEvent(s,'plague','england'),false,'no recruits: nothing to spoil, no news');
+ const fabric=s.nations.england.stock.fabric;
+ s=command(s,'england',{type:'recruitWorker',quantity:2});
+ s.construction.push({owner:'france',kind:'worker',type:'peasant',consumptionCost:{fabric:2},refund:{cash:0,workers:[]}});
+ assert.equal(s.nations.england.stock.fabric,fabric-4);
+ assert.ok(doEvent(s,'plague','england'));
+ assert.equal(s.construction.filter(c=>c.owner==='england'&&c.kind==='worker').length,0);
+ assert.equal(s.construction.filter(c=>c.owner==='france').length,1,'only the struck power');
+ assert.equal(s.nations.england.stock.fabric,fabric-4,'the fabric is not refunded');
+ assert.equal(news(s,'plague')[0].title,'Plague Spoils Recruiting Efforts');
+});
+
+test('a minor that joins an empire brings two trading ships',()=>{
+ const s=game(),ships=()=>s.ships.filter(u=>u.owner==='england');
+ const before=ships().length,minor=Object.keys(s.minors).find(id=>s.provinces.some(p=>p.old&&p.owner===id));
+ const r=rewardMinorJoin(s,'england',minor);
+ assert.deepEqual(ships().slice(before).map(u=>u.type),['carrack','carrack'],'the newest of carrack, trader, clipper it can build');
+ assert.equal(r.length,1);assert.equal(r[0].kind,'randomEvent');assert.match(r[0].title,/Joins Empire$/);
+ assert.equal(news(s,'newColony').length,0,'the news goes to the diplomacy report list');
+ s.nations.england.alive=false;assert.deepEqual(rewardMinorJoin(s,'england',minor),[]);
 });
 
 test('ten provinces conquered: news once, then every recruit has a medal',()=>{

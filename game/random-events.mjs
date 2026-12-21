@@ -36,6 +36,11 @@ export const EVENTS=Object.freeze([
  {type:3,key:'transportDisaster',random:true,chance:2,title:'Goods Lost in Transportation Disaster',text:'An unfortunate series of road accidents have reduced by 1 the amount of each resource received by land transport.'},
  {type:4,key:'earthquake',random:true,chance:2,title:'Earthquake Damages Mines',text:'An earthquake has damaged mines in the province of {province}. All the mines at level 2 or higher have been reduced by one level.'},
  {type:5,key:'immigration',random:true,chance:2,title:'Immigration Adds to Labor Force',text:'Immigration has added two peasants to the workforce in our city.'},
+ // Plague and NewColony: generators with no trigger in the original. Paddy, 21 December
+ // 2026: "Yes add Plague and new colony". Plague becomes a 2% random event like the six
+ // above (the original set it up as a 100% reward); NewColony fires when a minor joins.
+ {type:7,key:'plague',random:true,chance:2,title:'Plague Spoils Recruiting Efforts',text:'Our recruiting efforts were spoiled by a plague. The fabric expended was lost.'},
+ {type:6,key:'newColony',title:'{country} Joins Empire',text:'The country of {country} has contributed two trading ships to our merchant fleet as a gesture showing their gratitude for being allowed to join our empire.'},
  {type:8,key:'armyVictories',chance:100,threshold:10,step:0,title:'Military Victories Strengthen New Units',text:'Military conquest has spread enthusiasm for the army throughout the population, improving the quality of the raw recruits. All new army units start with one medal of experience.'},
  {type:9,key:'navyVictories',chance:100,threshold:10,step:10,title:'New Flagship Joins Fleet',text:'Commercial marine interests protected by our fleet have contributed a new flagship to show their appreciation for the growing power of the navy.'},
  {type:10,key:'greatPowerCapital',chance:100,threshold:1,step:0,title:'Enemy Capital’s Fortifications Brought Home',text:'The fortifications which previously ringed the conquered capital of {country} have been broken down, brought home, and used to increase the fortifications around our home city.'},
@@ -47,7 +52,7 @@ export const EVENTS=Object.freeze([
 const EVENT=Object.fromEntries(EVENTS.map(e=>[e.key,e]));
 export const REWARD_KEYS=Object.freeze(EVENTS.filter(e=>!e.random&&e.threshold>=0).map(e=>e.key));
 // Not implemented, with the reason (docs/ORIGINAL-RANDOM-EVENTS.md):
-// 6 NewColony, 7 Plague, 14 DiscoverNWCapitol: nothing in the original ever triggers them.
+// 14 DiscoverNWCapitol: empty, its own text says "not used"; type 12 does its job.
 // 16 ArmySize: the original's general award, one per 10 regiments; generals.mjs gives it.
 // 17 BumperCrop: a silent computer-only food top-up before turn 50, with no news.
 // Original earthquake "mine" codes 2-5 and 24-27 are these goods in the original's own
@@ -68,12 +73,12 @@ const greatPowers=s=>Object.keys(s.nations).sort((a,b)=>countryIndex(a)-countryI
 const nameOf=(s,id)=>String(s.nations[id]?.name??s.minors?.[id]?.name??id).replace(/^./,c=>c.toUpperCase());
 const capitalProvince=(s,id)=>s.tiles.find(t=>t.id===s.nations[id].capital)?.province;
 const nextId=(s,p)=>p+s.sequence++;
-function report(s,id,key,{country,province,...extra}={}){
+function report(s,id,key,{country,province,sink=s.reports,...extra}={}){
  const e=EVENT[key],fill=t=>t.replace('{country}',country?nameOf(s,country):'').replace('{province}',province?(s.provinces.find(p=>p.id===province)?.name??province):'');
- s.reports.push({nation:id,kind:'randomEvent',event:key,title:fill(e.title),text:fill(e.text),...(country?{target:country}:{}),...(province?{province}:{}),...extra});
+ sink.push({nation:id,kind:'randomEvent',event:key,title:fill(e.title),text:fill(e.text),...(country?{target:country}:{}),...(province?{province}:{}),...extra});
 }
 
-// End of turn: the six random events, in the original's generator order.
+// End of turn: the seven random events, in the original's generator order.
 export function runRandomEvents(s){
  if(!randomEventsOn(s))return;
  for(const e of EVENTS.filter(e=>e.random)){
@@ -128,6 +133,22 @@ const DO={
  immigration(s,id){
   for(let i=0;i<2;i++)s.nations[id].workers.push({id:nextId(s,'w'),type:'peasant',fit:true,diet:s.sequence%2?'grain':'meat'});
   report(s,id,'immigration');
+ },
+ // TRORPlague 0x535430, read from the code: at the capital, the quantity on production
+ // order 10 (worker recruitment) is read and set to 0, and up to twice that in fabric
+ // (good 11, city stock +0x112) is taken away. Here fabric is paid when the order is
+ // given (2 a recruit), so the recruits are cancelled with no refund. With no recruits
+ // the original still posts the news; here nothing happens, as no recruiting was spoiled.
+ plague(s,id){
+  const recruits=s.construction.filter(c=>c.owner===id&&c.kind==='worker'&&c.type==='peasant');
+  if(!recruits.length)return false;
+  s.construction=s.construction.filter(c=>!recruits.includes(c));report(s,id,'plague');
+ },
+ // TRORNewColony 0x535280: two of the newest ships of the line holding ship type 10
+ // (carrack, trader, clipper), launched at the power's home port.
+ newColony(s,id,{minor,sink}){
+  for(let i=0;i<2;i++)launch(s,id,bestShip(s.nations[id],SHIPS.carrack.category));
+  report(s,id,'newColony',{country:minor,sink});
  },
  // TRORArmyVictories: the news only; recruitExperience gives the medal.
  armyVictories(s,id){report(s,id,'armyVictories');},
@@ -203,6 +224,12 @@ export function rewardConquest(s,attacker,defender,capitalLost){
  if(!capitalLost)return;
  const index=countryIndex(defender);if(index<0)return;
  checkReward(s,index<6?'greatPowerCapital':index<12?'minorCapital':'newWorldCapital',attacker,1,defender);
+}
+// A minor joined an empire (minor-join-offers.mjs). In the original nothing calls
+// NewColony, and its threshold 0/step 0 would never fire through CheckReward; here every
+// minor that joins brings its two ships. Returns the news for the caller's report list.
+export function rewardMinorJoin(s,nation,minor){
+ const sink=[];if(s.nations[nation]?.alive)DO.newColony(s,nation,{minor,sink});return sink;
 }
 // TCity::Produce 0x4d9886: one count for each ship order completed in a turn.
 export function rewardShipOrders(s,id,types){for(const _ of new Set(types))checkReward(s,'navyVictories',id,1);}

@@ -20,6 +20,9 @@ test('free queued invitation survives reload and annexes at diplomacy, preservin
  assert.ok(tiles.every(t=>{const after=s.tiles.find(q=>q.id===t.id);return after.owner==='england'&&after.level===t.level&&after.road===t.road&&after.port===t.port;}));
  for(const u of army){const actual=s.armies.find(a=>a.id===u.id);assert.equal(actual.owner,'england');assert.equal(actual.hp,u.hp);assert.equal(actual.type,u.type);}
  assert.equal(s.minors[target].joinedBy,'england');assert.equal(s.minors[target].alive,false);
+ // The original's NewColony news (Paddy, 21 December 2026): two trading ships from the new member.
+ const gift=[...(s.market?.diplomacy??[]),...s.reports].find(r=>r.nation==='england'&&r.event==='newColony');assert.ok(gift,'joins-empire news');assert.match(gift.title,/Scotland Joins Empire/);
+ assert.equal(s.ships.filter(u=>u.owner==='england').length,before.ships.filter(u=>u.owner==='england'||u.owner===target).length+2);
  assert.equal(victoryTotals(s).counts.england,victoryTotals(before).counts.england+provinces.length);
  const capital=before.minors[target].capital;assert.ok(s.nations.england.transportRoots.includes(capital));assert.equal(s.nations.england.transportAssignments[capital].automatic,false);
  assert.deepEqual(issueMinorJoins(s),[]);s=loadGame(saveGame(s));assert.equal(s.minors[target].joinedBy,'england');
