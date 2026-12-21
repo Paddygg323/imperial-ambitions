@@ -70,7 +70,9 @@ test('siege AI completes fortified mixed-arms battles through legal persisted co
    b=battleCommand(b,b.activeSide===0?'england':'france',action);
   }
   assert.equal(b.phase,'finished',JSON.stringify({level,steps,round:b.round}));
-  assert.ok(b.log.some(e=>e.kind==='attack'));assert.equal(b.units.length,5);
+  // Defenders hold the walls, or run once breached and outmatched (fortStance), so a
+  // siege can end without melee.
+  assert.ok(b.log.some(e=>['attack','wallDamage'].includes(e.kind)));assert.equal(b.units.length,5);
   for(const u of b.units)if(u.tile!==null)assert.equal(b.cells[u.tile].unit,u.id);
  }
 });

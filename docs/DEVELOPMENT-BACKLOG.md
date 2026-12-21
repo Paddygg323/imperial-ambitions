@@ -1473,6 +1473,24 @@ improvement to something already present, rather than a wholly missing feature.
     routine (0x54e5e0) in Imperialism II.exe and match: hills and mountains get a mineral
     on 45 draws in 100, iron on 20 of them. Portugal's New World land is 67 of 225 tiles hill
     or mountain, with 12 iron deposits.
+91. [ ] **Battle AI: hit ranged units, hold forts, run when the fort falls.** Paddy, 21
+    December 2026, asked whether the computer goes for ranged units and uses fort cover:
+    "They should aim for ranged units if they can reach them"; "Defenders should ride out
+    if they have less than 66% of the ranged force than the enemy but have more overall
+    force"; "If otherwise they should sit in and defend. and units should run if the fort
+    is destroyed and they cant win the fight". Before this, targets were scored only by
+    damage dealt, and fort defenders marched out to meet attackers. Now an attack on a
+    ranged regiment (firepower with range over 1, guns included) scores 50 more, and a
+    regiment that can reach a square to strike one this turn moves there. Fort defenders
+    compare forces (firepower, melee and defence, scaled by troops still fighting; the fort's
+    guns count for the garrison): ranged force under 66% of the attacker's and more force
+    overall rides out; otherwise they hold, with ranged regiments shooting from inside and
+    the rest waiting for an enemy who gets in. A fort counts as destroyed once a wall section
+    is breached and none of its guns can fire; then a weaker garrison retreats
+    (`fortStance`, `isRanged`, `battle-ai.mjs`). Rebuild policy, not the original's battle
+    AI. Tests: `game/test/battle-fort-stance.test.mjs`; the siege test now accepts a
+    garrison that holds or runs. A copy of England's fort-1 attack on Scotland from
+    Paddy's turn-93 save plays as hold, then flee after the breach.
 
 ## Suggested sequence
 
