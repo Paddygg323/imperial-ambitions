@@ -28,6 +28,7 @@ import {validWarDates} from './war-history.mjs';
 import {advanceWarSupport} from './war-support.mjs';
 import {historicalMinisters} from './peace-personality.mjs';
 import {resolveSpies} from './espionage.mjs';
+import {runRandomEvents,rewardShipOrders,recruitExperience,validRandomEventState} from './random-events.mjs';
 import {landPurchaseError,landPurchaseQuote,canDevelopLand,canBuildForeignInfrastructure} from './land-purchase.mjs';
 import {nextIndustrialOutput} from './industrial-output.mjs';
 import {orderPact,orderGrant,issuePacts,issueGrants,renewGrants,validDiplomaticAid} from './diplomatic-aid.mjs';
@@ -462,14 +463,17 @@ export function finishTurnEconomy(state){
   }
   n.gdp=nextIndustrialOutput(n.gdp??0,manufactured);
   deliverTrade(s,id,report);
+  const shipOrders=[];
   for(const build of s.construction.filter(c=>c.owner===id)){
    if(build.consumptionCost)for(const [g,q] of Object.entries(build.consumptionCost))consumed[g]+=q;else consumptionComplete=false;
    if(build.kind==='worker')n.workers.push(worker(s,build.type));
    if(build.kind==='civilian')s.civilians.push({id:nextId(s,'c'),owner:id,type:build.type,tile:n.capital,order:null,sleep:false});
-   if(build.kind==='army'){countRecruit(s,id);s.armies.push({id:nextId(s,'a'),owner:id,type:build.type,province:s.tiles.find(t=>t.id===n.capital).province,hp:100,experience:0,order:null});}
+   if(build.kind==='army'){countRecruit(s,id);s.armies.push({id:nextId(s,'a'),owner:id,type:build.type,province:s.tiles.find(t=>t.id===n.capital).province,hp:100,experience:recruitExperience(s,id),order:null});}
+   if(build.kind==='ship')shipOrders.push(build.type);
    if(build.kind==='ship')s.ships.push({id:nextId(s,'s'),owner:id,type:build.type,cargo:SHIPS[build.type].cargo,location:'home',hp:SHIPS[build.type].hull,order:null});
    report.push({kind:'construction',text:`${build.type} recruited at the capital`});
   }
+  rewardShipOrders(s,id,shipOrders);
   if(s.provinces.some(p=>p.owner===id&&p.old))report.push(...awardGenerals(s,id,{nextId,capitalProvince:s.tiles.find(t=>t.id===n.capital).province}));
   completeCivilians(s,id,report);feed(s,id,report,consumed);
   if(consumptionComplete)n.lastConsumption=consumed;else delete n.lastConsumption;
@@ -481,6 +485,8 @@ export function finishTurnEconomy(state){
  for(const id of Object.keys(s.minors??{}))deliverTrade(s,id,[]);
  advanceWarSupport(s);
  renewGrants(s);
+ // Original phase 8: the six random events, when the Random Events setting is on.
+ runRandomEvents(s);
  s.construction=[];s.turn++;s.year+=s.year<1700?2:1;
  // Warn players in the news while there is still a turn to act (owner, 11 December 2026).
  for(const id of Object.keys(s.nations))if(s.nations[id].alive&&isHuman(s,id)){const text=foodWarningText(foodOutlook(s,id,{turns:2}));if(text)s.reports.push({nation:id,kind:'foodWarning',text});}
@@ -502,6 +508,7 @@ export function loadGame(text){requireRule(typeof text==='string'&&text.length<8
 export function validateGame(s){
  requireRule(s?.humanPlayers===undefined||Array.isArray(s.humanPlayers)&&s.humanPlayers.length>=2&&s.humanPlayers.length<=6&&new Set(s.humanPlayers).size===s.humanPlayers.length&&s.humanPlayers.includes(s.player)&&s.humanPlayers.every(id=>s.nations?.[id]),'Invalid human nations');
  requireRule(validDiplomaticAid(s),'Invalid diplomatic aid or pacts');
+ requireRule(validRandomEventState(s),'Invalid random event state');
  requireRule(s.transportModel===undefined||s.transportModel==='ports','Invalid transport model');
  if(s.transportModel==='ports')requireRule(Object.values(s.nations??{}).every(n=>n.transportAssignments&&validTransportAssignments(n)),'Port shipping requires saved assignments');
  for(const n of Object.values(s?.nations??{}))requireRule(validInteriorPlanning(n.interiorPlanning),'Invalid interior planning state');

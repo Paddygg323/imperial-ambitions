@@ -1435,6 +1435,37 @@ improvement to something already present, rather than a wholly missing feature.
     equals), so a shortage idles peasants first; the food forecast uses the same order
     (`mealOrder`, `economy.mjs`, `food-outlook.mjs`). The original's meal order is not
     recovered; this is the owner's rule. Test: `game/test/meal-order.test.mjs`.
+87. [ ] **Random and reward events in the news.** Paddy, 21 December 2026: "I havent seen
+    any random events in the news. Has anyone had one?" Nobody had: the rebuild had no
+    event system, and the Random Events setting was greyed out. The original manual says
+    "Random events, both good and bad, occur and are reported on the Turn Summary".
+    - Evidence: the original's 18 event generators read from the release exe in place
+      (TNewsMgr::InitRandomOrRewardTable 0x5a97b0, DoRandomEvents 0x5a9ec0, CheckReward
+      0x5aa090, each TROR*::DoEvent) and the original's own headlines and messages
+      (strings 43713+ and 43777+). Full table, addresses and the guesses:
+      `docs/ORIGINAL-RANDOM-EVENTS.md`. Not checked by playing the original.
+    - Random events (2% each per turn, a random Great Power): royal wedding (+10
+      relations), diplomatic insult (−10), rats eat half the grain (after turn 50),
+      transport disaster (news only, as the original's code does), earthquake (one
+      province's level-2+ mines lose a level), immigration (two peasants, human powers
+      only). The Random Events setting is now available, default On, and stops these six,
+      as setting 42 does in the original (`handicap.mjs`).
+    - Rewards (not gated by the setting, as in the original): a medal for every recruit
+      after 10 provinces conquered; a flagship every 10th ship order; the first enemy
+      capital of each kind taken brings home fortifications (Great Power), a free infantry
+      regiment (Old World minor) or reveals another New World nation; a privateer ship on
+      a single 50% roll at the third raid that took goods (the original's technology gate
+      for this was not recovered and is left out); a caught enemy spy changes sides 25%
+      of the time if we have a spy in its country (`game/random-events.mjs`, hooks in
+      `engine.mjs`, `conquest.mjs`, `merchant-battle-cargo.mjs`, `espionage.mjs`).
+    - Not implemented: NewColony, Plague and DiscoverNWCapitol (nothing in the original
+      triggers them); BumperCrop (a silent food top-up for computer powers before turn 50,
+      with no news); ArmySize. **For Paddy:** ArmySize is how the original awarded
+      generals: one for every 10 regiments recruited, 100% (TCity::Produce 0x4d995c,
+      TRORArmySize 0x5362e0, headline "New General Appointed Due to Army Growth"). Item
+      85's rule of one per 12 is unchanged until you say otherwise.
+    - Tests: `game/test/random-events.test.mjs`. On branch
+      `claude/focused-kirch-ee875b`, not on main until Paddy approves.
 
 ## Suggested sequence
 
