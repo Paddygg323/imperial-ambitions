@@ -70,16 +70,21 @@ test('both sides must finish deployment before the attacker receives the first t
  b=battleCommand(b,'france',{type:'deploy',unit:'france0',tile:41});b=battleCommand(b,'france',{type:'ready'});
  assert.equal(b.phase,'combat');assert.equal(b.activeSide,0);assert.equal(b.round,1);
 });
-test('movement consumes allowance, respects occupancy, and can provoke reserved fire',()=>{
+test('movement consumes allowance, respects occupancy, and provokes reserved fire only within striking range',()=>{
  let b=combatFixture({targetType:'arquebusier',distance:3});b.units[0].moveLeft=3;
  assert.equal(openFieldPaths(b,'england0').has(103),false);
+ // Paddy, 21 December 2026: a pikeman two hexes off cannot hurt the arquebusier yet.
  const r=battleCommand(b,'england',{type:'move',unit:'england0',tile:101});
- assert.equal(r.units[0].tile,101);assert.equal(r.units[0].moveLeft,2);assert.ok(r.units[0].hp<80);
- assert.equal(r.units[1].fireReady,false);assert.ok(r.log.some(e=>e.kind==='opportunity'));
+ assert.equal(r.units[0].tile,101);assert.equal(r.units[0].moveLeft,2);assert.equal(r.units[0].hp,80);
+ assert.equal(r.units[1].fireReady,true);assert.ok(!r.log.some(e=>e.kind==='opportunity'));
+ const close=battleCommand(r,'england',{type:'move',unit:'england0',tile:102});
+ assert.ok(close.units[0].hp<80);assert.equal(close.units[1].fireReady,false);assert.ok(close.log.some(e=>e.kind==='opportunity'));
  assert.equal(b.units[0].tile,100);
 });
-test('done preserves reserved fire; end turn offers unused enemy fire and hands over',()=>{
- let b=combatFixture({targetType:'arquebusier',distance:3});b=battleCommand(b,'england',{type:'done',unit:'england0'});
+test('done preserves reserved fire; end turn fires unused shots only at a threat, and hands over',()=>{
+ let far=combatFixture({targetType:'arquebusier',distance:3});far=battleCommand(far,'england',{type:'done',unit:'england0'});
+ far=battleCommand(far,'england',{type:'endTurn'});assert.equal(far.activeSide,1);assert.equal(far.units[0].hp,80,'a pikeman out of reach is not shot');
+ let b=combatFixture({targetType:'arquebusier',distance:1});b=battleCommand(b,'england',{type:'done',unit:'england0'});
  assert.equal(b.units[0].fireReady,true);
  assert.throws(()=>battleCommand(b,'england',{type:'attack',unit:'england0',target:'france0'}),/available/);
  b=battleCommand(b,'england',{type:'endTurn'});assert.equal(b.activeSide,1);assert.ok(b.units[0].hp<80);
@@ -203,7 +208,14 @@ test('voluntary retreat moves to the edge without healing, teleporting or disabl
  assert.equal(b.phase,'combat');assert.equal(b.units[0].tile,100);assert.equal(b.units[0].hp,hp);assert.equal(b.units[0].state,0);
  assert.throws(()=>battleCommand(b,'england',{type:'withdraw',unit:'england0'}),/exit first/);
  const action=chooseBattleAction(b,'england');assert.equal(action.type,'move');
- b=battleCommand(b,'england',action);assert.ok(b.log.some(e=>e.kind==='opportunity'));assert.ok(b.units[0].hp<hp);
+ // Retreating away from the arquebusier never brings the pikeman within striking range.
+ b=battleCommand(b,'england',action);assert.ok(!b.log.some(e=>e.kind==='opportunity'));assert.equal(b.units[0].hp,hp);
+ // Retreat does not disable fire: a retreating regiment that strikes is still met by it.
+ // Retreat does not disable fire: passing next to another French regiment draws the shot.
+ let past=combatFixture({targetType:'arquebusier',targetHp:100,distance:2});past.units[0].moveLeft=10;
+ const guard={...past.units[1],id:'france1',type:'pikeman',tile:98,fireReady:false};past.units.push(guard);past.cells[98].unit='france1';
+ past=battleCommand(past,'england',{type:'retreat'});past=battleCommand(past,'england',{type:'move',unit:'england0',tile:99});
+ assert.ok(past.log.some(e=>e.kind==='opportunity'&&e.unit==='france0'));
  let peaceful=combatFixture({distance:5,targetHp:100});peaceful.units[0].moveLeft=2;
  peaceful=battleCommand(peaceful,'england',{type:'retreat'});
  for(let i=0;i<100&&peaceful.phase!=='finished';i++){

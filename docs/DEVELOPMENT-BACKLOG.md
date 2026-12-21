@@ -1304,6 +1304,48 @@ improvement to something already present, rather than a wholly missing feature.
       hidden for the selected civilian and the panel scrolls back to its top (`app.mjs`).
     Not verified: Paddy's own screen size and the phone layout, which these CSS changes
     do not apply to.
+80. [ ] **Tents by the enemy town; build-up and invasion warnings in the news.** Paddy,
+    21 December 2026, after missing Castile's three tents beside Braganza: "The tents need
+    to be closer to the town the troops are in. We should get an enemy build up along
+    border warning in the turn news with the name of the province they are built up in.
+    We also need a warning saying enemy is invading wit the name of the province if they
+    establish a beachead with a boat on one of our provinces".
+    - Tents were drawn about a hex down and left of the enemy town, so Castile's looked
+      like they were in another province. They now stand directly under the town, above its
+      name label (`map.mjs`). Checked headlessly at the local and two zoomed-out scales.
+    - At the end of each turn every human player's visible tents are compared with the
+      previous turn (`border-warnings.mjs`, stored as `borderTents` on the nation). A rise
+      to two or more tents, or any rise from a power at war with us, is urgent news naming
+      the province, its owner, what the tents mean and which of our provinces it borders.
+      Players still learn only what the tents show. The first turn after this change only
+      records the tents, so warnings start the turn after.
+    - A foreign fleet whose beachhead on one of our provinces is established (the turn its
+      regiments can land) is urgent news: "Invasion warning: Spain has established a
+      beachhead on X with N ships"; while it stays, the news says it still holds it.
+    - Tests: `game/test/border-warnings.test.mjs`.
+    Not verified: in Paddy's own campaign; the warnings need a real turn to end.
+81. [ ] **Battle: fort walls, unit stats on click, reserved fire only at a real threat.**
+    Paddy, 21 December 2026: "Are you happy with the way forts look in battles? The walls
+    arent even facing the right way. In battle we should be able to see the stats of units
+    by clicking on them. The auto fire is not working properly. It should fire when an
+    enemy enters the range they can do damage to an ally unit. Auto fire hit my knight as
+    he moved even though he wasnt in range to hit them. My forts auto fire also seemed to
+    hit their arquebusier when he was miles out of range of damaging me."
+    - Reserved (auto) fire counted an enemy as a threat if it could reach an ally *after
+      its remaining movement*, so a knight with movement left drew fire from far off; and
+      every unused shot fired at the end of the enemy's turn at anything in range. Both
+      now require the enemy, where it stands, to be in striking range of one of our
+      regiments: adjacent with no intact wall between, or a firearm within its range and
+      line of fire (`inStrikingRange`, `battle.mjs`). This departs from the manual's
+      end-of-turn offer of all unused shots (p.61) at Paddy's request. Four battle tests
+      that encoded the old rule were rewritten for the new one.
+    - Clicking an enemy your selected regiment cannot strike now shows that enemy's stats;
+      an enemy it can strike is still attacked on click. The panel lists ranged, melee,
+      defence, range, move and experience (`battle-view.mjs`).
+    - The painted wall sections faced the defenders (down and right). They are mirrored to
+      face the attackers, who always deploy on the left (`campaign-polish.css`). Checked
+      headlessly. Still not right: each section is a diagonal piece, so a fort line reads
+      as a row of slats rather than one wall running north to south; that needs new art.
 
 ## Suggested sequence
 

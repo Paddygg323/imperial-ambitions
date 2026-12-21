@@ -120,13 +120,15 @@ test('an attacker without surviving guns retreats from an intact fort through no
  assert.equal(b.phase,'finished');assert.equal(b.winner,'france');
 });
 
-test('manual light-artillery assault draws fort fire with infantry before three guns advance',()=>{
+test('manual light-artillery assault takes the fort; its gun holds reserved fire until a regiment can hurt it',()=>{
  for(const activeWidth of [17,29])for(const seed of [1,2,3]){
   let b=createBattle({province:'manual-diversion',attacker:'england',defender:'france',forces:{england:['musketeer','horseArtillery','horseArtillery','horseArtillery'].map((type,i)=>({id:'manual'+i,owner:'england',type,hp:100,experience:0})),france:[]},nations:{england:{known:[]},france:{known:[]}},activeWidth,seed,fortLevel:1,cells:Array.from({length:464},()=>({terrain:0}))});
   b=deploy(b);let steps=0;
   while(b.phase!=='finished'&&steps++<500){b=JSON.parse(JSON.stringify(b));b=stepBattleAI(b,b.activeSide===0?'england':'france');}
   assert.equal(b.phase,'finished');assert.equal(b.winner,'england');
-  assert.equal(b.log.find(e=>e.kind==='opportunity')?.target,'manual0','infantry must draw the first opportunity shot');
+  // Paddy, 21 December 2026: reserved fire waits until an enemy could damage an ally;
+  // the guns bombard from beyond the royal artillery's reach, so it never fires early.
+  assert.ok(!b.log.some(e=>e.kind==='opportunity'&&e.target!=='manual0'),'no early shot at a gun out of reach');
   assert.ok(b.log.some(e=>e.kind==='attack'&&['manual1','manual2','manual3'].includes(e.attacker??e.unit)),'light artillery fires through normal commands');
  }
 });
