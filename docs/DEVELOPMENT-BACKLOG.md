@@ -1435,6 +1435,26 @@ improvement to something already present, rather than a wholly missing feature.
     equals), so a shortage idles peasants first; the food forecast uses the same order
     (`mealOrder`, `economy.mjs`, `food-outlook.mjs`). The original's meal order is not
     recovered; this is the owner's rule. Test: `game/test/meal-order.test.mjs`.
+88. [ ] **Auto deploy without auto battle.** Paddy, 21 December 2026: "At the start of
+    battles we need an auto deploy button that doesnt auto do the whole fight". The
+    deployment panel has an Auto deploy button: it fills your remaining deployment slots
+    where the computer would place them (regiments you already placed stay), then stops
+    before Ready so you can move them and fight yourself. In multiplayer it sends the same
+    deploy orders one by one. Deployment ranking now counts firepower by range, so guns are
+    no longer left in reserve behind pikemen; the computer uses the same ranking
+    (`autoDeployActions`, `deployValue`, `battle-ai.mjs`; `battle-view.mjs`). Checked in the
+    browser: 13 Portuguese regiments with an 11-slot limit put both Horse Artillery on the
+    field and left two pikemen in reserve. Test: `game/test/auto-deploy.test.mjs`.
+89. [ ] **Danger squares in battle.** Paddy, 21 December 2026: "In battles we need to see
+    dangerous squares where you can be attacked as red". Squares an enemy regiment could
+    attack on its next turn are tinted red: it moves its full allowance over the current
+    field (your regiments block it), then fights at close quarters with no intact wall
+    between, or fires within range and line of fire. Heavy and emplaced guns fire only from
+    where they stand, and a regiment with one of yours beside it cannot fire further than
+    close quarters. A Danger button turns the tint off and on; the square's label adds "in
+    enemy reach" (`dangerTiles`, `battle.mjs`). This is a guide drawn from the rules, not a
+    promise: enemies that move first can open new paths. Checked in the browser on a
+    29-column field. Test: `game/test/battle-danger.test.mjs`.
 
 ## Suggested sequence
 
