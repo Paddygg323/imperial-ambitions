@@ -1285,6 +1285,25 @@ improvement to something already present, rather than a wholly missing feature.
     button appears in the Menu of Paddy's Portugal campaign served live from `game/`.
     Not verified: switching to full screen inside the Claude app's browser pane, in
     Chrome or on Android.
+79. [ ] **Printing press picture, civilian order panel and the fort order.** Paddy,
+    21 December 2026: "The printing press picture in research makes no sense. When
+    selecting a civilian and cancelling an order the menus dont look great. I had to
+    scroll down on my engeneer to build a fort which wasnt ideal".
+    - Printing Press showed iron ore because research pictures are matched on words in
+      the name and "printing" contains "tin"; it now shows paper and "tin" must be a
+      whole word (`research-art.mjs`). No other technology had an accidental match.
+    - At 1280x720 a civilian's orders started at y=920, below the atlas, unit buttons,
+      portrait, materials and construction costs. While giving orders on a desktop-sized
+      screen the order panel now follows the portrait and the materials drawer goes last
+      (`royal.css`); the orders come before Cancel / Wait / Sleep / Deselect, and on a town
+      tile the engineer's Fort order comes first (`app.mjs`). Checked headlessly at
+      1280x720: Fort level 2 is on screen without scrolling.
+    - With a civilian selected after giving an order, the "Fort ordered · View · Undo"
+      receipt repeated the panel's own Cancel order and was hidden; after cancelling, the
+      panel stayed scrolled into the middle of the new buttons. The receipt now stays
+      hidden for the selected civilian and the panel scrolls back to its top (`app.mjs`).
+    Not verified: Paddy's own screen size and the phone layout, which these CSS changes
+    do not apply to.
 
 ## Suggested sequence
 
