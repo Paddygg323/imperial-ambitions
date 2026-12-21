@@ -1455,6 +1455,24 @@ improvement to something already present, rather than a wholly missing feature.
     enemy reach" (`dangerTiles`, `battle.mjs`). This is a guide drawn from the rules, not a
     promise: enemies that move first can open new paths. Checked in the browser on a
     29-column field. Test: `game/test/battle-danger.test.mjs`.
+90. [ ] **Computer powers take empty provinces with one regiment.** Paddy, 21 December
+    2026, after Spain sat in Castile beside his empty Gallicia: "Gallicia can be taken with
+    1 unit. Spain can send a unit from Castile no problem. If I was to attack castile they
+    can fire a few shots and then retreat potentially losing one province should paralyse
+    them from attacking if targets are weak." An Old World province showing no tents is an
+    open target: the attack still brings two when it can, but one regiment is enough, and a
+    bordering province short of its own guard may send up to two, keeping at least one
+    behind (`openTarget`, `ai-front.mjs`; `ai-military.mjs`). Spain had 8 regiments in
+    Castile against a guard of 10 (Portugal's 13 regiments next door) and so sent none. From
+    Paddy's turn-93 save with Gallicia empty, Spain now sends an arquebusier, a cossack and
+    its general at Gallicia and keeps 6 in Castile. With only wounded line regiments left it
+    still holds: a gun alone does not take a province.
+    Iron (same day): "I'm finding a crazy amount of iron in my new world provinces, is that
+    good luck or could you be overdoing it?" No change. The New World resource tables in
+    `map-resources.mjs` were checked against the stack tables of the original's resource
+    routine (0x54e5e0) in Imperialism II.exe and match: hills and mountains get a mineral
+    on 45 draws in 100, iron on 20 of them. Portugal's New World land is 67 of 225 tiles hill
+    or mountain, with 12 iron deposits.
 
 ## Suggested sequence
 
