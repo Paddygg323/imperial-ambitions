@@ -22,11 +22,10 @@
 //   (str#enu.gob groups 0xe31/0xe32), here with spelling corrected.
 // The LCG (x*0x15a4e35+1, bits 12..26) is the original's. Its seed is this campaign's
 // own (state.eventSeed), not the original's, so sequences do not match the original.
-import {isHuman} from './human-players.mjs';
 import {atWar} from './diplomacy.mjs';
 import {tradeRelation,countryIndex} from './trade-relations.mjs';
 import {campaignHandicap} from './handicap.mjs';
-import {ARMY,SHIPS,unitAvailable} from './rules.mjs';
+import {ARMY,SHIPS,NATIONS,RICHES,unitAvailable} from './rules.mjs';
 import {neighbourIds} from './world.mjs';
 
 // type: the original generator number; chance in percent.
@@ -49,8 +48,7 @@ const EVENT=Object.fromEntries(EVENTS.map(e=>[e.key,e]));
 export const REWARD_KEYS=Object.freeze(EVENTS.filter(e=>!e.random&&e.threshold>=0).map(e=>e.key));
 // Not implemented, with the reason (docs/ORIGINAL-RANDOM-EVENTS.md):
 // 6 NewColony, 7 Plague, 14 DiscoverNWCapitol: nothing in the original ever triggers them.
-// 16 ArmySize: the original's general award (one per 10 regiments); Paddy's own rule of
-//    one per 12 (generals.mjs) stands until he decides otherwise.
+// 16 ArmySize: the original's general award, one per 10 regiments; generals.mjs gives it.
 // 17 BumperCrop: a silent computer-only food top-up before turn 50, with no news.
 // Original earthquake "mine" codes 2-5 and 24-27 are these goods in the original's own
 // numbering (resource-categories.mjs NATIVE_GOODS).
@@ -112,8 +110,9 @@ const DO={
   if(s.turn<=50)return false;
   const n=s.nations[id];n.stock.grain=Math.trunc(n.stock.grain/2);report(s,id,'famine');
  },
- // TRORTransportDisaster 0x534cd0 changes nothing but the news. No other code was
- // found that applies the message's -1 to land deliveries; kept as the original does.
+ // TRORTransportDisaster 0x534cd0 only queues the news. The loss is applied by the
+ // country's delivery (0x508c30, called from DoCityAndTransport in phase 12), which looks
+ // for that news in the queue (FindQueuedEvent 0x5a9710: kind 8, nation, detail 3).
  transportDisaster(s,id){report(s,id,'transportDisaster');},
  // TROREarthQuake 0x534e00: provinces with an own mine at level 2 or more; one at
  // random; every such mine there loses a level.
@@ -124,9 +123,9 @@ const DO={
   for(const t of s.tiles)if(t.province===province&&shaken(t))t.level-=1;
   report(s,id,'earthquake',{province});
  },
- // TRORImmigration 0x535110: human Great Powers only (country+0x210); two untrained workers.
+ // TRORImmigration 0x535110: two untrained workers. The original skips computer powers
+ // (country+0x210); Paddy, 21 December 2026, asked for computer powers to have it too.
  immigration(s,id){
-  if(!isHuman(s,id))return false;
   for(let i=0;i<2;i++)s.nations[id].workers.push({id:nextId(s,'w'),type:'peasant',fit:true,diet:s.sequence%2?'grain':'meat'});
   report(s,id,'immigration');
  },
@@ -176,6 +175,21 @@ function bestShip(n,line){
  return Object.keys(SHIPS).filter(k=>SHIPS[k].category===line&&unitAvailable(n,k,'ship')).sort((a,b)=>SHIPS[b].nativeId-SHIPS[a].nativeId)[0]??Object.keys(SHIPS).find(k=>SHIPS[k].nativeId===10);
 }
 function launch(s,id,type){s.ships.push({id:nextId(s,'s'),owner:id,type,cargo:SHIPS[type].cargo,location:'home',hp:SHIPS[type].hull,order:null});}
+
+// This turn's transport disaster for a nation, as the original's queued-news record
+// (country-delivery.mjs countryDelivery currentEvents).
+const hadTransportDisaster=(s,id)=>s.reports.some(r=>r.nation===id&&r.kind==='randomEvent'&&r.event==='transportDisaster');
+export function currentDeliveryEvents(s,id){
+ return hadTransportDisaster(s,id)?[{kind:8,nation:NATIONS.findIndex(([key])=>key===id),detail:3}]:[];
+}
+// Goods received this turn after a transport disaster: every ordinary good that came
+// in by land arrives one short; goods that came only by sea, and riches, are untouched
+// (0x508c30 deducts 1 when the home land network supplied the good).
+export function transportDisasterGoods(s,id,network){
+ const goods={...network.incoming};if(!hadTransportDisaster(s,id))return goods;
+ for(const g of Object.keys(goods))if(goods[g]>0&&!RICHES[g]&&network.rows.some(r=>r.good===g&&(r.landDelivered??(r.mode==='land'?r.delivered:0))>0))goods[g]-=1;
+ return goods;
+}
 
 // Hooks for the places where the original calls CheckReward/HasReward.
 // TGreatPower add-province 0x50f180 counts every province gained (type 8);

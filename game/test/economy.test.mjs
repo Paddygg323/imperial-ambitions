@@ -9,6 +9,7 @@ import {domesticShipments,checkDomesticShipments} from '../transport-routes.mjs'
 import {europe,neighbourIds} from '../world.mjs';
 import {planEconomy} from '../ai.mjs';
 import {ARMY,SHIPS} from '../rules.mjs';
+import {campaignHandicap,setChoice} from '../handicap.mjs';
 
 function fixture(){
  const s=createGame({simpleFood:true});s.nations={england:s.nations.england};s.player='england';
@@ -17,7 +18,10 @@ function fixture(){
  s.provinces=[{id:'home',town:'1,2',owner:'england',capital:true,old:false},{id:'remote',town:'6,2',owner:'england',capital:false,old:false}];
  const n=s.nations.england;n.known=[];n.workers=Array.from({length:6},(_,i)=>({id:'fixture-worker'+i,type:'peasant',fit:true,diet:i%2?'meat':'grain'}));n.capital='1,2';n.stock=emptyGoods();Object.assign(n.stock,{lumber:40,castIron:40,fabric:20,grain:80,meat:80,fish:80});
  s.civilians=s.civilians.filter(u=>u.owner==='england');for(const c of s.civilians)c.tile=n.capital;
- s.ships=s.ships.filter(u=>u.owner==='england').slice(0,1);s.armies=[];return s;
+ s.ships=s.ships.filter(u=>u.owner==='england').slice(0,1);s.armies=[];
+ // England is the only power here, so every 2% random event would strike it; these
+ // economy checks run with Random Events off (random-events.test.mjs covers events).
+ s.handicap=setChoice(campaignHandicap(s).config,'randomEvents','off');return s;
 }
 const tile=(s,id)=>s.tiles.find(t=>t.id===id);
 const civ=(s,type)=>s.civilians.find(u=>u.type===type);

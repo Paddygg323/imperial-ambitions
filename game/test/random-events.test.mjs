@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGame,resolveTurn,saveGame,loadGame} from '../engine.mjs';
-import {EVENTS,runRandomEvents,checkReward,doEvent,recruitExperience,rewardConquest,rewardShipOrders,rewardRaid,rewardCaughtSpy,randomEventsOn} from '../random-events.mjs';
+import {createGame,resolveTurn,saveGame,loadGame,transport} from '../engine.mjs';
+import {EVENTS,runRandomEvents,checkReward,doEvent,recruitExperience,rewardConquest,rewardShipOrders,rewardRaid,rewardCaughtSpy,randomEventsOn,currentDeliveryEvents,transportDisasterGoods} from '../random-events.mjs';
+import {campaignDomesticDelivery} from '../campaign-domestic-delivery.mjs';
+import {NATIONS,RICHES} from '../rules.mjs';
+import {countryIndex} from '../trade-relations.mjs';
 import {conquerProvince} from '../conquest.mjs';
 import {presetConfig,setChoice,row,validConfig} from '../handicap.mjs';
 import {newsPriority} from '../news-priority.mjs';
@@ -68,10 +71,42 @@ test('rats eat half the grain, but only after turn 50',()=>{
  assert.equal(news(s,'famine')[0].title,'Rats Destroy Grain Store');
 });
 
-test('transport disaster is news only, as the original code does',()=>{
+// Paddy, 21 December 2026: "Transport disaster reduces everything imported by land by 1.
+// So if you have 4 wood, 1 iron and 3 sheep coming in BY LAND. you instead recieve 3 wood,
+// 0 iron and 2 sheep. Shipped resources are not reduced." Original country delivery 0x508c30.
+test('transport disaster: every good that came by land arrives one short; shipped goods do not',()=>{
  const s=game(),before=JSON.stringify(s.nations.england);
+ const network={incoming:{timber:4,iron:1,wool:3,fish:2,gold:2},rows:[
+  {good:'timber',mode:'land',delivered:4},{good:'iron',mode:'land',delivered:1},{good:'wool',mode:'land',delivered:3},
+  {good:'fish',mode:'sea',delivered:2},{good:'gold',mode:'land',delivered:2}]};
+ assert.deepEqual(transportDisasterGoods(s,'england',network),network.incoming,'no disaster: no loss');
+ assert.deepEqual(currentDeliveryEvents(s,'england'),[]);
  assert.ok(doEvent(s,'transportDisaster','england'));
- assert.equal(JSON.stringify(s.nations.england),before);assert.equal(news(s,'transportDisaster').length,1);
+ assert.equal(JSON.stringify(s.nations.england),before,'the event itself only brings the news');
+ assert.deepEqual(transportDisasterGoods(s,'england',network),{timber:3,iron:0,wool:2,fish:2,gold:2},'shipped fish and riches are untouched');
+ assert.deepEqual(transportDisasterGoods(s,'france',network),network.incoming,'only the struck power');
+ assert.deepEqual(currentDeliveryEvents(s,'england'),[{kind:8,nation:NATIONS.findIndex(([k])=>k==='england'),detail:3}]);
+});
+
+test('transport disaster in a port-transport campaign: the land deliveries of that turn',()=>{
+ const s=game({transportModel:'ports'});
+ const base=campaignDomesticDelivery(s,'england',{currentEvents:[]}).nation.stock;
+ doEvent(s,'transportDisaster','england');
+ const hit=campaignDomesticDelivery(s,'england',{currentEvents:currentDeliveryEvents(s,'england')}).nation.stock;
+ const land=new Set(transport(s,'england').rows.filter(r=>r.landDelivered>0&&!RICHES[r.good]).map(r=>r.good));
+ assert.ok(land.size>0,'England has goods coming in by land');
+ for(const g of Object.keys(base))assert.equal(hit[g],base[g]-(land.has(g)?1:0),g);
+ // Whole turn: the events roll before delivery, as phase 8 before phase 12 in the original.
+ const draws=x=>{const out=[];for(let i=0;i<7;i++){x=next(x);out.push((x>>>12)&0x7fff);}return out;};
+ const england=Object.keys(s.nations).sort((a,b)=>countryIndex(a)-countryIndex(b)).indexOf('england');
+ const disaster=(()=>{for(let x=1;;x++){const d=draws(x);if(d[0]%100>=2&&d[1]%100>=2&&d[2]%100>=2&&d[3]%100<2&&d[4]%6===england&&d[5]%100>=2&&d[6]%100>=2)return x;}})();
+ const quiet=(()=>{for(let x=1;;x++){const d=draws(x);if(d.slice(0,6).every(v=>v%100>=2))return x;}})();
+ const turn=seed=>{const g=game({transportModel:'ports'});g.eventSeed=seed;return resolveTurn(g);};
+ const a=turn(disaster),b=turn(quiet);
+ assert.equal(news(a,'transportDisaster').length,1);assert.equal(news(a,'transportDisaster')[0].nation,'england');assert.equal(news(b).length,0);
+ const got=x=>x.reports.find(r=>r.nation==='england'&&r.kind==='deliveries').goods;
+ for(const g of Object.keys(got(b)))assert.equal(got(a)[g],got(b)[g]-(land.has(g)?1:0),'reported '+g);
+ assert.deepEqual(a.reports.filter(r=>r.nation==='france'&&r.kind==='deliveries'),b.reports.filter(r=>r.nation==='france'&&r.kind==='deliveries'));
 });
 
 test('an earthquake lowers every level-2 mine in one province',()=>{
@@ -88,9 +123,11 @@ test('an earthquake lowers every level-2 mine in one province',()=>{
  assert.match(news(s,'earthquake')[0].text,new RegExp(s.provinces.find(p=>p.id===province).name));
 });
 
-test('immigration brings two peasants, to human powers only',()=>{
+// The original gives immigrants to human powers only; Paddy, 21 December 2026: "Can we
+// make immigration be possible to AI players also?"
+test('immigration brings two peasants, to computer powers as well',()=>{
  const s=game(),human=s.nations.england.workers.length,ai=s.nations.france.workers.length;
- assert.equal(doEvent(s,'immigration','france'),false);assert.equal(s.nations.france.workers.length,ai);
+ assert.ok(doEvent(s,'immigration','france'));assert.equal(s.nations.france.workers.length,ai+2);
  assert.ok(doEvent(s,'immigration','england'));
  assert.deepEqual(s.nations.england.workers.slice(human).map(w=>w.type),['peasant','peasant']);
  assert.equal(loadGame(saveGame(s)).nations.england.workers.length,human+2);

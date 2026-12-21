@@ -1404,7 +1404,7 @@ improvement to something already present, rather than a wholly missing feature.
     and are hidden") with a Cancel their orders button, and Details still shows all.
     Checked headless on a copy of his turn-85 save at 1280×720 (7 of 12 shown, 5 with
     attack orders hidden; Select all picked the 7) and 390×800.
-85. [ ] **Generals: one for every 12 regiments recruited.** Paddy, 21 December 2026, asked
+85. [ ] **Generals: one for every 10 regiments recruited** (first 12; see the last point). Paddy, 21 December 2026, asked
     "When will I get my first general?" Nothing in the rebuild ever awarded one, though
     battles already used them (rallying; one more deployed regiment per medal). The
     original manual says only "Generals are automatically awarded to you as regiment and
@@ -1427,6 +1427,10 @@ improvement to something already present, rather than a wholly missing feature.
       Paddy's turn-84 save: Holland's general went to Zeeland, Spain's to Braganza (its
       staging province against Portugal), England's to Northumberland and then with a
       ten-unit attack that took the Highlands.
+    - Same day, after item 87 found the original's own rule (ArmySize: one general per
+      10 regiments recruited, TCity::Produce 0x4d995c): "Change the general to every 10
+      recruitments rather than 12". `REGIMENTS_PER_GENERAL` is now 10; on branch
+      `claude/focused-kirch-ee875b` with item 87.
 86. [ ] **Skilled workers eat first.** Paddy, 21 December 2026, with 21 labour and two sick
     workers (a peasant and an apprentice, 5 labour lost): "Shouldn't my apprentice get fed
     before one of by workers? If I am 2 food short that should be 2 workers out". Workers
@@ -1446,9 +1450,11 @@ improvement to something already present, rather than a wholly missing feature.
       `docs/ORIGINAL-RANDOM-EVENTS.md`. Not checked by playing the original.
     - Random events (2% each per turn, a random Great Power): royal wedding (+10
       relations), diplomatic insult (−10), rats eat half the grain (after turn 50),
-      transport disaster (news only, as the original's code does), earthquake (one
-      province's level-2+ mines lose a level), immigration (two peasants, human powers
-      only). The Random Events setting is now available, default On, and stops these six,
+      transport disaster (that turn, every ordinary good received by land arrives one
+      short; shipped goods are not reduced), earthquake (one province's level-2+ mines
+      lose a level), immigration (two peasants; the original gives them to human powers
+      only, here to computer powers too at Paddy's request). The events roll before that
+      turn's deliveries and production, as phase 8 comes before phase 12 in the original. The Random Events setting is now available, default On, and stops these six,
       as setting 42 does in the original (`handicap.mjs`).
     - Rewards (not gated by the setting, as in the original): a medal for every recruit
       after 10 provinces conquered; a flagship every 10th ship order; the first enemy
@@ -1459,11 +1465,18 @@ improvement to something already present, rather than a wholly missing feature.
       of the time if we have a spy in its country (`game/random-events.mjs`, hooks in
       `engine.mjs`, `conquest.mjs`, `merchant-battle-cargo.mjs`, `espionage.mjs`).
     - Not implemented: NewColony, Plague and DiscoverNWCapitol (nothing in the original
-      triggers them); BumperCrop (a silent food top-up for computer powers before turn 50,
-      with no news); ArmySize. **For Paddy:** ArmySize is how the original awarded
-      generals: one for every 10 regiments recruited, 100% (TCity::Produce 0x4d995c,
-      TRORArmySize 0x5362e0, headline "New General Appointed Due to Army Growth"). Item
-      85's rule of one per 12 is unchanged until you say otherwise.
+      triggers them; NewColony and Plague are open for Paddy to decide what they should
+      do); BumperCrop (a silent food top-up for computer powers before turn 50, with no
+      news). ArmySize is the original's general award, one for every 10 regiments; item 85
+      now uses 10.
+    - Paddy, 21 December 2026, on the first version: "Transport disaster reduces everything
+      imported by land by 1. So if you have 4 wood, 1 iron and 3 sheep coming in BY LAND.
+      you instead recieve 3 wood, 0 iron and 2 sheep. Shipped resources are not reduced.
+      Why would you think it could be news only". He was right: the deduction is in the
+      country's delivery (0x508c30), which finds the queued news (FindQueuedEvent 0x5a9710,
+      kind 8, detail 3); the first search only looked at callers of the event generators.
+      `country-delivery.mjs` already modelled the deduction but was always given no event.
+      Fixed; test reproduces his example.
     - Tests: `game/test/random-events.test.mjs`. On branch
       `claude/focused-kirch-ee875b`, not on main until Paddy approves.
 

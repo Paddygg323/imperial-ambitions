@@ -28,7 +28,7 @@ import {validWarDates} from './war-history.mjs';
 import {advanceWarSupport} from './war-support.mjs';
 import {historicalMinisters} from './peace-personality.mjs';
 import {resolveSpies} from './espionage.mjs';
-import {runRandomEvents,rewardShipOrders,recruitExperience,validRandomEventState} from './random-events.mjs';
+import {runRandomEvents,rewardShipOrders,recruitExperience,validRandomEventState,currentDeliveryEvents,transportDisasterGoods} from './random-events.mjs';
 import {landPurchaseError,landPurchaseQuote,canDevelopLand,canBuildForeignInfrastructure} from './land-purchase.mjs';
 import {nextIndustrialOutput} from './industrial-output.mjs';
 import {orderPact,orderGrant,issuePacts,issueGrants,renewGrants,validDiplomaticAid} from './diplomatic-aid.mjs';
@@ -433,6 +433,10 @@ export function finishTurnEconomy(state){
  requireRule(!state.pendingLandAttacks?.length&&!state.activeLandBattle,'Resolve pending battles before production');
  const s=structuredClone(state);delete s.turnPhase;
  if(s.outcome)return s;
+ // Original phase 8 (random events) comes before phase 12 (DoCityAndTransport 0x5f9980):
+ // the six random events, when the Random Events setting is on, act on this turn's
+ // deliveries, food and production.
+ runRandomEvents(s);
  // Snapshot transport before newly completed works, which first supply the following turn.
  const networks=Object.fromEntries(Object.keys(s.nations).map(id=>[id,transport(s,id)]));
  applyDomesticInterceptions(s,networks);
@@ -441,9 +445,9 @@ export function finishTurnEconomy(state){
   // Original5f9980 refreshes potential and credits domestic goods before
   // StartCityPhase4d8eb0 executes standing production orders.
   if(s.transportModel==='ports'){
-   const delivery=campaignDomesticDelivery(s,id,{currentEvents:[]});Object.assign(n,delivery.nation);
-   report.push({kind:'deliveries',goods:{...networks[id].incoming},rows:networks[id].rows});
-  }else deliver(n,networks[id],report);
+   const delivery=campaignDomesticDelivery(s,id,{currentEvents:currentDeliveryEvents(s,id)});Object.assign(n,delivery.nation);
+   report.push({kind:'deliveries',goods:transportDisasterGoods(s,id,networks[id]),rows:networks[id].rows});
+  }else deliver(n,{...networks[id],incoming:transportDisasterGoods(s,id,networks[id])},report);
   s.reports.push(...report.splice(0).map(r=>({...r,nation:id})));
   // AccrueInterest is before StartCityPhase in the original scheduler.
   // Reserve standing-order inputs before any forced sale can liquidate stock.
@@ -485,8 +489,6 @@ export function finishTurnEconomy(state){
  for(const id of Object.keys(s.minors??{}))deliverTrade(s,id,[]);
  advanceWarSupport(s);
  renewGrants(s);
- // Original phase 8: the six random events, when the Random Events setting is on.
- runRandomEvents(s);
  s.construction=[];s.turn++;s.year+=s.year<1700?2:1;
  // Warn players in the news while there is still a turn to act (owner, 11 December 2026).
  for(const id of Object.keys(s.nations))if(s.nations[id].alive&&isHuman(s,id)){const text=foodWarningText(foodOutlook(s,id,{turns:2}));if(text)s.reports.push({nation:id,kind:'foodWarning',text});}
