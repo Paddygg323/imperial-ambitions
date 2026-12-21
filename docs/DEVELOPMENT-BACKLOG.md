@@ -1417,8 +1417,16 @@ improvement to something already present, rather than a wholly missing feature.
       towards the computer's regiment target (`ai-military.mjs`).
     - Tests: `game/test/generals.test.mjs`. Checked on a copy of Paddy's turn-84 save:
       at turn end Portugal (12 counted), Spain (15) and Holland (15) each got one; France,
-      England and Sweden, under 12, did not. Over the next turn the computer kept its
-      generals at the capital.
+      England and Sweden, under 12, did not.
+    - Same day: "Why does the computer keep generals in the capital? They are useful in
+      war. Especially once they level up. They keep your troups fighting longer, have the
+      rally power and let you attach with more units at once". The computer now sends its
+      most decorated idle general to the province where its attack army gathers, and the
+      general marches with the attack from there (`ai-military.mjs`). Generals no longer
+      count as garrison or get moved as garrison filler. Checked over ten turns from
+      Paddy's turn-84 save: Holland's general went to Zeeland, Spain's to Braganza (its
+      staging province against Portugal), England's to Northumberland and then with a
+      ten-unit attack that took the Highlands.
 
 ## Suggested sequence
 
