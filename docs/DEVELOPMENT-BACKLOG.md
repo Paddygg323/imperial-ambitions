@@ -1404,7 +1404,7 @@ improvement to something already present, rather than a wholly missing feature.
     and are hidden") with a Cancel their orders button, and Details still shows all.
     Checked headless on a copy of his turn-85 save at 1280×720 (7 of 12 shown, 5 with
     attack orders hidden; Select all picked the 7) and 390×800.
-85. [ ] **Generals: one for every 12 regiments recruited.** Paddy, 21 December 2026, asked
+85. [ ] **Generals: one for every 10 regiments recruited** (first 12; see the last point). Paddy, 21 December 2026, asked
     "When will I get my first general?" Nothing in the rebuild ever awarded one, though
     battles already used them (rallying; one more deployed regiment per medal). The
     original manual says only "Generals are automatically awarded to you as regiment and
@@ -1427,6 +1427,10 @@ improvement to something already present, rather than a wholly missing feature.
       Paddy's turn-84 save: Holland's general went to Zeeland, Spain's to Braganza (its
       staging province against Portugal), England's to Northumberland and then with a
       ten-unit attack that took the Highlands.
+    - Same day, after item 87 found the original's own rule (ArmySize: one general per
+      10 regiments recruited, TCity::Produce 0x4d995c): "Change the general to every 10
+      recruitments rather than 12". `REGIMENTS_PER_GENERAL` is now 10; on branch
+      `claude/focused-kirch-ee875b` with item 87.
 86. [ ] **Skilled workers eat first.** Paddy, 21 December 2026, with 21 labour and two sick
     workers (a peasant and an apprentice, 5 labour lost): "Shouldn't my apprentice get fed
     before one of by workers? If I am 2 food short that should be 2 workers out". Workers
@@ -1435,6 +1439,52 @@ improvement to something already present, rather than a wholly missing feature.
     equals), so a shortage idles peasants first; the food forecast uses the same order
     (`mealOrder`, `economy.mjs`, `food-outlook.mjs`). The original's meal order is not
     recovered; this is the owner's rule. Test: `game/test/meal-order.test.mjs`.
+87. [ ] **Random and reward events in the news.** Paddy, 21 December 2026: "I havent seen
+    any random events in the news. Has anyone had one?" Nobody had: the rebuild had no
+    event system, and the Random Events setting was greyed out. The original manual says
+    "Random events, both good and bad, occur and are reported on the Turn Summary".
+    - Evidence: the original's 18 event generators read from the release exe in place
+      (TNewsMgr::InitRandomOrRewardTable 0x5a97b0, DoRandomEvents 0x5a9ec0, CheckReward
+      0x5aa090, each TROR*::DoEvent) and the original's own headlines and messages
+      (strings 43713+ and 43777+). Full table, addresses and the guesses:
+      `docs/ORIGINAL-RANDOM-EVENTS.md`. Not checked by playing the original.
+    - Random events (2% each per turn, a random Great Power): royal wedding (+10
+      relations), diplomatic insult (−10), rats eat half the grain (after turn 50),
+      transport disaster (that turn, every ordinary good received by land arrives one
+      short; shipped goods are not reduced), earthquake (one province's level-2+ mines
+      lose a level), immigration (two peasants; the original gives them to human powers
+      only, here to computer powers too at Paddy's request). The events roll before that
+      turn's deliveries and production, as phase 8 comes before phase 12 in the original. The Random Events setting is now available, default On, and stops these six,
+      as setting 42 does in the original (`handicap.mjs`).
+    - Rewards (not gated by the setting, as in the original): a medal for every recruit
+      after 10 provinces conquered; a flagship every 10th ship order; the first enemy
+      capital of each kind taken brings home fortifications (Great Power), a free infantry
+      regiment (Old World minor) or reveals another New World nation; a privateer ship on
+      a single 50% roll at the third raid that took goods (the original's technology gate
+      for this was not recovered and is left out); a caught enemy spy changes sides 25%
+      of the time if we have a spy in its country (`game/random-events.mjs`, hooks in
+      `engine.mjs`, `conquest.mjs`, `merchant-battle-cargo.mjs`, `espionage.mjs`).
+    - Paddy, same day: "Yes add Plague and new colony" (two events the original sets up
+      but never triggers). Plague is a seventh 2% random event: a power's worker recruits
+      for that turn are cancelled and the fabric paid for them is lost (TRORPlague
+      0x535430: order 10 set to 0, up to 2 fabric a recruit removed). NewColony: every
+      minor that joins an empire brings two of the newest trading ships (carrack, trader,
+      clipper line) with the original's "[country] Joins Empire" news (TRORNewColony
+      0x535280). Tests in `random-events.test.mjs` and `minor-join-offers.test.mjs`.
+    - Not implemented: DiscoverNWCapitol (empty, its own text says "not used"; the New
+      World capital reward does its job); BumperCrop (a silent food top-up for computer powers before turn 50, with no
+      news). ArmySize is the original's general award, one for every 10 regiments; item 85
+      now uses 10.
+    - Paddy, 21 December 2026, on the first version: "Transport disaster reduces everything
+      imported by land by 1. So if you have 4 wood, 1 iron and 3 sheep coming in BY LAND.
+      you instead recieve 3 wood, 0 iron and 2 sheep. Shipped resources are not reduced.
+      Why would you think it could be news only". He was right: the deduction is in the
+      country's delivery (0x508c30), which finds the queued news (FindQueuedEvent 0x5a9710,
+      kind 8, detail 3); the first search only looked at callers of the event generators.
+      `country-delivery.mjs` already modelled the deduction but was always given no event.
+      Fixed; test reproduces his example.
+    - Tests: `game/test/random-events.test.mjs`. On branch
+      `claude/focused-kirch-ee875b`, not on main until Paddy approves.
 88. [ ] **Auto deploy without auto battle.** Paddy, 21 December 2026: "At the start of
     battles we need an auto deploy button that doesnt auto do the whole fight". The
     deployment panel has an Auto deploy button: it fills your remaining deployment slots
