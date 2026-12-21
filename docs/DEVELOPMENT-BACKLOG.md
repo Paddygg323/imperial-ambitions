@@ -1485,6 +1485,44 @@ improvement to something already present, rather than a wholly missing feature.
       Fixed; test reproduces his example.
     - Tests: `game/test/random-events.test.mjs`. On branch
       `claude/focused-kirch-ee875b`, not on main until Paddy approves.
+88. [ ] **Auto deploy without auto battle.** Paddy, 21 December 2026: "At the start of
+    battles we need an auto deploy button that doesnt auto do the whole fight". The
+    deployment panel has an Auto deploy button: it fills your remaining deployment slots
+    where the computer would place them (regiments you already placed stay), then stops
+    before Ready so you can move them and fight yourself. In multiplayer it sends the same
+    deploy orders one by one. Deployment ranking now counts firepower by range, so guns are
+    no longer left in reserve behind pikemen; the computer uses the same ranking
+    (`autoDeployActions`, `deployValue`, `battle-ai.mjs`; `battle-view.mjs`). Checked in the
+    browser: 13 Portuguese regiments with an 11-slot limit put both Horse Artillery on the
+    field and left two pikemen in reserve. Test: `game/test/auto-deploy.test.mjs`.
+89. [ ] **Danger squares in battle.** Paddy, 21 December 2026: "In battles we need to see
+    dangerous squares where you can be attacked as red". Squares an enemy regiment could
+    attack on its next turn are tinted red: it moves its full allowance over the current
+    field (your regiments block it), then fights at close quarters with no intact wall
+    between, or fires within range and line of fire. Heavy and emplaced guns fire only from
+    where they stand, and a regiment with one of yours beside it cannot fire further than
+    close quarters. A Danger button turns the tint off and on; the square's label adds "in
+    enemy reach" (`dangerTiles`, `battle.mjs`). This is a guide drawn from the rules, not a
+    promise: enemies that move first can open new paths. Checked in the browser on a
+    29-column field. Test: `game/test/battle-danger.test.mjs`.
+90. [ ] **Computer powers take empty provinces with one regiment.** Paddy, 21 December
+    2026, after Spain sat in Castile beside his empty Gallicia: "Gallicia can be taken with
+    1 unit. Spain can send a unit from Castile no problem. If I was to attack castile they
+    can fire a few shots and then retreat potentially losing one province should paralyse
+    them from attacking if targets are weak." An Old World province showing no tents is an
+    open target: the attack still brings two when it can, but one regiment is enough, and a
+    bordering province short of its own guard may send up to two, keeping at least one
+    behind (`openTarget`, `ai-front.mjs`; `ai-military.mjs`). Spain had 8 regiments in
+    Castile against a guard of 10 (Portugal's 13 regiments next door) and so sent none. From
+    Paddy's turn-93 save with Gallicia empty, Spain now sends an arquebusier, a cossack and
+    its general at Gallicia and keeps 6 in Castile. With only wounded line regiments left it
+    still holds: a gun alone does not take a province.
+    Iron (same day): "I'm finding a crazy amount of iron in my new world provinces, is that
+    good luck or could you be overdoing it?" No change. The New World resource tables in
+    `map-resources.mjs` were checked against the stack tables of the original's resource
+    routine (0x54e5e0) in Imperialism II.exe and match: hills and mountains get a mineral
+    on 45 draws in 100, iron on 20 of them. Portugal's New World land is 67 of 225 tiles hill
+    or mountain, with 12 iron deposits.
 
 ## Suggested sequence
 
