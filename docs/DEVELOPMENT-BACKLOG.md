@@ -1346,6 +1346,15 @@ improvement to something already present, rather than a wholly missing feature.
       face the attackers, who always deploy on the left (`campaign-polish.css`). Checked
       headlessly. Still not right: each section is a diagonal piece, so a fort line reads
       as a row of slats rather than one wall running north to south; that needs new art.
+    - Paddy approved new wall art ("Yes, new wall art"). `assets/landscape/fort-walls.png`
+      (generated for this project, 21 December 2026: plain wall, gatehouse and breach, each
+      running top to bottom with its outer face on the left) is resampled into straight
+      strips of constant width. The wall is now laid along the fort line: from each wall
+      hex's centre a section runs to the next row's centre, so the line reads as one
+      zigzag curtain wall; each half shows its own row's section, intact, damaged or
+      breached. Gatehouses stand on rows 5, 7 and 9 and the corner towers on rows 1 and 13
+      keep the earlier painted tower (`battleFortWalls`, `battle-art.mjs`). Checked
+      headlessly at local and overview zoom, intact and with a breach.
 
 ## Suggested sequence
 
