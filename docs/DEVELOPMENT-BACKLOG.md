@@ -1427,6 +1427,14 @@ improvement to something already present, rather than a wholly missing feature.
       Paddy's turn-84 save: Holland's general went to Zeeland, Spain's to Braganza (its
       staging province against Portugal), England's to Northumberland and then with a
       ten-unit attack that took the Highlands.
+86. [ ] **Skilled workers eat first.** Paddy, 21 December 2026, with 21 labour and two sick
+    workers (a peasant and an apprentice, 5 labour lost): "Shouldn't my apprentice get fed
+    before one of by workers? If I am 2 food short that should be 2 workers out". Workers
+    ate in hiring order, so a recent apprentice went hungry while older peasants ate. Now
+    they eat most skilled first (master, journeyman, apprentice, peasant; hiring order among
+    equals), so a shortage idles peasants first; the food forecast uses the same order
+    (`mealOrder`, `economy.mjs`, `food-outlook.mjs`). The original's meal order is not
+    recovered; this is the owner's rule. Test: `game/test/meal-order.test.mjs`.
 
 ## Suggested sequence
 
