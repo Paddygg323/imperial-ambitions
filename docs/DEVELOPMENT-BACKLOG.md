@@ -1277,6 +1277,14 @@ improvement to something already present, rather than a wholly missing feature.
     next waiting unit (`app.mjs` turn-start attention). Not fixed: the Tile register is
     long and noisy. The room server keeps the rules it
     loaded at start, so the running game still has the old sale rule until it restarts.
+78. [ ] **A Full screen button in the game.** Paddy, 21 December 2026: "can I make this game
+    full screen?" and "add a full screen button to the game f11 is not working". The game
+    Menu now has "Full screen" (and "Leave full screen" while it is on), using the browser's
+    full-screen request on the whole page; it is hidden where the browser offers none
+    (iPhone Safari) and shows a toast if the browser refuses (`app.mjs`). Checked: the
+    button appears in the Menu of Paddy's Portugal campaign served live from `game/`.
+    Not verified: switching to full screen inside the Claude app's browser pane, in
+    Chrome or on Android.
 
 ## Suggested sequence
 
