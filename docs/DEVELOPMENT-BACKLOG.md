@@ -1355,6 +1355,70 @@ improvement to something already present, rather than a wholly missing feature.
       breached. Gatehouses stand on rows 5, 7 and 9 and the corner towers on rows 1 and 13
       keep the earlier painted tower (`battleFortWalls`, `battle-art.mjs`). Checked
       headlessly at local and overview zoom, intact and with a breach.
+82. [ ] **Making peace with an ally's enemy ends the alliance, for the proposer too.** Paddy,
+    21 December 2026, after Holland (his ally) made peace with Spain (his enemy) and kept
+    the alliance while Spain, accepting, had to leave France: "Why would spains alliance
+    with France break and not mine and hollands? If holland made peace with my enemy their
+    alliance with me is over and they should get a small diplomatic penalty".
+    - Only the nation accepting peace broke alliances with allies still at war with the
+      other side; the proposer kept them (a code comment noted the proposer side was never
+      finished, and the original's proposer behaviour is not recovered). The proposer now
+      also leaves every ally still at war with the nation it makes peace with, with the same
+      alliance-break relations penalty (relations 150 fall to 105; at 90 or below there is
+      no further fall) and a news report to both (`peace-settlement.mjs`).
+    - A player offering peace is told in the confirmation which alliances end if it is
+      accepted (`diplomacy-screen.mjs`).
+    - Tests: `game/test/peace-proposer-alliance.test.mjs`.
+    - Paddy's campaign, same day: he then accepted France's peace on turn 84, which (under
+      the old rule) broke the Portugal–Holland alliance with Portugal as the breaker:
+      Holland–Portugal relations fell 128 → 104 and Italy–Portugal 97 → 93. At his
+      request ("please reverse it as I shouldnt have as the alliance was already broken
+      by holland") both were restored to 128 and 97 in his turn-85 save; the alliance
+      itself stays ended.
+83. [ ] **An ally offered the same peace can keep the alliance.** Paddy, 21 December 2026:
+    "if Spain offer me and holland a peace offer the person offered second should be told
+    they can accept to keep the alliance going".
+    - When one ally makes peace while the other still has an unanswered offer from the
+      same enemy, the alliance is held (`jointPeace`) instead of broken, and both are told:
+      accepting keeps it; refusing ends it, with the usual penalty to the ally that made
+      peace first (`peace-settlement.mjs`). Computer offers issued in one batch keep the
+      later offers visible so this applies between computer powers too
+      (`peace-offers.mjs`); a lapsed offer settles the hold (`settleJointPeace`).
+    - The player's peace card says when an ally has already made peace ("Accept and your
+      alliance continues; reject and it ends") or has been offered the same peace
+      (`app.mjs`).
+    - Tests: `game/test/peace-proposer-alliance.test.mjs` (human pair accepting and
+      refusing; two war-weary computer allies offered peace in one batch keep their
+      alliance).
+
+84. [ ] **Compact regiment picker.** Paddy, 21 December 2026: "Choosing regiments out of
+    many units it would be better if the units were more compact and several to a row so
+    I can see many at once." The Army roster now opens as a grid of small chips (portrait,
+    name, medals, health, province, order), eight to a row on a laptop and three on a
+    phone, with "N of M selected", Select all (regiments without orders), Clear, and
+    Details for the full cards with upgrades and cancel (`app.mjs`, `menu-vellum.css`).
+    Same day: "Once I have ordered troops out of a garrison they should no longer appear
+    in the list unless I cancel their order so I can easily order the ones without an
+    order. There should also be a select all option". The compact picker lists only
+    regiments without orders; the rest are counted ("5 regiments have orders this turn
+    and are hidden") with a Cancel their orders button, and Details still shows all.
+    Checked headless on a copy of his turn-85 save at 1280×720 (7 of 12 shown, 5 with
+    attack orders hidden; Select all picked the 7) and 390×800.
+85. [ ] **Generals: one for every 12 regiments recruited.** Paddy, 21 December 2026, asked
+    "When will I get my first general?" Nothing in the rebuild ever awarded one, though
+    battles already used them (rallying; one more deployed regiment per medal). The
+    original manual says only "Generals are automatically awarded to you as regiment and
+    army size increases", with no thresholds. Paddy's rule: "Give one general every 12
+    troops recruited".
+    - Each Great Power counts regiments recruited; every twelfth brings a general to the
+      capital, defending, with a construction report (`game/generals.mjs`, `engine.mjs`).
+      Saves from before the rule start counting from the regiments the nation has, so a
+      long campaign gets its due generals at the next turn end. Generals do not count
+      towards the computer's regiment target (`ai-military.mjs`).
+    - Tests: `game/test/generals.test.mjs`. Checked on a copy of Paddy's turn-84 save:
+      at turn end Portugal (12 counted), Spain (15) and Holland (15) each got one; France,
+      England and Sweden, under 12, did not. Over the next turn the computer kept its
+      generals at the capital.
 
 ## Suggested sequence
 
