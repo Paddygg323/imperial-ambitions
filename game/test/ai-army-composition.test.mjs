@@ -58,6 +58,9 @@ test('a home guard deficit at war recruits heavy artillery first',()=>{
  s.wars=[[id,'england']];
  s.nations[id].revealed=[];
  assert.equal(campaignObjective(s,id),null);
+ assert.ok(!planMilitary(s,id,command).construction.some(c=>c.type==='culverin'),'England cannot reach Paris: no home-guard guns');
+ // Paddy, 24 December 2026: the capital is guarded only while an enemy can reach it.
+ s.ships.push({id:'landing',owner:'england',type:'carrack',cargo:3,location:'home',hp:25,order:{job:'beachhead',province:s.tiles.find(t=>t.id===s.nations[id].capital).province}});
  assert.deepEqual(planMilitary(s,id,command).construction.map(c=>c.type),['culverin','culverin']);
 });
 

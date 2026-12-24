@@ -275,6 +275,9 @@ test('AI trade at war preserves six construction goods until a capital garrison 
  // In peacetime without a threat no home garrison is kept (owner direction).
  assert.ok(planEconomy(s,'france',command).nations.france.orders.trade.offers.lumber>0);
  s.wars=[...(s.wars??[]),['france','england']];
+ assert.ok(planEconomy(s,'france',command).nations.france.orders.trade.offers.lumber>0,'England cannot reach Paris');
+ // Paddy, 24 December 2026: the capital is guarded only while an enemy can reach it.
+ s.ships.push({id:'landing',owner:'england',type:'carrack',cargo:3,location:'home',hp:25,order:{job:'beachhead',province:s.tiles.find(t=>t.id===n.capital).province}});
  const next=planEconomy(s,'france',command);
  for(const good of ['lumber','castIron','fabric'])assert.equal(next.nations.france.orders.trade.offers[good]??0,0);
  const province=s.tiles.find(t=>t.id===n.capital).province;

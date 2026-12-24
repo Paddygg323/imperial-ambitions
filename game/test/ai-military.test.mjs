@@ -5,6 +5,8 @@ import {planMilitary,garrisonReserve,standingArmyDeficit} from '../ai-military.m
 import {setAiPolicyOverrides} from '../ai-policy.mjs';
 import {ARMY,goalPath} from '../rules.mjs';
 // Owner, 10 December: forts fall to three mobile guns (Horse Artillery, tech 59) and a firearm.
+// Paddy, 24 December 2026: the capital keeps its guard only while an enemy can reach it.
+const landing=(s,enemy)=>{s.ships.push({id:'landing',owner:enemy,type:'carrack',cargo:3,location:'home',hp:25,order:{job:'beachhead',province:s.tiles.find(t=>t.id===s.nations.france.capital).province}});return s;};
 const mobileGuns=s=>{const n=s.nations.france;n.known=[...new Set([...n.known,...goalPath('59')])];return s;};
 function fixture(){
  const s=createGame({simpleFood:true}),n=s.nations.france;
@@ -19,6 +21,7 @@ test('zero-cash nation can recruit material-funded heavy artillery and protects 
  setAiPolicyOverrides({france:{armyShare:0}});t.after(()=>setAiPolicyOverrides({}));
  const s=fixture();s.nations.france.cash=0;s.nations.france.finance.credit=0;
  s.wars=[['france','england']];s.nations.france.revealed=[];
+ assert.deepEqual(garrisonReserve(s,'france'),{},'England cannot reach Paris');landing(s,'england');
  assert.deepEqual(garrisonReserve(s,'france'),{fabric:6,castIron:6,lumber:6});
  const next=planMilitary(s,'france',command);
  assert.deepEqual(next.construction.filter(c=>c.kind==='army').map(c=>c.type),['culverin','culverin']);
@@ -156,7 +159,7 @@ test('wooden fort preparation recruits three mobile guns with real horses and re
 
 test('siege garrison relief arrives before a held gun moves and does not recruit a duplicate army',async()=>{
  const {provinceAdjacency}=await import('../world.mjs');const {campaignObjective}=await import('../ai-campaign.mjs');const {resolveArmies}=await import('../army.mjs');
-let s=mobileGuns(fixture());s.wars=[['france','spain']];s.armies=[];
+let s=landing(mobileGuns(fixture()),'spain');s.wars=[['france','spain']];s.armies=[];
  const adj=provinceAdjacency(s),objective=campaignObjective(s,'france'),capital=s.tiles.find(t=>t.id===s.nations.france.capital).province;
  const owned=s.provinces.filter(p=>p.owner==='france'),staging=owned.filter(p=>adj[p.id].has(objective.id)).sort((a,b)=>Number(b.id===capital)-Number(a.id===capital)||a.id.localeCompare(b.id))[0].id;
  const held=owned.find(p=>p.id!==staging).id;
