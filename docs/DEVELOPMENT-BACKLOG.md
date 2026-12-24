@@ -1553,21 +1553,32 @@ improvement to something already present, rather than a wholly missing feature.
     the code from before item 90, so it held back. A computer capital now keeps its two-
     regiment guard only when an enemy at war holds a province beside it, has a loaded fleet
     in a sea zone on its coast, or has ordered a landing there (`capitalReachable`,
-    `ai-front.mjs`; also the planner's home guard and the garrison goods reserve). For an
-    empty target, redeployment can bring any of the enemy's regiments in one turn, so the
-    computer counts the tents it sees along its borders. With none, it simply takes the
-    province. Otherwise a draw fixed by campaign, turn, power and target picks a small raid
-    (45%), a strong attack (35%: keeps a third of the source's guard and brings up to half
-    the visible threat, at most eight) or a turn's wait (20%). A raid that met troops and
-    lost halves the raid weight and adds 10% to waiting, per ambush by that enemy in the
-    last ten turns (`ai-raid.mjs`, kept in the nation's `aiRaids`). Rebuild policy, not
-    the original AI. Tests: `game/test/ai-raid.test.mjs`; four older tests (military,
-    army composition, war trade) now check no guard when unreachable, then give the enemy
-    a landing so the capital needs its guard. Full suite: 1253 passed before those four
-    were updated; they pass now. Replayed from Paddy's turn-92 save over
-    40 draws, Spain waits 7 times, raids Gallicia with 2 regiments and its general 16
-    times, and attacks with 4 regiments and its general 17 times. On his turn-94 save, all
-    four fit regiments in Madrid march to Castile.
+    `ai-front.mjs`; also the planner's home guard and the garrison goods reserve). The
+    first version (7f80a3a) sized bait attacks by the tents visible along the borders.
+    Paddy, the same day: "Troops can travel form anywhere so looking at bordered tents is
+    not a good idea - remove any element of that"; "The randomness strategy with a shift for
+    if its been baited recently is very good"; "Maybe we also need a chance of a sudden
+    switch of target province to make it even more unpredictable"; "I dont like the idea of
+    the AI regularly sending 5 troops to an unguarded province as that will be too expensive
+    and quickly bankrupt them. They should mostly send 1 70% of the time. 20% 2 10% 5". Now
+    an empty target gets 1, 2 or 5 regiments at 70/20/10% by a draw fixed by campaign, turn,
+    power and target; no troops elsewhere are counted. An empty province with a fort is
+    a siege, not an open target ("A fort level is worth more than 1 unit"). A raid that met troops and lost
+    halves the weight of sending one and adds a 10% chance of waiting, per ambush by that
+    enemy in the last ten turns (`ai-raid.mjs`, kept in the nation's `aiRaids`). The
+    source keeps a third of its guard, so five may become fewer; a general rides only with
+    the five. Each turn there is a 15% chance of switching to another enemy province on the
+    front that is unfortified or within reach of the guns held (`campaignAlternatives`,
+    `switchObjective`); that turn's attack, if any, goes there. Rebuild policy, not the
+    original AI. Tests: `game/test/ai-raid.test.mjs`; four older tests (military, army
+    composition, war trade) now check no guard when unreachable, then give the enemy a
+    landing so the capital needs its guard; two attack tests expect raid sizes on empty
+    targets; military and expedition tests turn the switch off (`setSwitchChance`). Full
+    suite 1257 passed. Replayed from Paddy's turn-92 save over 200
+    draws: Gallicia with 1 regiment 120 times, 2 regiments 30, 4 and the general 18; 32
+    times it switched to Andalusia, which shows 2 tents and needs more than Spain could
+    send, so no attack went. On his turn-94 save, all four fit regiments in Madrid march to
+    Castile.
 
 ## Suggested sequence
 

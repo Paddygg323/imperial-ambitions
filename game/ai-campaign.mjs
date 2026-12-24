@@ -162,3 +162,18 @@ export function planCampaignDeclaration(s,id,apply){
  }
  return apply(s,id,{type:'declareWar',target:militaryController(s,p)});
 }
+// Other enemy provinces on the same front it could attack this turn: beside one of its
+// own, at war, and either unfortified or within reach of the guns it holds. Paddy, 24
+// December 2026: "Maybe we also need a chance of a sudden switch of target province to
+// make it even more unpredictable" (ai-raid.mjs switchObjective).
+export function campaignAlternatives(s,id,objective){
+ if(!objective)return [];
+ const adj=provinceAdjacency(s),owned=s.provinces.filter(p=>militaryController(s,p)===id);
+ const {war}=aiPolicy(s,id);
+ return s.provinces.filter(p=>{
+  const owner=militaryController(s,p);
+  if(p.id===objective.id||!owner||owner===id||!!p.old!==!!objective.old||!atWar(s,id,owner))return false;
+  if(war==='never'&&(p.old||s.nations[owner]))return false;
+  return owned.some(q=>adj[q.id]?.has(p.id))&&(!(p.fort>0)||siegeGunsReady(s,id,p));
+ }).sort((a,b)=>a.id.localeCompare(b.id));
+}

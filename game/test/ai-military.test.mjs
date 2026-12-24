@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {raidSize,setSwitchChance} from '../ai-raid.mjs';
+// These tests fix the objective: no sudden switch of target (ai-raid.mjs).
+setSwitchChance(0);
 import {createGame,command,resolveTurn,saveGame,loadGame} from '../engine.mjs';
 import {planMilitary,garrisonReserve,standingArmyDeficit} from '../ai-military.mjs';
 import {setAiPolicyOverrides} from '../ai-policy.mjs';
@@ -61,10 +64,12 @@ test('AI attacks one adjacent enemy with a concentrated force while retaining so
  const s=fixture();s.wars=[['france','spain']];s.armies=[];
  for(const p of s.provinces){p.fort=0;if(p.owner==='france')for(let i=0;i<6;i++)s.armies.push({id:`f-${p.id}-${i}`,owner:'france',province:p.id,type:'pikeman',hp:100,experience:0,order:null});}
  const next=planMilitary(s,'france',command),attackers=next.armies.filter(u=>u.order?.job==='attack');
- assert.ok(attackers.length>=4);assert.equal(new Set(attackers.map(u=>u.order.province)).size,1);
+ assert.equal(new Set(attackers.map(u=>u.order.province)).size,1);
+ // Paddy, 24 December 2026: an empty province draws 1, 2 or 5 regiments (ai-raid.mjs).
+ assert.equal(attackers.length,raidSize(s,'france',s.provinces.find(p=>p.id===attackers[0].order.province)));
  assert.equal(next.construction.length,0,'outgoing troops are not losses requiring replacements');assert.equal(next.nations.france.workers.length,s.nations.france.workers.length);
  const target=attackers[0].order.province;assert.equal(next.provinces.find(p=>p.id===target).owner,'spain');
- for(const source of new Set(attackers.map(u=>u.province)))assert.ok(next.armies.filter(u=>u.owner==='france'&&u.province===source&&!u.order).length>=2);
+ for(const source of new Set(attackers.map(u=>u.province)))assert.ok(next.armies.filter(u=>u.owner==='france'&&u.province===source&&u.order?.job!=='attack').length>=2);
  next.market={complete:true,deals:[],inTransit:[],diplomacy:[]};const pending=resolveTurn(loadGame(saveGame(next)));
  assert.ok(pending.pendingLandAttacks.length);const end=startLandBattle(pending);
  assert.equal(end.provinces.find(p=>p.id===target).owner,'france');assert.equal(end.turn,1);

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {createGame,command} from '../engine.mjs';
 import {provinceAdjacency} from '../world.mjs';
 import {planMilitary} from '../ai-military.mjs';
-import {campaignObjective} from '../ai-campaign.mjs';
+import {campaignAlternatives,campaignObjective} from '../ai-campaign.mjs';
 import {capitalReachable,defenceNeeds} from '../ai-front.mjs';
-import {ambushCount,counterThreat,learnFromRaids,raidPosture,recordRaid} from '../ai-raid.mjs';
+import {ambushCount,learnFromRaids,raidSize,recordRaid,switchObjective,SWITCH_CHANCE} from '../ai-raid.mjs';
 // Paddy, 24 December 2026: "Capital guard should only stay if the enemy can reach it",
 // and an empty province left as bait "should work sometimes" but not every time.
 const regiment=(owner,province,i,type='pikeman')=>({id:`${owner}-${province}-${i}`,owner,province,type,hp:100,experience:0,order:null});
@@ -41,43 +41,54 @@ function bait(){
  assert.equal(target.name,'Asturias');assert.ok(adj[source.id].has(target.id));target.fort=0;
  for(let i=0;i<8;i++)s.armies.push(regiment('france',source.id,i,i%2?'musketeer':'pikeman'));
  s.armies.push({...regiment('france',source.id,'g','general'),medals:0});
- // Spanish regiments the French can see beside them could redeploy into the target.
- const seen=named('Aragon');
- for(let i=0;i<10;i++)s.armies.push(regiment('spain',seen.id,i));
- return {s,target,source,seen};
+ for(let i=0;i<10;i++)s.armies.push(regiment('spain',named('Aragon').id,i));
+ named('Aragon').fort=named('Catalonia').fort=0;
+ return {s,target,source};
 }
-const attackers=(s,target)=>s.armies.filter(u=>u.owner==='france'&&u.order?.job==='attack'&&u.order.province===target.id&&u.type!=='general').length;
+const sent=(s,type)=>s.armies.filter(u=>u.owner==='france'&&u.order?.job==='attack'&&(type==='general')===(u.type==='general'));
+const share=(s,target,n,draws=1000)=>[...Array(draws).keys()].filter(seed=>raidSize({...s,seed},'france',target)===n).length/draws;
 
-test('an empty province with no troops in sight to fill it is simply taken',()=>{
- const {s,target,seen}=bait();s.armies=s.armies.filter(u=>u.province!==seen.id);
- assert.equal(counterThreat(s,'france',target),0);
- for(let seed=0;seed<20;seed++)assert.equal(raidPosture({...s,seed},'france',target),'raid');
+test('an open target gets one regiment 70% of the time, two 20% and five 10%, whatever is in sight',()=>{
+ const {s,target}=bait();
+ assert.ok(Math.abs(share(s,target,1)-.7)<.05);assert.ok(Math.abs(share(s,target,2)-.2)<.04);assert.ok(Math.abs(share(s,target,5)-.1)<.03);
+ assert.equal(share(s,target,0),0,'never waits until it has been caught');
+ const empty={...s,armies:s.armies.filter(u=>u.owner==='france')};
+ for(let seed=0;seed<50;seed++)assert.equal(raidSize({...empty,seed},'france',target),raidSize({...s,seed},'france',target),'Spanish troops elsewhere change nothing');
 });
 
-test('troops in sight make the computer raid, attack in strength or wait, by a fixed draw',()=>{
- const {s,target}=bait();
- assert.equal(counterThreat(s,'france',target),10);
- const sizes={raid:new Set(),strong:new Set(),wait:new Set()};
- for(let seed=0;seed<60;seed++){
-  const t={...s,seed},posture=raidPosture(t,'france',target);
-  assert.equal(raidPosture(t,'france',target),posture,'the same campaign and turn decide the same');
-  sizes[posture].add(attackers(planMilitary(t,'france',command),target));
+test('the planner sends that many, with the general only in the five-strong raid',()=>{
+ const {s,target}=bait();const seen=new Set();
+ for(let seed=0;seed<80&&seen.size<3;seed++){
+  const t={...s,seed},n=raidSize(t,'france',target);
+  if(switchObjective(t,'france',target,campaignAlternatives(t,'france',target))!==target)continue;
+  const out=planMilitary(t,'france',command);
+  assert.ok(sent(out).every(u=>u.order.province===target.id));
+  assert.equal(sent(out).length,n);assert.equal(sent(out,'general').length,n===5?1:0);seen.add(n);
  }
- assert.deepEqual([...sizes.wait],[0],'waiting sends no one');
- assert.ok(sizes.raid.size&&sizes.strong.size);
- assert.ok(Math.min(...sizes.strong)>Math.max(...sizes.raid),'a strong attack brings more than a raid');
+ assert.deepEqual([...seen].sort(),[1,2,5]);
 });
 
-test('a raid that met troops and lost makes raids on that enemy rarer',()=>{
+test('now and then the computer switches to another province on the front',()=>{
  const {s,target}=bait();
- let t=planMilitary({...s,seed:[...Array(60).keys()].find(seed=>raidPosture({...s,seed},'france',target)!=='wait')},'france',command);
+ const others=campaignAlternatives(s,'france',target);
+ assert.ok(others.length&&others.every(p=>p.owner==='spain'&&p.id!==target.id));
+ const draws=[...Array(1000).keys()].map(seed=>switchObjective({...s,seed},'france',target,others));
+ const switched=draws.filter(p=>p!==target);
+ assert.ok(Math.abs(switched.length/1000-SWITCH_CHANCE)<.04);
+ assert.ok(new Set(switched.map(p=>p.id)).size===others.length,'any of the others');
+ assert.equal(switchObjective(s,'france',target,[]),target,'nowhere else to go');
+});
+
+test('a raid that met troops and lost makes single raids rarer and waiting possible',()=>{
+ const {s,target}=bait();
+ const seed=[...Array(80).keys()].find(seed=>raidSize({...s,seed},'france',target)&&switchObjective({...s,seed},'france',target,campaignAlternatives({...s,seed},'france',target))===target);
+ let t=planMilitary({...s,seed},'france',command);
  assert.deepEqual(t.nations.france.aiRaids.pending[target.id],{turn:s.turn,enemy:'spain'});
  t={...t,turn:t.turn+1,reports:[{nation:'france',kind:'battle',text:'spain won',result:{province:target.id,winner:'spain',armies:{}}}]};
  t=learnFromRaids(t,'france');
  assert.equal(ambushCount(t,'france','spain'),1);assert.deepEqual(t.nations.france.aiRaids.pending,{});
- const share=(state)=>[...Array(400).keys()].filter(seed=>raidPosture({...state,seed},'france',target)==='raid').length;
- assert.ok(share(t)<share(s)*.7,'fewer small raids after being caught');
+ assert.ok(share(t,target,1)<.6&&share(t,target,0)>.05,'fewer single raids, some waiting');
  const won=learnFromRaids({...recordRaid(s,'france',target.id,'spain'),turn:s.turn+1,reports:[{nation:'france',kind:'battle',result:{province:target.id,winner:'france',armies:{}}}]},'france');
  assert.equal(ambushCount(won,'france','spain'),0,'a raid that won its battle is no lesson');
- const old={...t,turn:t.turn+11};assert.equal(ambushCount(old,'france','spain'),0,'forgotten after ten turns');
+ assert.equal(ambushCount({...t,turn:t.turn+11},'france','spain'),0,'forgotten after ten turns');
 });

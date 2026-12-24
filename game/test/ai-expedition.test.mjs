@@ -1,5 +1,9 @@
 import {TRIBAL_LINE,TRIBAL_CAPITAL_LINE} from '../ai-siege.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
+import {raidSize,setSwitchChance} from '../ai-raid.mjs';
+import {defenceNeeds} from '../ai-front.mjs';
+// These tests fix the objective: no sudden switch of target (ai-raid.mjs).
+setSwitchChance(0);
 import {createGame,command,beginTurn,resolveTurn} from '../engine.mjs';
 import {campaignObjective,planCampaignDeclaration} from '../ai-campaign.mjs';
 import {planMilitary} from '../ai-military.mjs';
@@ -71,9 +75,11 @@ test('an Old World war takes priority over the coast; with no enemy tents the so
  const capital=s.tiles.find(t=>t.id===n.capital).province;
  if(source.id!==capital)for(let i=0;i<2;i++)s.armies.push({...troops[i],id:'capital-guard'+i,province:capital});
  const next=planMilitary(s,id,command),attackers=next.armies.filter(u=>u.owner===id&&u.order?.job==='attack');
- assert.equal(attackers.length,4);assert.ok(attackers.every(u=>u.order.province!==p.id));
+ // Paddy, 24 December 2026: an empty province draws 1, 2 or 5 regiments (ai-raid.mjs).
+ const size=raidSize(s,id,target),present=s.armies.filter(u=>u.owner===id&&u.province===source.id).length;
+ assert.equal(attackers.length,Math.min(size,present));assert.ok(attackers.every(u=>u.order.province===target.id));
  // Paddy, 18 December 2026: guards follow the enemy tents (backlog 73); Spain shows none.
- assert.equal(next.armies.filter(u=>u.owner===id&&u.province===source.id&&!u.order).length,0);
+ assert.equal(defenceNeeds(next,id).get(source.id).guard,0);
 });
 test('an unrevealed or uncharted coast, a pact, and a living investor exclude tribal targets',()=>{
  const {s,n,p,tile}=coastFixture();
