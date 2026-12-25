@@ -65,6 +65,8 @@ test('an expedition waits for its regiments and enough established holds, then l
 });
 test('an Old World war takes priority over the coast; with no enemy tents the source keeps no guard',()=>{
  const {s,p,n}=coastFixture();s.wars=[[id,'spain']];
+ // Paddy, 24 December 2026: a fortified border sends the army elsewhere; open it here.
+ for(const q of s.provinces)if(q.old&&q.owner==='spain')q.fort=0;
  const target=campaignObjective(s,id);assert.ok(target?.old);target.fort=0;
  const adj=provinceAdjacency(s),source=s.provinces.find(q=>q.owner===id&&adj[q.id]?.has(target.id));
  assert.ok(source);

@@ -7,7 +7,9 @@ import {invasionCapacity} from './beachhead.mjs';
 import {campaignAlternatives,campaignObjective,campaignStrength,capitalThreatened,oldWorldWar} from './ai-campaign.mjs';
 import {planArmyUpgrades} from './ai-army-upgrades.mjs';
 import {aiPolicy} from './ai-policy.mjs';
-import {defenceNeeds,attackLine,attackMargin,capitalReachable,openTarget} from './ai-front.mjs';
+import {aiTemperament} from './ai-temperament.mjs';
+import {defenceNeeds,attackLine,attackMargin,attackScore,capitalReachable,openTarget} from './ai-front.mjs';
+import {siegeGunsReady} from './ai-siege.mjs';
 import {learnFromRaids,raidKeep,raidSize,recordRaid,switchObjective} from './ai-raid.mjs';
 import {regimentMedals} from './army-experience.mjs';
 // Rebuild strategic policy, not a recovered copy of the original AI. It uses
@@ -36,9 +38,16 @@ function siegeRecruitChoices(s,id,plan,opts){
 }
 // Standing army below its workforce share (owner: computer powers recruit
 // slightly faster than a good player). armyShare is the tunable ratio.
+// Paddy, 24 December 2026: "The diplomacy focussed ones ... should not put lots of
+// resource into military units they cant use they should focus their resources on
+// snowballing their economy - a few defensive tropps are needed to not look an easy
+// target but a large amount of cossacks just holds back their workforce". A power
+// without the military flag keeps at most DIPLOMATIC_ARMY_SHARE of its workforce.
+export const DIPLOMATIC_ARMY_SHARE=.2;
 export function standingArmyDeficit(s,id,p=aiPolicy(s,id)){
  if(!(p.armyPerTenTurns>0||p.armyShare>0))return 0;
- const target=Math.min(p.armyCap,STARTING_REGIMENTS+Math.max(Math.floor(p.armyPerTenTurns*(s.turn??0)/10),Math.floor(p.armyShare*s.nations[id].workers.length)));
+ const share=aiTemperament(s,id).military===1?p.armyShare:Math.min(p.armyShare,DIPLOMATIC_ARMY_SHARE);
+ const target=Math.min(p.armyCap,STARTING_REGIMENTS+Math.max(Math.floor(p.armyPerTenTurns*(s.turn??0)/10),Math.floor(share*s.nations[id].workers.length)));
  return Math.max(0,target-s.armies.filter(u=>u.owner===id&&u.hp>0&&u.type!=='general').length-s.construction.filter(c=>c.owner===id&&c.kind==='army').length);
 }
 export function garrisonReserve(s,id){
@@ -158,6 +167,28 @@ export function planMilitary(original,id,apply){
    if(general&&(!open||size>=5)&&(!remote||attackers.length<invasionCapacity(s,id,objective.id)))attackers.push(general);
    if(act({type:'army',units:attackers.map(u=>u.id),job:'attack',province:objective.id})&&open)s=recordRaid(s,id,objective.id,militaryController(s,objective));
   }
+ }
+ // Paddy, 24 December 2026: "The AI should be trying to take a province wherever it
+ // identifies a weakness." Beyond the objective, every other enemy province beside ours
+ // that it can take now (unfortified, or within its guns' reach) is struck in turn, best
+ // first, with fit regiments the sources can spare above their guard.
+ if(objective)for(const target of s.provinces.filter(q=>q.id!==objective.id&&!q.anarchy&&militaryController(s,q)&&militaryController(s,q)!==id&&atWar(s,id,militaryController(s,q))&&owned.some(o=>adj[o.id]?.has(q.id))&&(!(q.fort>0)||siegeGunsReady(s,id,q))).sort((a,b)=>attackScore(s,id,b)-attackScore(s,id,a)||a.id.localeCompare(b.id))){
+  const tribalTarget=!target.old&&!s.nations[militaryController(s,target)],open=openTarget(s,id,target,tribalTarget);
+  const size=open?raidSize(s,id,target):null;if(size===0)continue;
+  const targetLine=open?1:attackLine(s,id,target,tribalTarget),plan=siegePlan(s,id,target),guns=plan.count;
+  const guardFor=needs?defenceNeeds(s,id,{ignore:target.id}):null;
+  let force=[];
+  for(const source of owned.filter(o=>adj[o.id]?.has(target.id))){
+   const available=s.armies.filter(u=>u.owner===id&&u.province===source.id&&u.hp>=75&&!u.order&&u.type!=='general').sort((a,b)=>Number(plan.accepts(b))-Number(plan.accepts(a)));
+   const guard=guardFor?guardFor.get(source.id)?.guard??0:stationGuard(source.id);
+   force.push(...available.slice(0,Math.max(0,available.length-(open?raidKeep(guard,available.length):guard))));
+  }
+  const gunsIn=force.filter(u=>plan.accepts(u)).slice(0,guns),rest=force.filter(u=>!gunsIn.includes(u)).sort((a,b)=>Number(isCampaignLine(ARMY[b.type]))-Number(isCampaignLine(ARMY[a.type])));
+  force=[...gunsIn,...rest].slice(0,(open?size:targetLine+attackMargin(targetLine))+guns);
+  if(force.length<targetLine+guns||!siegeReady(force,target.fort??0,targetLine))continue;
+  const general=(!open||size>=5)&&idleGenerals().find(u=>force.some(f=>f.province===u.province));
+  if(general)force.push(general);
+  if(act({type:'army',units:force.map(u=>u.id),job:'attack',province:target.id})&&open)s=recordRaid(s,id,target.id,militaryController(s,target));
  }
  const gunDeficit=Math.max(0,requiredGuns-s.armies.filter(u=>u.owner===id&&u.hp>0&&siege.accepts(u)).length-s.construction.filter(c=>c.owner===id&&c.kind==='army'&&siege.accepts(c)).length);
  // An outgoing attack is still the existing army until combat settles. Do not

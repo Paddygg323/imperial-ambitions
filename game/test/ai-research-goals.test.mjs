@@ -1,12 +1,16 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createGame,command,resolveTurn,saveGame,loadGame} from '../engine.mjs';import {goalPath,TECHS} from '../rules.mjs';
 import {nextResearchGoal} from '../ai-research-goals.mjs';import {planEconomy} from '../ai.mjs';import {planMilitary} from '../ai-military.mjs';
-// Merchant Companies ('22') and Diplomatic Expertise ('12') are known so a mercantile France follows military goals.
+import {setAiPolicyOverrides} from '../ai-policy.mjs';
+// Paddy, 24 December 2026: military powers research guns, diplomatic ones build their
+// economy. These tests follow a martial France; the mercantile one is tested at the end.
+setAiPolicyOverrides({france:{temperament:'martial'}});
 function fixture(){const s=createGame({preferenceSeed:0}),n=s.nations.france;n.known=[...new Set([...goalPath('45'),...goalPath('48')])].filter(t=>t!=='48').concat(['22','12']);n.goal='45';n.cash=20000;s.civilians=[];s.armies=[];for(const g of Object.keys(n.stock))n.stock[g]=100;
  const province=s.tiles.find(t=>t.id===n.capital).province;s.armies.push({id:'veteran',owner:'france',province,type:'arquebusier',hp:100,experience:2,order:null});return s;}
 test('completed goals advance toward army technology, then capacity/steel; human goals remain unchanged',()=>{
  const s=fixture(),n=s.nations.france;assert.equal(nextResearchGoal(s,'france'),'48');
- n.goal='48';assert.equal(nextResearchGoal(s,'france'),'48');n.known.push('48');assert.equal(nextResearchGoal(s,'france'),'56');
+ n.goal='48';assert.equal(nextResearchGoal(s,'france'),'48');n.known.push('48');assert.equal(nextResearchGoal(s,'france'),'59','a martial power takes Horse Artillery next');
+ n.known.push('59');assert.equal(nextResearchGoal(s,'france'),'56');
  n.known.push('56');assert.equal(nextResearchGoal(s,'france'),'66');n.known.push('66');assert.equal(nextResearchGoal(s,'france'),'83');
  s.nations.england.goal='45';assert.equal(nextResearchGoal(s,'england'),'45');
  n.known=Object.keys(TECHS);assert.equal(nextResearchGoal(s,'france'),null);
@@ -50,4 +54,14 @@ test('siege research can choose the nearer light-artillery route before owning g
  n.known.push('59');assert.equal(nextResearchGoal(s,'france'),'83','usable light guns no longer force a heavy siege goal');
  for(const p of s.provinces)p.fort=2;
  assert.notEqual(nextResearchGoal(s,'france'),'59','stronger forts require stronger artillery');
+});
+
+test('a mercantile power builds its economy and drops a siege goal, even behind forts',()=>{
+ setAiPolicyOverrides({france:{temperament:'mercantile'}});
+ try{
+  const s=fixture(),n=s.nations.france;s.wars=[['france','spain']];
+  for(const p of s.provinces)p.fort=1;n.goal='53';
+  const goal=nextResearchGoal(s,'france');
+  assert.ok(TECHS[goal].effects.length&&TECHS[goal].effects.every(e=>!['unit','fort','regimentLimit'].includes(e.kind)),TECHS[goal].name);
+ }finally{setAiPolicyOverrides({france:{temperament:'martial'}});}
 });

@@ -6,6 +6,7 @@ setSwitchChance(0);
 import {createGame,command,resolveTurn,saveGame,loadGame} from '../engine.mjs';
 import {planMilitary,garrisonReserve,standingArmyDeficit} from '../ai-military.mjs';
 import {setAiPolicyOverrides} from '../ai-policy.mjs';
+import {campaignObjective} from '../ai-campaign.mjs';
 import {ARMY,goalPath} from '../rules.mjs';
 // Owner, 10 December: forts fall to three mobile guns (Horse Artillery, tech 59) and a firearm.
 // Paddy, 24 December 2026: the capital keeps its guard only while an enemy can reach it.
@@ -59,19 +60,22 @@ test('war-front reinforcement keeps two regiments defending the capital',async()
  const moved=end.armies.filter(u=>u.owner==='france'&&u.order?.job==='deploy');assert.equal(moved.length,2);
  assert.ok(moved.every(u=>[...adj[u.order.province]??[]].some(k=>s.provinces.find(q=>q.id===k)?.owner===enemy)));
 });
-test('AI attacks one adjacent enemy with a concentrated force while retaining source garrisons',async()=>{
+test('AI strikes every weak enemy province beside it, each with its raid size',async()=>{
+ // Paddy, 24 December 2026: "The AI should be trying to take a province wherever it
+ // identifies a weakness"; an empty province draws 1, 2 or 5 regiments (ai-raid.mjs).
  const {startLandBattle}=await import('../campaign-battle.mjs');
  const s=fixture();s.wars=[['france','spain']];s.armies=[];
  for(const p of s.provinces){p.fort=0;if(p.owner==='france')for(let i=0;i<6;i++)s.armies.push({id:`f-${p.id}-${i}`,owner:'france',province:p.id,type:'pikeman',hp:100,experience:0,order:null});}
  const next=planMilitary(s,'france',command),attackers=next.armies.filter(u=>u.order?.job==='attack');
- assert.equal(new Set(attackers.map(u=>u.order.province)).size,1);
- // Paddy, 24 December 2026: an empty province draws 1, 2 or 5 regiments (ai-raid.mjs).
- assert.equal(attackers.length,raidSize(s,'france',s.provinces.find(p=>p.id===attackers[0].order.province)));
+ const targets=[...new Set(attackers.map(u=>u.order.province))];
+ assert.ok(targets.length>1,'more than one province struck');
+ for(const id of targets){
+  const target=s.provinces.find(p=>p.id===id);assert.equal(target.owner,'spain');
+  assert.equal(attackers.filter(u=>u.order.province===id).length,raidSize(s,'france',target));
+ }
  assert.equal(next.construction.length,0,'outgoing troops are not losses requiring replacements');assert.equal(next.nations.france.workers.length,s.nations.france.workers.length);
- const target=attackers[0].order.province;assert.equal(next.provinces.find(p=>p.id===target).owner,'spain');
- for(const source of new Set(attackers.map(u=>u.province)))assert.ok(next.armies.filter(u=>u.owner==='france'&&u.province===source&&u.order?.job!=='attack').length>=2);
  next.market={complete:true,deals:[],inTransit:[],diplomacy:[]};const pending=resolveTurn(loadGame(saveGame(next)));
- assert.ok(pending.pendingLandAttacks.length);const end=startLandBattle(pending);
+ assert.ok(pending.pendingLandAttacks.length);const target=pending.pendingLandAttacks[0].province;const end=startLandBattle(pending);
  assert.equal(end.provinces.find(p=>p.id===target).owner,'france');assert.equal(end.turn,1);
 });
 test('AI cannot attack nations at peace or initiate an unsupported siege',()=>{
@@ -198,8 +202,9 @@ test('a standing army below its workforce share reserves the next regiment goods
 test('surplus siege guns stand guard so the whole line can assault',()=>{
  let s=mobileGuns(fixture());s.wars=[['france','spain']];s.armies=[];
  for(const p of s.provinces.filter(p=>p.owner==='france'))for(let i=0;i<9;i++)s.armies.push({id:p.id+'-'+i,owner:'france',province:p.id,type:i<4?'musketeer':'horseArtillery',hp:100,experience:0,order:null});
- s=planMilitary(s,'france',command);
- const attackers=s.armies.filter(u=>u.order?.job==='attack');
+ // Other provinces may be struck too (Paddy, 24 December 2026); check the objective's attack.
+ const objective=campaignObjective(s,'france');s=planMilitary(s,'france',command);
+ const attackers=s.armies.filter(u=>u.order?.job==='attack'&&u.order.province===objective.id);
  assert.equal(attackers.filter(u=>ARMY[u.type].category<8).length,4,'all four line regiments march');
  assert.equal(attackers.filter(u=>ARMY[u.type].category>=8).length,3,'three guns breach the fort');
  const source=attackers[0].province;

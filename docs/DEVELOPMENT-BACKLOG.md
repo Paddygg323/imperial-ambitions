@@ -1580,6 +1580,50 @@ improvement to something already present, rather than a wholly missing feature.
     send, so no attack went. On his turn-94 save, all four fit regiments in Madrid march to
     Castile.
 
+93. [ ] **Computer powers strike wherever they find weakness; temperament shapes research
+    and army size.** Paddy, 24 December 2026, on no battles anywhere: "Okay this aiming at
+    one province thing needs to go. The AI should be trying to take a province wherever it
+    identifies a weakness. If France cant take Zeeland it should just attack somewhere
+    else. there should be no getting stuck one one province unless that province is the
+    only way in and then an ai might build up units to try to force a way in. The AI should
+    also resort to sending boats if it cant get through on the ground border. And should
+    consider sending a boat to the new world"; "Fall back to boats, including New World
+    provinces captured by your enemy already"; "Holland should not have build 12 cossacks
+    with nothing to do with them. Now that its done they should fight the new world minor
+    powers to at least get some benefit from them"; "Yes Take what they can should be a
+    consideration"; "No research guns first should not be an all the time thing. Military
+    focussed powers should research guns quickly. The diplomacy focussed ones shouldnt but
+    they should not put lots of resource into military units they cant use they should
+    focus their resources on snowballing their economy - a few defensive tropps are needed
+    to not look an easy target but a large amount of cossacks just holds back their
+    workforce". Found on turn 97: every power at war was aimed at a fortified province it
+    could not take (Spain at Lisbon one gun short, France at Zeeland needing 10 line,
+    Holland at Lorraine with no guns and researching Siege Engineering). Now:
+    - The objective (where reinforcements gather) is a province it can take now:
+      unfortified or within its guns' reach, needing no more line than its fit regiments.
+      Order: land border, then enemy coasts by sea (Old World, then colonies the enemy
+      holds), then a breachable border province to gather against. Failing those, a
+      martial power that can field the guns builds up at the best fortified border
+      province; others (and a martial one without guns) take the army to New World tribes,
+      and only then gather at a fort (`campaignObjective`, `ai-campaign.mjs`).
+    - Each turn, after the objective, every other enemy border province it can breach is
+      struck, best first, with fit regiments its sources can spare above their guard; empty
+      ones get the raid sizes of item 92 (`planMilitary`, `ai-military.mjs`).
+    - Only martial powers research the gun that breaches a fort, and only when every enemy
+      border province is fortified beyond their guns. A power without the military flag
+      drops a unit goal and researches the cheapest economic technology instead
+      (`ai-research-goals.mjs`), and keeps at most a fifth of its workforce as army
+      (`DIPLOMATIC_ARMY_SHARE`). Existing regiments are not disbanded.
+    Rebuild policy, not the original AI. Tests: `game/test/ai-weakness.test.mjs`; research
+    tests now follow a martial France plus one mercantile test; the strike test checks
+    several provinces each with its raid size; the invasion test raises London's fort so
+    taking the capital does not end its two-power game; the expedition test opens Spain's
+    forts. Replay of Paddy's turn-92 save (100 draws): Spain raids Gallicia (1 regiment 69
+    times, 2 19, 4 or 5 12); England strikes the Highlands with 10 (86 times); France aims
+    at the Dutch colony Gazit and Holland at the French colony Tlaxcala, both by sea.
+    Turn 97: Holland's next research is Tobacco Planting instead of Siege Engineering and
+    its army target drops to 8 (it holds 16). Full suite: 1261 passed.
+
 ## Suggested sequence
 
 First address accidental movement and zoom responsiveness (5, 6); ocean discovery

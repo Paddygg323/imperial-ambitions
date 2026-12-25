@@ -62,8 +62,9 @@ test('the planner sends that many, with the general only in the five-strong raid
   const t={...s,seed},n=raidSize(t,'france',target);
   if(switchObjective(t,'france',target,campaignAlternatives(t,'france',target))!==target)continue;
   const out=planMilitary(t,'france',command);
-  assert.ok(sent(out).every(u=>u.order.province===target.id));
-  assert.equal(sent(out).length,n);assert.equal(sent(out,'general').length,n===5?1:0);seen.add(n);
+  // Other weak provinces may be struck too; count the attack on the target.
+  const at=(type)=>sent(out,type).filter(u=>u.order.province===target.id);
+  assert.equal(at().length,n);assert.equal(at('general').length,n===5?1:0);seen.add(n);
  }
  assert.deepEqual([...seen].sort(),[1,2,5]);
 });

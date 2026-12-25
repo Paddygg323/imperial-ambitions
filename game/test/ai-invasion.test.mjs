@@ -4,7 +4,7 @@ import {planMilitary} from '../ai-military.mjs';import {planInvasionFleets,invas
 import {invasionCapacity} from '../beachhead.mjs';import {TECHS,SHIPS} from '../rules.mjs';
 import {startLandBattle,commandLandBattle,finishLandBattle} from '../campaign-battle.mjs';import {chooseBattleAction} from '../battle-ai.mjs';
 function fixture(){const s=createGame(),n=s.nations.france;s.wars=[['france','england']];s.nations={england:s.nations.england,france:n};s.civilians=[];s.construction=[];
- s.provinces.find(p=>p.id===s.tiles.find(t=>t.id===s.nations.england.capital).province).fort=2;
+ s.provinces.find(p=>p.id===s.tiles.find(t=>t.id===s.nations.england.capital).province).fort=3;// beyond its light artillery: taking the capital would end the two-power game
  n.known=Object.keys(TECHS);n.cash=20000;n.seenSea=s.seas.zones.map(z=>z.id);n.revealed=s.tiles.filter(t=>s.provinces.find(p=>p.id===t.province)?.old).map(t=>t.id);for(const g of Object.keys(n.stock))n.stock[g]=100;
  const source=s.tiles.find(t=>t.id===n.capital).province;s.armies=Array.from({length:9},(_,i)=>({id:'a'+i,owner:'france',province:source,type:i<6?'musketeer':'lightArtillery',hp:100,experience:0,order:null}));
  s.ships=Array.from({length:3},(_,i)=>({id:'transport'+i,owner:'france',type:'galleon',cargo:SHIPS.galleon.cargo,hp:SHIPS.galleon.hull,location:'home',order:null}));return s;}
