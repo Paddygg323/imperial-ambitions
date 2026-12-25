@@ -1624,6 +1624,36 @@ improvement to something already present, rather than a wholly missing feature.
     Turn 97: Holland's next research is Tobacco Planting instead of Siege Engineering and
     its army target drops to 8 (it holds 16). Full suite: 1261 passed.
 
+94. [ ] **Phone-size playtest: things covering each other.** Paddy, 25 December 2026: "Play
+    a game with Frnemy on a phone sized screen (as if playing on the app) and look for
+    graphical issues where things cover each other and fix them." (No nation or mode is
+    called Frnemy; played as France.) Played a new France campaign to 1508 at 375×812
+    portrait, 812×375 and 740×360 landscape: every panel and tab, the game menu, unit
+    orders, a war with Spain and two battles at Asturias (deploy, fight, overview, result).
+    An in-page check listed overlapping, cut and clipped elements on each screen. Fixed:
+    - Map screen (portrait): the selected-tile panel's grid row could shrink below its
+      content (royal.css gives `#selection` `min-height:0`), so its buttons spilled out of
+      the box and were cut by the bottom navigation, and "Tile details & supply" was hidden.
+      It now sizes to its content and the cabinet scrolls (`campaign-polish.css`).
+    - "N units / groups awaiting orders" ran into the right-hand frame (padding).
+    - A tapped tab (Industry › Workers and others) lost its label: a phone keeps `:hover`
+      after a tap and the hover background painted over the selected tab's dark fill,
+      leaving light text on light. Hover styles now apply only on devices that hover, and
+      never to a selected tab (`visual-craft.css`, `menu-vellum.css`).
+    - Food rations table cut off its last column ("Left after meal") on a 375px screen.
+    - Game menu buttons touched each other when they wrapped.
+    - Battle hint line was light text on a light strip (unreadable); it now sits on the
+      dark command bar as designed (`battle-compact.css`).
+    - Battle overview: "Gate" plates stayed full size while the board shrank, covering the
+      wall and its defenders; hidden in overview (`battle-presentation.css`).
+    - Battle sideways (800px+ wide, short): the regiment list was squeezed to one row and
+      "Instant result" went under the footer; actions now sit in compact rows of three.
+    - Battle result on short screens pushed the regiment bar under the footer, leaving
+      slivers showing; the report is now two compact columns.
+    Visual only; no gameplay change. Not changed, for review: the map hint caption ("Drag
+    to pan…") permanently covers part of the map and its labels; the diplomacy country
+    strip scrolls sideways on purpose; at 740×360 the battle board is about 120px tall.
+
 ## Suggested sequence
 
 First address accidental movement and zoom responsiveness (5, 6); ocean discovery
