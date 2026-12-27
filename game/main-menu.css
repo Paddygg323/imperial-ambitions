@@ -70,3 +70,6 @@ html[data-loading] #mainMenu{visibility:hidden}
 @media(max-height:520px){#mainMenu .hc-footer{padding-top:6px}#mainMenu .hc-explain{max-height:3em;font-size:13px;line-height:1.5;margin-bottom:6px}#mainMenu .hc-actions button{min-height:42px;font-size:16px}}
 /* Playtest 18 Dec 2026: hovering an unchosen nation turned it navy with dark ink, unreadable. */
 #mainMenu .title-nations button:not(:disabled):not([aria-pressed=true]):hover{background:#f1e2bb;border-color:#7d5a28;color:#342716}
+/* Phones (Frenemy review, 27 December 2026): the menu was 32px taller than an 812px screen,
+   so the bottom frame cut through the footer. Tighter gaps let the whole menu fit. */
+@media(max-width:720px){#mainMenu .title-shell{gap:12px}#mainMenu .title-footer{padding-top:8px}}

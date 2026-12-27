@@ -1626,8 +1626,9 @@ improvement to something already present, rather than a wholly missing feature.
 
 94. [ ] **Phone-size playtest: things covering each other.** Paddy, 25 December 2026: "Play
     a game with Frnemy on a phone sized screen (as if playing on the app) and look for
-    graphical issues where things cover each other and fix them." (No nation or mode is
-    called Frnemy; played as France.) Played a new France campaign to 1508 at 375×812
+    graphical issues where things cover each other and fix them." At first read as France;
+    on 27 December Paddy explained "Frnemy means Frenemy the skill to talk to ChatGPT" (the
+    Codex bridge, see the last point). Played a new France campaign to 1508 at 375×812
     portrait, 812×375 and 740×360 landscape: every panel and tab, the game menu, unit
     orders, a war with Spain and two battles at Asturias (deploy, fight, overview, result).
     An in-page check listed overlapping, cut and clipped elements on each screen. Fixed:
@@ -1653,6 +1654,30 @@ improvement to something already present, rather than a wholly missing feature.
     Visual only; no gameplay change. Not changed, for review: the map hint caption ("Drag
     to pan…") permanently covers part of the map and its labels; the diplomacy country
     strip scrolls sideways on purpose; at 740×360 the battle board is about 120px tall.
+    - Frenemy review, 27 December 2026. The bridge had stopped working because the Codex
+      app updated (its configured path pointed at the old version's folder); called with
+      the new path, ChatGPT (read-only) reviewed twelve phone screenshots of the current
+      build (portrait and landscape: map, cabinet, Industry, Trade, Diplomacy, Army,
+      Research, game menu, main menu). It found nothing covering a control, and three
+      smaller problems, all fixed and checked in the game: diplomacy map country names were
+      6–8px tall at phone size (now 10–13px on small screens only, no two labels touching;
+      `country-label` classes in `diplomacy-map.mjs`, `style.css`); the main menu was 32px
+      taller than an 812px screen so the bottom frame cut the footer (tighter gaps,
+      `main-menu.css`); the Research "!" badge sat on the quill in landscape (moved into the
+      corner, 14px). Battles were not in this review.
+95. [ ] **Map hint disappears after the first pan.** Paddy, 27 December 2026, choosing
+    "Hide after first pan" for the "Drag to pan · pinch to zoom · dark chart is unexplored"
+    caption that covered part of the map on phones. The first drag of the map marks it
+    panned for good on that device (`map-panned`, localStorage, `map.mjs`); on screens up to
+    849px wide or 550px tall the caption is then hidden (`style.css`). Map-only mode keeps
+    its own caption, which explains how to bring the controls back. Checked at 375×812:
+    shown before any drag, gone after one, still gone after a reload, shown in map-only.
+96. [ ] **News names minor nations with capitals.** Paddy, 27 December 2026, "fix it", on
+    news such as "Trade consulate opened in italy". Minor nations are stored with lower-case
+    names; the News panel now capitalises every country name it shows, so reports already
+    in a save are fixed too (`reportText`, `location-label.mjs`). Test:
+    `game/test/location-label.test.mjs`. Checked: "England: Trade consulate opened in
+    Germany", "Holland: … in Iroquois".
 
 ## Suggested sequence
 

@@ -10,9 +10,10 @@ export function tileLabel(state,id,nation=state.player){
  return terrain+' · '+(direction?direction+' ':'')+(province?.name??'unnamed province');
 }
 // Reports store ids ("1 timber: italy to france", "engineer recruited"); show names.
+// Minor nations are named in lower case ("italy"), so names are capitalised too.
 function reportNames(state){
  const names=new Map(GOODS.map(g=>[g,words(g)]));
- for(const group of [state.nations,state.minors])for(const [id,n] of Object.entries(group??{}))names.set(id,n?.name??words(id));
+ for(const group of [state.nations,state.minors])for(const [id,n] of Object.entries(group??{}))names.set(id,words(n?.name??id));
  return names;
 }
 export function reportText(state,text){

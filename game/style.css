@@ -107,7 +107,7 @@ body.map-only .order-receipt{display:none}.unit-queue{justify-content:space-betw
 /* Important news stays above the accounting ledger. */
 .research-alert{padding:12px;border:1px solid #9c622e;border-left:5px solid #a8582d;background:#f1dcb1;margin:6px 0 12px}.research-alert>b{font:bold 19px Georgia;color:#753e24}.research-alert p{font:13px/1.45 system-ui;margin:6px 0}.research-alert button{min-height:44px;background:#31554b;color:#fff0c6;border-color:#476656;margin-top:4px}
 .news-item{padding:8px 10px;border-bottom:1px solid #ac956766}.news-item p{font:13px/1.5 system-ui;margin:4px 0}.news-urgent{border-left:3px solid #a35938;background:#c49b6e18}.routine-news{margin-top:18px;border-top:2px solid #aa956c;padding-top:4px}.routine-news>summary{font:13px Georgia;min-height:44px;color:#615a46}.routine-news>p{font:12px/1.5 system-ui;padding:6px 0;border-bottom:1px solid #bba77b44}
-#navigation [data-panel=research].needs-attention{position:relative;border-color:#f0c568}#navigation [data-panel=research].needs-attention:after{content:'!';position:absolute;right:5px;top:4px;border-radius:50%;background:#e2b963;color:#392b1a;font:bold 12px Georgia;width:16px;height:16px;line-height:16px}
+#navigation [data-panel=research].needs-attention{position:relative;border-color:#f0c568}#navigation [data-panel=research].needs-attention:after{content:'!';position:absolute;right:2px;top:2px;border-radius:50%;background:#e2b963;color:#392b1a;font:bold 11px Georgia;width:14px;height:14px;line-height:14px}
 
 /* Map-only orders: the selected unit's order strip stays under the map; the rest of the controls stay hidden. */
 body.map-only.unit-orders #commandCabinet{display:block!important;flex:none;max-height:32dvh;overflow:auto;border-top:3px ridge #c49a59}
@@ -125,3 +125,9 @@ body.map-only.unit-orders .map-caption:after{content:'Tap a tile to give the ord
 /* Owner, 11 December 2026: the cabinet's unit orders are hidden when the menus are
    minimised, so the map-only order bar carries its own "No orders this turn". */
 .map-only-control{display:none}body.map-only .map-only-control{display:contents}
+/* Phones: after the first drag the "Drag to pan" caption only covers the map (map.mjs adds
+   map-panned). Map-only mode keeps its caption: it says how to bring the controls back. */
+@media(max-width:849px),(max-height:550px){body.map-panned:not(.map-only) .map-caption{display:none}}
+/* Phones: the political map is drawn at about 0.6 of its size, which left country names
+   6-8px tall (Frenemy review, 27 December 2026). Larger labels on small screens only. */
+@media(max-width:849px),(max-height:550px){.political-map text.country-label.power{font-size:19px;stroke-width:3px}.political-map text.country-label.minor{font-size:15px;stroke-width:2.6px}}
